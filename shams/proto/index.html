@@ -127,18 +127,31 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .op-fold .d{transform-origin:top;transform:scaleY(0)}
 .op-veil .d{opacity:0;transform:scale(1.25)}
 
-/* door: sheer lattice curtain */
-.card.dr .d{transition:transform 1s cubic-bezier(.3,.7,.2,1),opacity .8s;background:rgba(29,58,43,.4) var(--lat)}
-:root{--lat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 0 24 12 12 24 0 12Z' fill='none' stroke='%23e8c766' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='12' cy='12' r='1' fill='%23e8c766' fill-opacity='.65'/%3E%3C/svg%3E")}
-.card.r.dr .d{background:rgba(110,20,24,.4) var(--lat)}
-.dr .d::before{display:none}
+/* door: ajar, with a jaali panel; touch to open fully */
+:root{--lat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 0 14 7 7 14 0 7Z' fill='none' stroke='%23e8c766' stroke-opacity='.75' stroke-width='.7'/%3E%3Ccircle cx='7' cy='7' r='.9' fill='%23e8c766' fill-opacity='.8'/%3E%3C/svg%3E")}
+.card.dr .d{transition:transform 1s cubic-bezier(.3,.7,.2,1),opacity .8s;background:#244634}
+.card.r.dr .d{background:#7e1d22}
 .dr .d::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 7px,rgba(255,255,255,.05) 7px 14px)}
+.dr .d::before{display:block;content:"";position:absolute;left:18%;right:18%;top:24%;height:30%;border:.5px solid rgba(232,199,102,.55);background:rgba(0,0,0,.22) var(--lat);z-index:2}
+.dr .d::after{z-index:1}
 .dr .d.l{transform-origin:left top}.dr .d.r{transform-origin:right top}
-.dr:not(.opened) .d{animation:sway 5s ease-in-out infinite}
-@keyframes sway{50%{transform:skewX(1.4deg)}}
-.dr.opened .d.l{transform:scaleX(.13) skewX(-2deg)}.dr.opened .d.r{transform:scaleX(.13) skewX(2deg)}
+.dr:not(.opened) .d.l{transform:scaleX(.8);animation:ajl 5s ease-in-out infinite}
+.dr:not(.opened) .d.r{transform:scaleX(.8);animation:ajr 5s ease-in-out infinite}
+@keyframes ajl{50%{transform:scaleX(.77) skewX(1.2deg)}}@keyframes ajr{50%{transform:scaleX(.77) skewX(-1.2deg)}}
+.dr.opened .d.l{transform:scaleX(.12) skewX(-2deg)}.dr.opened .d.r{transform:scaleX(.12) skewX(2deg)}
 .dr .verse{transition:opacity .6s .3s}.dr:not(.opened) .verse{opacity:0;transition-delay:0s}
+.card.dr .verse{font-size:.7rem;line-height:1.35;margin-top:.35rem}
+.card .inside .verse .tr{display:none}
+.s2 .tr2{font-style:italic;font-size:.66rem;line-height:1.35;color:var(--muted);margin:.15rem 0 .1rem}
+.card .verse .tr{display:block;font-size:.66rem;color:var(--muted);margin-top:.3rem;line-height:1.35}
+.card .verse .by{display:block;font-family:'DM Sans',sans-serif;font-style:normal;font-size:.56rem;letter-spacing:.08em;color:var(--gold);margin-top:.3rem}
 .s2.A .ph.cut{object-fit:contain;background:rgba(0,0,0,.12)}
+.card.inplace.dr.opened .inside{padding:17% 7% 4%;gap:0}
+.dr .inside img{transition:max-height .6s}
+.card.inplace.dr.opened .inside img{max-height:30%}
+.dr .links1{display:none;gap:12px;justify-content:center;align-items:baseline}
+.dr.opened:not(.st2) .links1{display:flex}
+.dr .links1 .more,.dr .links1 .shut{display:inline-block;margin-top:.35rem}
 .card .shut{display:none;font-family:'DM Sans',sans-serif;font-size:.64rem;letter-spacing:.08em;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-top:.45rem}
 .dr.opened:not(.st2) .shut{display:inline-block}
 .card .more{display:none;font-family:'DM Sans',sans-serif;font-size:.64rem;letter-spacing:.08em;color:var(--gold);margin-top:.35rem}
@@ -306,14 +319,31 @@ const P=[
 ];
 const ARCH={round:'M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100',pointed:'M0 100 L0 38 Q0 12 50 0 Q100 12 100 38 L100 100',ogee:'M0 100 L0 40 C0 24 30 22 42 10 Q50 3 50 0 Q50 3 58 10 C70 22 100 24 100 40 L100 100',cusped:'M0 100 L0 38 Q0 29 10 27 Q12 17 25 15 Q30 6 42 7 Q50 0 58 7 Q70 6 75 15 Q88 17 90 27 Q100 29 100 38 L100 100',horseshoe:'M12 100 L12 46 C-4 30 14 0 50 0 C86 0 104 30 88 46 L88 100',lintel:'M0 100 L0 17 L13 17 L19 7 L81 7 L87 17 L100 17 L100 100'};
 const AK=Object.keys(ARCH);
-const VERSE={'Taxi Tara':'Black and yellow,<br>she knows every lane;<br>beads for a meter,<br>home again.',
-'Hansa':'A swan of gold<br>on a ribbon’s bend;<br>the gift floats in<br>before the friend.',
-'Sitara':'Hang a star<br>where the lamp is low;<br>the night walks in<br>and keeps its glow.',
-'Musafir':'A traveller in beads<br>parked by the light;<br>no road to take,<br>just a book tonight.'};
+const VERSE={'Bubbly':'A Book of Verses underneath the Bough,<br>a Jug of Wine, a Loaf of Bread—and Thou<span class="by">Omar Khayyam, tr. FitzGerald</span>',
+'Sabz':'The poetry of earth is never dead<span class="by">John Keats</span>',
+'Mithai Jodi':'Love came down at Christmas,<br>Love all lovely, Love Divine<span class="by">Christina Rossetti</span>',
+'Chinar':'Patta patta, boota boota, haal hamaara jaane hai,<br>jaane na jaane gul hi na jaane, baagh to saara jaane hai<span class="tr">Every leaf, every bud knows how I am; the flower alone may not know, but the whole garden knows</span><span class="by">Mir Taqi Mir</span>',
+'Varq':'That time of year thou mayst in me behold<br>when yellow leaves, or none, or few, do hang<span class="by">Shakespeare, Sonnet 73</span>',
+'Sitara':'Raat din gardish mein hain saat aasmaan,<br>ho rahega kuchh na kuchh, ghabraayein kya<span class="tr">Night and day the seven skies turn; something will come of it. Why fret?</span><span class="by">Ghalib</span>',
+'Little Captain':'My bed is like a little boat;<br>Nurse helps me in when I embark<span class="by">Robert Louis Stevenson</span>',
+'Musafir':'Chalta hoon thodi door har ik tez-rau ke saath,<br>pehchaanta nahin hoon abhi raahbar ko main<span class="tr">I walk a little way with every swift traveller; I do not yet know my guide</span><span class="by">Ghalib</span>',
+'Chandi Dil':'Dil-e-naadaan tujhe hua kya hai,<br>aakhir is dard ki dawa kya hai<span class="tr">Foolish heart, what has come over you? What, after all, is the cure for this ache?</span><span class="by">Ghalib</span>',
+'Bul aur Bulbul':'Bulbul ke kaarobaar pe hain khanda-ha-e-gul,<br>kehte hain jis ko ishq, khalal hai dimaagh ka<span class="tr">The roses laugh at the nightingale’s trade: what they call love is a flaw of the mind</span><span class="by">Ghalib</span>',
+'Madhukar':'Sakal ban phool rahi sarson<span class="tr">All the fields are in bloom with mustard</span><span class="by">Amir Khusrau</span>',
+'Theo':'’Twas the night before Christmas, when all through the house<br>not a creature was stirring, not even a mouse<span class="by">Clement Clarke Moore</span>',
+'Panna':'When I bestride him, I soar, I am a hawk:<br>he trots the air; the earth sings when he touches it<span class="by">Shakespeare, Henry V</span>',
+'Santa’s Jooti':'Silent night, holy night,<br>all is calm, all is bright<span class="by">Carol, 1818</span>',
+'Hansa':'Ud jaayega hans akela,<br>jag darshan ka mela<span class="tr">The swan will fly off alone; the world is a fair to look upon</span><span class="by">Kabir</span>',
+'Taxi Tara':'Afoot and light-hearted I take to the open road,<br>healthy, free, the world before me<span class="by">Walt Whitman</span>',
+'Kaalu':'Old Mother Hubbard went to the cupboard,<br>to give the poor dog a bone<span class="by">Nursery rhyme</span>',
+'Lambu':'I am his Highness’ dog at Kew;<br>pray tell me, sir, whose dog are you?<span class="by">Alexander Pope</span>',
+'Haveli':'Mid pleasures and palaces though we may roam,<br>be it ever so humble, there’s no place like home<span class="by">John Howard Payne</span>',
+'Phulwari':'Ride a cock-horse to Banbury Cross,<br>to see a fine lady upon a white horse<span class="by">Nursery rhyme</span>',
+'Rakhsh':'I had a little hobby horse,<br>and it was dapple grey<span class="by">Nursery rhyme</span>'};
 const MODE=new Proxy({},{get:()=> 'A'});
 const DOOR=new Proxy({},{get:()=> 'sheer'});
 function stage2(p,i){const m=MODE[p[0]];
- if(m==='A')return `<span class="s2 A">${p[3]?`<img class="ph" src="img/${p[3]}" alt="${p[0]} in use">`:`<img class="ph cut" src="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span><span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
+ if(m==='A')return `<span class="s2 A">${p[3]?`<img class="ph" src="img/${p[3]}" alt="${p[0]} in use">`:`<img class="ph cut" src="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span>${(VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)||[])[1]?`<span class="tr2">“${VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)[1]}”</span>`:''}<span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
  return `<span class="s2 B"><img class="ph" src="img/${p[3]}" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
 const OPEN=['op-double','op-single','op-lift','op-slide','op-fold','op-veil'];
 const slug=n=>n.toLowerCase().replace(/’|'/g,'').replace(/ /g,'-');
@@ -365,7 +395,7 @@ $('toS4').onclick=()=>go('coll');
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
  const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;
- b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy">${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="more">Tap for more ›</span><span class="shut">Close</span>':''}</span>${MODE[p[0]]?stage2(p,i):''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
+ b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy">${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="links1"><span class="more">More ›</span><span class="shut">Close</span></span>':''}</span>${MODE[p[0]]?stage2(p,i):''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
  grid.appendChild(b)});
 
 let dealt=false;

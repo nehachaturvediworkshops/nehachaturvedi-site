@@ -137,6 +137,8 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .dr .jl{position:absolute;inset:0;z-index:1;background:rgba(29,58,43,.42) var(--lat);transition:opacity .8s .15s;pointer-events:none}
 .card.r.dr .jl{background-color:rgba(90,15,19,.42)}
 .dr.opened .jl{opacity:0;transition-delay:0s}
+.dr .jl::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 38% 45% at 50% 42%,rgba(255,226,140,.42),rgba(255,210,110,.12) 55%,transparent 75%);animation:lamp 3.8s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.7s)}
+@keyframes lamp{0%,100%{opacity:.15}50%{opacity:.9}}
 .dr .verse{transition:opacity .6s .3s}.dr:not(.opened) .verse{opacity:0;transition-delay:0s}
 .card.dr .verse{font-size:.7rem;line-height:1.35;margin-top:.35rem}
 .card .inside .verse .tr{display:none}
@@ -392,7 +394,7 @@ $('toS4').onclick=()=>go('coll');
 
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
- const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;
+ const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;b.style.setProperty('--k',i%5);
  b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy">${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="links1"><span class="more">More ›</span><span class="shut">Close</span></span>':''}</span>${MODE[p[0]]?stage2(p,i):''}${DOOR[p[0]]?'<span class="jl"></span>':''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
  grid.appendChild(b)});
 

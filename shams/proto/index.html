@@ -166,6 +166,7 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .rope{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%);opacity:0;
  background:repeating-linear-gradient(32deg,#f3d27a 0 5px,#b88a2c 5px 9px,#e8c766 9px 13px,#7a5a1c 13px 15px),#c99a3c;box-shadow:0 0 18px rgba(232,199,102,.45);border-radius:40px}
 .ground .mud{left:50%;right:auto;transform:translateX(-50%)}
+.ground .pway{inset:auto;left:0;bottom:0;width:100%;height:100%;opacity:0;overflow:visible}
 .wtree{position:absolute;width:340px;height:760px;transform-origin:50% 100%;pointer-events:none;opacity:0}
 .wtree span{position:absolute;white-space:nowrap;font-family:Cardo,serif;font-style:italic;color:#e8c766;text-shadow:0 2px 10px rgba(10,5,2,.9);font-size:40px;transform-origin:0 50%}
 .wtree .tk{left:50%;bottom:0;transform:rotate(-90deg);font-size:46px;color:#d9b45a;clip-path:inset(0 calc((1 - var(--g,0))*100%) 0 0)}
@@ -510,16 +511,18 @@ function buildScene(sc){sc.innerHTML='';const gw=Math.min(innerWidth*.56,400),gx
   d.innerHTML=`<span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>${sm}</small>${nm}</b>`;
   const len=sd<0?380:640,rad=ANG*Math.PI/180,ex=gx/2+sd*Math.sin(rad)*len,ey=3700+Math.cos(rad)*len;
   d.style.left=(ex-125)+'px';d.style.bottom=ey+'px';d.style.transform='rotateX(-90deg)';g.appendChild(d);doors.push(d)});
- const lines=POEM.filter(t=>t&&t.indexOf('class=')<0),trees=[];const ty0=1250,ty1=LM-350;
- lines.forEach((t,i)=>{const words=t.replace(/[,;:!.—]/g,'').split(' ').filter(Boolean);const L=i%2===0;
-  const tr=document.createElement('div');tr.className='wtree';
-  const trunk=words.slice(0,Math.ceil(words.length/2)).join(' '),rest=words.slice(Math.ceil(words.length/2));
-  let h=`<span class="tk">${trunk}</span>`;const bs=[];
-  rest.forEach((w,k)=>{const side=k%2?1:-1,at=.42+k*.14,ang=side>0?-(28+k*9):(208-k*9);
-   h+=`<span class="bh" style="left:50%;bottom:${(at*100).toFixed(0)}%;transform:rotate(${ang}deg)">${w}</span>`});
-  tr.innerHTML=h;const y=ty0+(ty1-ty0)*i/(lines.length-1)+rnd()*60;const off=gw/2+24+rnd()*60;
-  tr.style.left=(gx/2+(L?-off-340:off))+'px';tr.style.bottom=y+'px';tr.style.transform='rotateX(-90deg)';
-  g.appendChild(tr);trees.push({el:tr,y,b:[...tr.querySelectorAll('.bh')]})});
+ const lines=POEM.filter(t=>t&&t.indexOf('class=')<0);
+ const SH=5300,rad=ANG*Math.PI/180,cx=gx/2;
+ const curve=(sd,off,ph)=>{const pts=[];for(let y=260;y<=3700;y+=60){const x=cx+sd*(gw/2+off)+Math.sin(y/430+ph)*26;pts.push([x,y])}
+  const bx=cx+sd*(gw/2+off)*.55,dx=sd*Math.sin(rad),dy=Math.cos(rad);for(let l=60;l<=1300;l+=60){pts.push([bx+dx*l+sd*Math.cos(rad)*off*.45,3700+dy*l])}
+  return 'M'+pts.map(([x,y])=>x.toFixed(1)+','+(SH-y).toFixed(1)).join(' L')};
+ const groups=[[0,4,8,12,16,20],[2,6,10,14,18],[1,5,9,13,17,21],[3,7,11,15,19]];
+ const defs=[[-1,40,0],[-1,108,1.7],[1,40,.9],[1,108,2.6]];
+ let svg=`<svg class="poemway" width="${gx}" height="${SH}" viewBox="0 0 ${gx} ${SH}" style="position:absolute;left:0;bottom:0;overflow:visible"><defs>`;
+ defs.forEach((d,k)=>{svg+=`<path id="pw${k}${sc.id}" d="${curve(...d)}"/>`});svg+='</defs>';
+ groups.forEach((gr,k)=>{const txt=gr.map(n=>lines[n]).filter(Boolean).join('   ·   ');
+  svg+=`<text font-family="Cardo, serif" font-style="italic" font-size="${k%2?34:40}" fill="${k%2?'#d6c79f':'#f0dc9a'}" fill-opacity="${k%2?.75:.95}" letter-spacing="1"><textPath href="#pw${k}${sc.id}" startOffset="${k%2?160:0}">${txt}</textPath></text>`});
+ svg+='</svg>';const pwd=document.createElement('div');pwd.className='lyr pway';pwd.innerHTML=svg;g.appendChild(pwd);const trees=[];
  sc.appendChild(g);Object.assign(sc,{_g:g,_rows:rows,_rh:rh,_br:br,_dr:doors,_tr:trees,_rp:g.querySelector('.rope'),_gw:gw,_wv:g.querySelector('.woven'),_vl:g.querySelector('.velvet'),_ms:g.querySelector('.moss'),_md:g.querySelector('.mud')})}
 const SKY_F=[[10,22,15],[24,48,32]],SKY_R=[[90,15,19],[122,36,24]];
 function paintSky(el,fog,t){const a=mix(SKY_F[0],SKY_R[0],t),b=mix(SKY_F[1],SKY_R[1],t);
@@ -532,6 +535,7 @@ function setScene(sc,pp,instant){if(!sc._g)buildScene(sc);
  sc._ms.style.opacity=ramp(pp,.28,.4);
  const ro=ramp(pp,.14,.22),wid=ramp(pp,.44,.58),rw=16+wid*(sc._gw+44);
  sc._rp.style.opacity=0;sc._rp.style.width=rw.toFixed(0)+'px';sc._md.style.width=rw.toFixed(0)+'px';sc._md.style.opacity=ramp(pp,.44,.54);
+ sc._pw=sc._pw||sc._g.querySelector('.pway');sc._pw.style.opacity=ramp(pp,.3,.42).toFixed(3);
  sc._tr.forEach(o=>{const ahead=o.y-fwd,gr=instant?1:ramp(ahead,1700,900);o.el.style.opacity=(ramp(pp,.4,.5)*ramp(ahead,90,320)*(instant?ramp(ahead,90,320):1)).toFixed(3);
   o.el.style.setProperty('--g',ramp(gr,0,.55).toFixed(3));o.b.forEach((b,k)=>{const v=ramp(gr,.45+k*.12,.6+k*.12);b.style.opacity=v.toFixed(3);b.style.clipPath=`inset(0 ${((1-v)*100).toFixed(0)}% 0 0)`})});
  sc._rows.forEach((row,r)=>{const on=r*sc._rh<laid;row.forEach(d=>{if(instant)d.style.transition='none';d.classList.toggle('in',on)})});

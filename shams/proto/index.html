@@ -202,6 +202,29 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .cwall{position:absolute;transform-origin:50% 100%;background:var(--stone);background-size:420px 315px;filter:blur(.9px);opacity:0;transition:opacity 1.2s}
 .cwall::after{content:"";position:absolute;inset:0;background:var(--mossx);mix-blend-mode:normal;-webkit-mask-image:var(--nz);mask-image:var(--nz);-webkit-mask-size:500px 500px;mask-size:500px 500px;opacity:.85}
 .cwall.in{opacity:1}
+
+/* ===== tunnel version ===== */
+:root{--rockx:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='r1' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='5' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .4 0 0 0 0 .36 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23r1)'/%3E%3Cfilter id='r2' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='22' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .1 0 0 0 3.2 -1.7'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23r2)'/%3E%3Cfilter id='r3' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.2' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .72 0 0 0 0 .66 0 0 0 2.4 -1.5'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23r3)'/%3E%3C/svg%3E"),#5b574f}
+.tun{position:absolute;inset:0;background:#0d0a08;perspective:600px;perspective-origin:50% 50%;overflow:hidden;pointer-events:none;opacity:0}
+.tube{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.strip{position:absolute;transform-origin:50% 0;transform-style:preserve-3d}
+.strip>i{position:absolute;left:0;right:0}
+.strip .sv{background:var(--velv)}
+.strip .sm{background:var(--mossx)}
+.strip .sr{background:var(--rockx);-webkit-mask-image:var(--nz),linear-gradient(transparent,#000 18%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-image:var(--nz),linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-composite:intersect;-webkit-mask-size:520px 520px,100% 100%;mask-size:520px 520px,100% 100%}
+.strip .ss{background:var(--stone);background-size:420px 315px}
+.strip .sm2{background:var(--mossx);-webkit-mask-image:var(--nz),linear-gradient(transparent,#000 15%,#000 85%,transparent);-webkit-mask-composite:source-in;mask-image:var(--nz),linear-gradient(transparent,#000 15%,#000 85%,transparent);mask-composite:intersect;-webkit-mask-size:600px 600px,100% 100%;mask-size:600px 600px,100% 100%;opacity:.8}
+.strip .fe{-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.cham{position:absolute;transform-origin:50% 100%;background:var(--stone);background-size:420px 315px}
+.cham::after{content:"";position:absolute;inset:0;background:var(--mossx);-webkit-mask-image:var(--nz);mask-image:var(--nz);-webkit-mask-size:500px 500px;mask-size:500px 500px;opacity:.55}
+.cfloor{position:absolute;background:var(--stone);background-size:420px 315px;border-radius:50%}
+.tdoor{position:absolute;pointer-events:auto;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;background:none;border:0;color:var(--ink);transform-origin:50% 100%;opacity:0;transition:opacity .8s}
+.tdoor .shape{position:absolute;inset:0;clip-path:url(#a-round);box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.tdoor.a .shape{background:var(--green)}.tdoor.b .shape{background:var(--red2)}
+.tdoor .ol{position:absolute;inset:0;width:100%;height:100%}
+.tdoor b{position:relative;font-weight:400;line-height:1.15;font-family:Cardo,serif;font-size:2.3em;margin-bottom:.9em;padding:0 .4em;text-align:center}
+.tdoor b small{display:block;font-family:'DM Sans',sans-serif;font-size:.36em;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.4em}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 30% 34% at 50% 50%,rgba(4,8,5,.92),rgba(4,8,5,.5) 45%,transparent 75%)}
 /* the story road */
 #s5 .about{max-width:34rem}
 #s5 .writing{font-style:italic;color:var(--soft);margin-top:1.4rem}
@@ -398,7 +421,8 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
   <div class="cue" id="cue">Scroll to weave<br><span>⌄</span></div>
   <div class="cue" id="cue2">Walk on<br><span>⌄</span></div>
   <div class="sky" id="sky"></div>
-  <div class="scene" id="scene1"></div>
+  <div class="scene" id="scene1" style="display:none"></div>
+  <div class="tun" id="tun"><div class="tube" id="tube"></div><div class="vig" id="vig"></div></div>
   <div class="fog" id="fog1"></div>
   <div class="poemp" id="poemp"></div>
 
@@ -499,14 +523,14 @@ function go(st,push=true){
  document.body.classList.toggle('lock',st==='door'||(st==='coll'&&!dealt));document.body.classList.toggle('coll',st==='coll');document.body.classList.toggle('atroads',st==='roads');
  if(st==='door')$('s1').classList.add('on');
  if(st==='room'){room.classList.add('on');warp();requestAnimationFrame(drawWalk);document.querySelectorAll('.ln').forEach(l=>{if(!push){l.classList.add('in');l.parentNode.classList.add('seen')}})}
- if(st==='roads'){drawEnd();$('s3').classList.add('on');if(!document.body.classList.contains('laid'))$('s3').classList.add('arrive');document.body.classList.remove('laid')}
+ if(st==='roads'){room.classList.add('on');warp();requestAnimationFrame(()=>{scrollTo(0,walk.offsetHeight-innerHeight);drawWalk()})}
  if(st==='coll')$('s4').classList.add('on');
  if(st==='story')$('s5').classList.add('on','arrive');
  $('home').classList.toggle('on',st!=='door');$('backb').classList.toggle('on',st!=='door');cur=st;
- window.scrollTo(0,0);
- if(push)history.pushState({st},'','#'+st)}
+ if(st!=='roads')window.scrollTo(0,0);
+ if(push)history.pushState({st},'',location.pathname+'#'+st)}
 let cur='door';const PARENT={room:'door',roads:'room',coll:'roads',story:'roads'};
-history.replaceState({st:'door'},'','#door');
+history.replaceState({st:'door'},'',location.pathname+'#door');
 $('backb').onclick=()=>go(PARENT[cur]||'door');
 addEventListener('popstate',e=>go((e.state&&e.state.st)||'door',false));
 $('home').onclick=()=>go('roads');
@@ -581,18 +605,46 @@ function setScene(sc,pp,instant){if(!sc._g)buildScene(sc);
 function drawPoemP(pp){const P=$('poemp');const L=POEM.filter(t=>t&&t.indexOf('class=')<0);
  if(!P.children.length)L.forEach((t,i)=>{const d=document.createElement('div');d.className='ln';const left=i%2===0,bow=left?-26:26;
   d.innerHTML=`<svg viewBox="0 0 460 80"><path id="pa${i}" d="M10,60 Q230,${60+bow} 450,60" fill="none"/><text text-anchor="middle"><textPath href="#pa${i}" startOffset="50%">${t}</textPath></text></svg>`;P.appendChild(d)});
- const W=innerWidth,H=innerHeight,n=L.length,a0=.3,a1=.93,step=(a1-a0)/n;
+ const W=innerWidth,H=innerHeight,n=L.length,a0=.06,a1=.84,step=(a1-a0)/n;
  [...P.children].forEach((d,i)=>{const left=i%2===0,sd=left?-1:1,c=a0+i*step,v=ramp(pp,c-step*2.2,c+step*2.2);
   if(v<=0||v>=1){d.style.opacity=0;return}
-  const e=v*v,x=sd*(W*.03+e*W*.55),y=H*.3+e*H*.62,sc=.3+e*1.5,rot=sd*(4+e*14),bl=Math.abs(v-.5)*12;
+  const e=v*v,x=sd*(W*.02+e*W*.5),y=H*.47+(e-.3)*H*.12,sc=.3+e*1.5,rot=sd*(4+e*14),bl=Math.abs(v-.5)*12;
   d.style.opacity=Math.sin(Math.PI*v).toFixed(3);d.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;d.style.filter=`blur(${Math.max(0,bl-1.2).toFixed(2)}px)`})}
+
+/* ===== the tunnel: one cloth, wrapped around you, changing as you go ===== */
+const TL=7200,NS=20,PL=300;let tubeR=0;
+function buildTunnel(){const T=$('tube');T.innerHTML='';const R=Math.max(innerWidth,innerHeight*.75)*.62;tubeR=R;const w=2*Math.PI*R/NS+3;
+ const seg=[['sv',0,2100],['sm',1500,3600],['sr',3000,4700],['ss',4200,TL+200],['sm2',4300,TL+200]];const pcs=[];
+ for(let k=0;k<NS;k++){const th=360*k/NS,lit=(.66+.34*Math.cos((th-180)*Math.PI/180)).toFixed(2);
+  for(let z0=0;z0<TL;z0+=PL){const p=document.createElement('div');p.className='strip';p.style.cssText=`width:${w}px;height:${PL+2}px;left:${-w/2}px;overflow:hidden;filter:brightness(${lit})`;
+   p.style.transform=`rotateZ(${th}deg) translateY(${R}px) translateZ(${-z0}px) rotateX(-90deg)`;
+   seg.forEach(([c,a,b],jj)=>{if(b<=z0||a>=z0+PL)return;const e=document.createElement('i');e.className=c+(jj&&jj<3?' fe':'');e.style.top=(a-z0)+'px';e.style.height=(b-a)+'px';e.style.backgroundPosition=`${-k*w}px ${z0-a}px`;p.appendChild(e)});
+   T.appendChild(p);pcs.push({p,z0})}}
+ const RC=R*2.1,cz=TL+RC*.55,NC=18,cw=2*Math.PI*RC/NC+4,ch=R*3;
+ for(let k=0;k<NC;k++){const a=360*k/NC;if(Math.abs(((a+180)%360)-180)>150)continue;const p=document.createElement('i');p.className='cham';p.style.width=cw+'px';p.style.height=ch+'px';p.style.left=(-cw/2)+'px';p.style.top=(R-ch)+'px';
+  p.style.transform=`translateZ(${-cz}px) rotateY(${a}deg) translateZ(${-RC}px)`;p.style.filter=`brightness(${(.75+.25*Math.cos(a*Math.PI/180)).toFixed(2)})`;T.appendChild(p)}
+ const fl=[],ft=RC*.5;for(let gx=-2;gx<2;gx++)for(let gz=-3;gz<2;gz++){const f=document.createElement('i');f.className='cfloor';f.style.cssText=`border-radius:0;width:${ft+2}px;height:${ft+2}px;left:${-ft/2}px;top:0;transform-origin:50% 0`;
+  const z0=cz+gz*ft;f.style.transform=`translateX(${(gx+.5)*ft}px) translateY(${R}px) translateZ(${-z0}px) rotateX(-90deg)`;T.appendChild(f);fl.push({p:f,z0,len:ft})}
+ for(let gx=-2;gx<2;gx++)for(let gz=-3;gz<2;gz++){const f=document.createElement('i');f.className='cfloor';f.style.cssText=`border-radius:0;width:${ft+2}px;height:${ft+2}px;left:${-ft/2}px;top:0;transform-origin:50% 0;filter:brightness(.45)`;
+  const z0=cz+gz*ft;f.style.transform=`translateX(${(gx+.5)*ft}px) translateY(${R-ch}px) translateZ(${-z0}px) rotateX(-90deg)`;T.appendChild(f);fl.push({p:f,z0,len:ft})}
+ const dw=R*.78,dh=dw*1.45,dA=innerWidth<640?15:24;[['a','coll','Road one','The collection',-1],['b','story','Road two','The story',1]].forEach(([c,go,sm,nm,sd])=>{
+  const d=document.createElement('button');d.className='tdoor '+c;d.dataset.go=go;d.style.width=dw+'px';d.style.height=dh+'px';d.style.left=(-dw/2)+'px';d.style.top=(R-dh)+'px';d.style.fontSize=(dw/14)+'px';
+  d.innerHTML=`<span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>${sm}</small>${nm}</b>`;
+  d.style.transform=`translateZ(${-cz}px) rotateY(${-sd*dA}deg) translateZ(${-RC+8}px)`;T.appendChild(d)});
+ T._cz=cz;T._RC=RC;T._pcs=pcs.concat(fl)}
+function drawTunnel(pp){const T=$('tube');if(!T.children.length)buildTunnel();
+ const end=T._cz-T._RC*.35,z=ramp(pp,.03,1)*end;T.style.transform=`translateZ(${z.toFixed(1)}px)`;
+ T._pcs.forEach(o=>{const near=z-o.z0;o.p.style.visibility=near>560?'hidden':'visible'});
+ $('tun').style.opacity=ramp(pp,0,.06).toFixed(3);
+ $('vig').style.opacity=(1-ramp(pp,.8,.93)).toFixed(3);
+ T.querySelectorAll('.tdoor').forEach(d=>d.style.opacity=ramp(pp,.82,.94))}
+document.addEventListener('click',e=>{const b=e.target.closest('.tdoor');if(b&&ramp(scrollPP,.84,.95)>.5)go(b.dataset.go)});
+let scrollPP=0;addEventListener('resize',()=>{$('tube').innerHTML=''});
 let leaving=false;
-function drawPath(pp){const sc=$('scene1');
- const t=ramp(pp,0,.12);document.querySelectorAll('.loom .cloth,.loom .warp').forEach(e=>{e.style.transform=`rotateX(${(t*82).toFixed(1)}deg)`;e.style.opacity=(1-ramp(pp,.04,.12)).toFixed(3)});
- sc.style.opacity=ramp(pp,.02,.1);$('sky').style.opacity=ramp(pp,.02,.1);$('fog1').style.opacity=ramp(pp,.02,.1);
- paintSky($('sky'),$('fog1'),ramp(pp,.8,.97));
- setScene(sc,pp,false);drawPoemP(pp);
- if(pp>.997&&!leaving){leaving=true;document.body.classList.add('laid');go('roads');setTimeout(()=>leaving=false,800)}}
+function drawPath(pp){scrollPP=pp;
+ document.querySelectorAll('.loom .cloth,.loom .warp').forEach(e=>{e.style.opacity=(1-ramp(pp,.0,.06)).toFixed(3);e.style.transform=`scale(${(1+ramp(pp,0,.06)*.5).toFixed(3)})`});
+ $('sky').style.opacity=0;$('fog1').style.opacity=0;
+ drawTunnel(pp);drawPoemP(pp)}
 function drawEnd(){const sc=$('scene2');sc._g=null;paintSky($('sky2'),$('fog2'),1);setScene(sc,1,true)}
 document.addEventListener('click',e=>{const b=e.target.closest('.door3d');if(b)go(b.dataset.go)});
 $('otherRoad').onclick=()=>go('coll');

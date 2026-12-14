@@ -16,7 +16,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .k{font-family:'DM Sans',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-size:.75rem}
 .scr{min-height:100svh;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.25rem}
 .scr.on{display:flex}
-.skip{position:fixed;top:14px;right:16px;font-family:'DM Sans',sans-serif;font-size:.78rem;letter-spacing:.08em;color:var(--muted);z-index:5}
 
 /* 1. entrance */
 .gate{position:relative;width:min(78vw,340px);aspect-ratio:1392/1710;perspective:900px}
@@ -123,7 +122,6 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 <clipPath id="a-lintel" clipPathUnits="objectBoundingBox"><path d="M0 1 L0 .17 L.13 .17 L.19 .07 L.81 .07 L.87 .17 L1 .17 L1 1Z"/></clipPath>
 </defs></svg>
 
-<button class="skip" id="skip">Skip to the collection</button>
 <button class="bagbtn" id="bagbtn">Bag · <span id="bagn">0</span></button>
 
 <section class="scr on" id="s1">
@@ -206,8 +204,7 @@ $('knob').onclick=()=>{$('gate').classList.add('open');$('hint').style.opacity=0
  setTimeout(()=>$('toS3').classList.add('in'),900+6*700)};
 $('toS3').onclick=()=>show('s3');
 $('toStory').onclick=()=>toast('The story is being written. Take the other road for now.');
-$('toS4').onclick=()=>{show('s4');$('skip').style.display='none'};
-$('skip').onclick=()=>{show('s4');$('skip').style.display='none'};
+$('toS4').onclick=()=>show('s4');
 
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';

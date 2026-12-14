@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .room.on::before{animation:goldout 2.2s forwards}
 @keyframes goldout{0%,30%{opacity:1}100%{opacity:0;visibility:hidden}}
 .room>*{position:relative}
-.walk{height:calc(7 * 70svh)}
+.walk{height:calc(7 * 70svh + 460svh)}
 .lay{height:calc(3.2 * 100svh)}
 .laystage{background:#6e1418}
 .stones{position:absolute;inset:0}
@@ -138,6 +138,32 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 /* the user's path, stitched in gold from door to door; families glow */
 
 .dr.kin:not(.opened) .jl::after{animation:kin 2.2s ease-in-out infinite;background:radial-gradient(ellipse 42% 50% at 50% 42%,rgba(255,232,150,.75),rgba(255,210,110,.25) 55%,transparent 78%)}
+
+/* the path into depth: the woven cloth lies down and becomes the road */
+.loom .cloth,.loom .warp{transform-origin:50% 100%}
+.sky{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,#5a0f13 0%,#6e1418 38%,#7a2418 60%,#6e1418 100%)}
+.scene{position:absolute;inset:0;perspective:620px;perspective-origin:50% 26%;pointer-events:none;overflow:hidden}
+.ground{position:absolute;left:50%;bottom:-8svh;width:var(--gw);height:5200px;margin-left:calc(var(--gw)/-2);transform-origin:50% 100%;transform-style:preserve-3d;
+ background:repeating-linear-gradient(90deg,rgba(232,199,102,.5) 0 1px,transparent 1px calc(var(--gw)/9));
+ -webkit-mask-image:linear-gradient(to top,#000 55%,transparent 92%);mask-image:linear-gradient(to top,#000 55%,transparent 92%)}
+.slab{position:absolute;opacity:0;transform:translateZ(90px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1);box-shadow:inset 0 0 0 2px rgba(201,146,120,.35),inset 0 -6px 10px rgba(40,10,5,.25)}
+.slab.in{opacity:1;transform:none}
+.fork{position:absolute;inset:0;pointer-events:none}
+.fork .brand{position:absolute;left:0;right:0;top:9svh;text-align:center;opacity:0}
+.fork .brand h1{font-size:clamp(1.4rem,4.5vw,2.2rem);margin:.2rem 0 0}
+.fork .frost2{position:absolute;left:0;right:0;text-align:center;font-style:italic;color:var(--ink);opacity:0;font-size:1.05rem}
+.fork .frost2 small{display:block;font-style:normal;font-family:'DM Sans',sans-serif;font-size:.62rem;letter-spacing:.12em;color:var(--soft);margin-top:.25rem}
+.fork .road{pointer-events:auto;opacity:0;top:auto}
+.fork .road.a{left:12%;bottom:16svh;width:min(30vw,170px);height:min(42vw,238px)}
+.fork .road.b{left:auto;right:7%;bottom:auto;top:30svh;width:min(19vw,112px);height:min(27vw,157px)}
+.fork .road.b b{font-size:.86rem}
+#s3.pathend{padding:0;justify-content:flex-start;height:100svh;overflow:hidden;background:linear-gradient(180deg,#5a0f13 0%,#6e1418 38%,#7a2418 60%,#6e1418 100%)}
+#s3.pathend .scene,#s3.pathend .fork{position:absolute;inset:0}
+#s3.pathend .fork .road,#s3.pathend .fork .brand,#s3.pathend .fork .frost2{opacity:1}
+/* the story road */
+#s5 .about{max-width:34rem}
+#s5 .writing{font-style:italic;color:var(--soft);margin-top:1.4rem}
+#s5 .btn{margin-top:1rem}
 /* four door colours: green, red, Goan blue, turmeric */
 .card.dr[data-c="b"]{--dc:#1f4a73}.card.dr[data-c="b"] .jl{background-color:rgba(20,50,80,.42)}
 .card.dr[data-c="b"] .inside,.card.dr[data-c="b"] .s2.A{background:#173a5c}
@@ -145,7 +171,7 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .card.dr[data-c="y"] .inside,.card.dr[data-c="y"] .s2.A{background:#8f6214}
 /* the wall: Agra sandstone, weathering to Goan laterite, washed with lime, door by door */
 #wall{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
-body.coll #wall,body.atroads #wall{display:block}
+body.coll #wall{display:block}
 body.atroads .scr.on{position:relative;z-index:1}
 
 #wall i{position:absolute;inset:0;transition:opacity 1.8s ease}
@@ -329,22 +355,25 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
   <svg class="warp" id="warp" aria-hidden="true"></svg>
   <div class="cue" id="cue">Scroll to weave<br><span>⌄</span></div>
   <div class="cue" id="cue2">Walk on<br><span>⌄</span></div>
+  <div class="sky" id="sky"></div>
+  <div class="scene" id="scene1"></div>
+  <div class="fork" id="fork1"></div>
  </div></div>
- <div class="lay" id="lay"><div class="stage laystage" id="laystage"><div class="stones" id="stones"></div><div class="grain"></div></div></div>
+
 </div>
 </div>
 
-<section class="scr" id="s3">
+<section class="scr pathend" id="s3">
+ <div class="scene" id="scene2"></div>
+ <div class="fork" id="fork2"></div>
+</section>
+<section class="scr" id="s5">
  <div class="k">studio OS</div>
  <div class="presents">presents</div>
  <h1>Shams Zardozi, Agra</h1>
  <p class="about">Zar is gold, dozi is embroidery. For sixteen generations, from the line of Ustad Ahmad Lahori, chief architect of the Taj Mahal, this family has stitched gold by hand in Agra.</p>
- <div class="frost">Two roads diverged in a yellow wood…<small>Robert Frost</small></div>
- <div class="roads">
-  <svg viewBox="0 0 360 300" preserveAspectRatio="none" aria-hidden="true"><path d="M180 300 Q180 250 130 225 Q60 195 52 152" fill="none" stroke="#e8c766" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><path d="M180 300 Q180 250 230 225 Q300 195 308 152" fill="none" stroke="#cbbd98" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/></svg>
-  <button class="road a" id="toS4"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road one</small>The collection</b></button>
-  <button class="road b" id="toStory"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road two</small>The story</b></button>
- </div>
+ <p class="writing">The story is being written. Take the other road for now.</p>
+ <button class="btn" id="otherRoad">Take the other road</button>
 </section>
 
 <div id="wall" aria-hidden="true"><i class="ss"></i><i class="rd"></i><i class="lt"></i><i class="fd"></i><i class="dp"></i><i class="lw"></i></div>
@@ -425,12 +454,13 @@ function go(st,push=true){
  document.body.classList.toggle('lock',st==='door'||(st==='coll'&&!dealt));document.body.classList.toggle('coll',st==='coll');document.body.classList.toggle('atroads',st==='roads');
  if(st==='door')$('s1').classList.add('on');
  if(st==='room'){room.classList.add('on');warp();requestAnimationFrame(drawWalk);document.querySelectorAll('.ln').forEach(l=>{if(!push){l.classList.add('in');l.parentNode.classList.add('seen')}})}
- if(st==='roads'){$('s3').classList.add('on','arrive')}
+ if(st==='roads'){drawEnd();$('s3').classList.add('on');if(!document.body.classList.contains('laid'))$('s3').classList.add('arrive');document.body.classList.remove('laid')}
  if(st==='coll')$('s4').classList.add('on');
+ if(st==='story')$('s5').classList.add('on','arrive');
  $('home').classList.toggle('on',st!=='door');$('backb').classList.toggle('on',st!=='door');cur=st;
  window.scrollTo(0,0);
  if(push)history.pushState({st},'','#'+st)}
-let cur='door';const PARENT={room:'door',roads:'room',coll:'roads'};
+let cur='door';const PARENT={room:'door',roads:'room',coll:'roads',story:'roads'};
 history.replaceState({st:'door'},'','#door');
 $('backb').onclick=()=>go(PARENT[cur]||'door');
 addEventListener('popstate',e=>go((e.state&&e.state.st)||'door',false));
@@ -439,35 +469,56 @@ $('knob').onclick=()=>{$('gate').classList.add('open');
  setTimeout(()=>$('s1').classList.add('travel'),900);
  setTimeout(()=>go('room'),1900)};
 const walk=$('walk'),wrows=[...document.querySelectorAll('.wrow')];
+
+/* the path: built once per scene; slabs laid ahead of you as you scroll forward */
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(v,a,b)=>clamp((v-a)/(b-a));
+function buildScene(sc){sc.innerHTML='';const g=document.createElement('div');g.className='ground';const gw=Math.min(innerWidth*.78,520);sc.style.setProperty('--gw',gw+'px');
+ const L=5200,rh=130;let seed=3;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};const rows=[];
+ for(let r=0;r*rh<L;r++){let x=0;const n=2+Math.floor(rnd()*2);let left=gw;const row=[];
+  for(let k=0;k<n;k++){const w=k===n-1?left:Math.round(left*(.35+rnd()*.35));const d=document.createElement('i');d.className='slab';
+   d.style.cssText=`left:${x}px;bottom:${r*rh}px;width:${w}px;height:${rh}px;background:${PAL[Math.floor(rnd()*PAL.length)]}`;g.appendChild(d);row.push(d);x+=w;left-=w}
+  rows.push(row)}
+ sc.appendChild(g);sc._g=g;sc._rows=rows;sc._rh=rh}
+function forkHTML(){return `<div class="brand"><div class="k">studio OS</div><div class="presents">presents</div><h1>Shams Zardozi, Agra</h1></div>
+ <div class="frost2">Two roads diverged in a yellow wood…<small>Robert Frost</small></div>
+ <button class="road a" data-go="coll"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road one</small>The collection</b></button>
+ <button class="road b" data-go="story"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road two</small>The story</b></button>`}
+function setScene(sc,fk,pp,instant){if(!sc._g)buildScene(sc);const L=5200,fwd=pp*(L-2300),laid=260+pp*(L-1700);
+ sc._g.style.transform=`rotateX(80deg) translateY(${fwd.toFixed(1)}px)`;
+ sc._rows.forEach((row,r)=>{const on=r*sc._rh<laid;row.forEach(d=>{if(instant)d.style.transition='none';d.classList.toggle('in',on)})});
+ const fo=ramp(pp,.28,.4)*(1-ramp(pp,.6,.68))+ramp(pp,.72,.86),ft=pp<.64?42:22;
+ const fr=fk.querySelector('.frost2');fr.style.opacity=fo.toFixed(3);fr.style.top=pp<.66?'42svh':'calc(9svh + 8rem)';
+ const d=ramp(pp,.72,.95);fk.querySelectorAll('.road').forEach(b=>{b.style.opacity=d;b.style.transform=`scale(${(.55+.45*d).toFixed(3)})`});
+ fk.querySelector('.brand').style.opacity=ramp(pp,.8,.97).toFixed(3)}
+let leaving=false;
+function drawPath(pp){const fk=$('fork1');if(!fk.innerHTML)fk.innerHTML=forkHTML();
+ const sc=$('scene1');sc.style.opacity=ramp(pp,.04,.16);$('sky').style.opacity=ramp(pp,.02,.2);
+ const t=ramp(pp,0,.14);document.querySelectorAll('.loom .cloth,.loom .warp').forEach(e=>{e.style.transform=`rotateX(${(t*82).toFixed(1)}deg)`;e.style.opacity=(1-ramp(pp,.04,.13)).toFixed(3)});
+ setScene(sc,fk,pp,false);
+ if(pp>.995&&!leaving){leaving=true;document.body.classList.add('laid');go('roads');setTimeout(()=>leaving=false,800)}}
+function drawEnd(){const sc=$('scene2'),fk=$('fork2');if(!fk.innerHTML)fk.innerHTML=forkHTML();sc._g=null;setScene(sc,fk,1,true)}
+document.addEventListener('click',e=>{const b=e.target.closest('.fork .road');if(b)go(b.dataset.go)});
+$('otherRoad').onclick=()=>go('coll');
+addEventListener('resize',()=>{['scene1','scene2'].forEach(id=>{$(id)._g=null});drawEnd()});
 function warp(){const W=innerWidth,H=innerHeight,n=Math.max(9,Math.round(W/34));let g='';
  for(let k=0;k<n;k++){const x=(k+.5)*W/n;g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(232,199,102,${k%2?.22:.34})" stroke-width="1"/>`}
  $('warp').setAttribute('viewBox',`0 0 ${W} ${H}`);$('warp').innerHTML=g}
 function drawWalk(){if(!room.classList.contains('on'))return;
- const H=innerHeight,r=walk.getBoundingClientRect(),span=walk.offsetHeight-H;
- const p=Math.min(1,Math.max(0,-r.top/span)),N=wrows.length;
+ const H=innerHeight,r=walk.getBoundingClientRect(),y=-r.top,wspan=7*.7*H-H,pspan=walk.offsetHeight-H-wspan;
+ const p=Math.min(1,Math.max(0,y/wspan)),pp=Math.min(1,Math.max(0,(y-wspan)/pspan)),N=wrows.length;
+ drawPath(pp);
  wrows.forEach((row,k)=>{const q=Math.min(1,Math.max(0,p*(N+.4)-k+.15)),lr=row.classList.contains('lr');
   const txt=row.querySelector('.txt'),sh=row.querySelector('.shuttle'),wf=row.querySelector('.weft');
   wf.style.transform=`scaleX(${q.toFixed(3)})`;
   txt.style.clipPath=lr?`inset(0 ${(100-q*100).toFixed(1)}% 0 0)`:`inset(0 0 0 ${(100-q*100).toFixed(1)}%)`;
   const w=row.offsetWidth;sh.style.left=(lr?q*w:(1-q)*w)+'px';sh.style.opacity=(q>0&&q<1)?1:0});
- $('cue').style.opacity=p>.02?0:1;$('cue2').style.opacity=p>.97?1:0;drawLay()}
+ $('cue').style.opacity=p>.02?0:1;$('cue2').style.opacity=p>.97&&pp<.02?1:0}
 addEventListener('resize',warp);
 let wq=false;addEventListener('scroll',()=>{if(!wq){wq=true;requestAnimationFrame(()=>{wq=false;drawWalk()})}},{passive:true});
 addEventListener('resize',drawWalk);
-const PAL=["#8e3e2c", "#924230", "#873a29", "#963f2d", "#8a3b2a", "#90412f"];let stones=[],layLeft=false;
-function buildLay(){const st=$('stones');st.innerHTML='';stones=[];const W=innerWidth,H=innerHeight,ch=Math.max(64,Math.round(H/9));let y=H-ch,row=0,seed=7;
- const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
- while(y>-ch){let x=row%2?-Math.round(rnd()*ch*1.5):0;while(x<W){const w=Math.round(ch*(2.1+rnd()*1.4));const d=document.createElement('i');d.className='stone';
-   d.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${ch}px;background:${PAL[Math.floor(rnd()*PAL.length)]}`;st.appendChild(d);stones.push({d,k:row+rnd()*.9});x+=w}
-  y-=ch;row++}
- stones.sort((a,b)=>a.k-b.k)}
-function drawLay(){const lay=$('lay');if(!lay||!room.classList.contains('on'))return;if(!stones.length)buildLay();
- const H=innerHeight,r=lay.getBoundingClientRect(),span=lay.offsetHeight-H,p=Math.min(1,Math.max(0,-r.top/span));
- stones.forEach((s,i)=>s.d.classList.toggle('in',p>i/stones.length*.9));
- if(p>.985&&!layLeft){layLeft=true;document.body.classList.add('laid');room.classList.add('leave');setTimeout(()=>{go('roads');layLeft=false},1300)}}
-addEventListener('resize',()=>{stones=[];drawLay()});
-$('toStory').onclick=()=>toast('The story is being written. Take the other road for now.');
-$('toS4').onclick=()=>go('coll');
+const PAL=["#8e3e2c", "#924230", "#873a29", "#963f2d", "#8a3b2a", "#90412f"];
+
+
 
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';

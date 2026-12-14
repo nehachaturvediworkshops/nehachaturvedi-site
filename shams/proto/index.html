@@ -138,10 +138,19 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .card.dr[data-c="b"] .inside,.card.dr[data-c="b"] .s2.A{background:#173a5c}
 .card.dr[data-c="y"] .d{background:#c98f22}.card.dr[data-c="y"] .d::before{border-color:rgba(110,20,24,.6)}.card.dr[data-c="y"] .jl{background-color:rgba(150,100,20,.4)}
 .card.dr[data-c="y"] .inside,.card.dr[data-c="y"] .s2.A{background:#8f6214}
-/* the page turns, door by door, from red to a limewashed Goan wall */
-#s4{position:relative}
-#s4::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:calc(var(--p,0)*.55);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .42  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");transition:opacity 1.6s}
-body.coll{background:color-mix(in srgb,#efe8da calc(var(--p,0)*100%),#6e1418);transition:background 1.6s}
+/* the wall: Agra sandstone, weathering to Goan laterite, washed with lime, door by door */
+#wall{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+body.coll #wall{display:block}
+#wall i{position:absolute;inset:0;transition:opacity 1.8s ease}
+#wall .ss{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .08 0 0 0 0 .04 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23g)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .06' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .6 0 0 0 0 .45 0 0 0 .35 -.05'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23b)'/%3E%3C/svg%3E"),linear-gradient(180deg,#953d2d,#843425 60%,#7a2f22)}
+#wall .lt{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.07' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .04 0 0 0 0 .02 0 0 -2.6 0 1.25'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23p)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23l)'/%3E%3C/svg%3E"),linear-gradient(180deg,#a5502c,#8f3f22);opacity:calc(min(1,max(0,(var(--p,0) - .08)/.32)))}
+#wall .fd{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .02' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .78 0 0 0 0 .66 0 0 0 2.2 -.95'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23f)'/%3E%3C/svg%3E");opacity:calc(min(1,max(0,(var(--p,0) - .25)/.3)))}
+#wall .dp{max-height:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .0035' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .94 0 0 0 0 .89 0 0 0 3 -1.25'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23d)'/%3E%3C/svg%3E");opacity:calc(min(.5,max(0,(var(--p,0) - .45)/.25)))}
+#wall .lw{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23w)'/%3E%3C/svg%3E"),#eee6d6;opacity:calc(min(1,max(0,(var(--p,0) - .62)/.38)))}
+body.coll #s4{position:relative;z-index:1}
+body.coll:not(.wallish) .card .nm,body.coll:not(.wallish) .card .pr,body.coll:not(.wallish) .coll-h{text-shadow:0 1px 8px rgba(60,18,8,.75),0 0 2px rgba(60,18,8,.6)}
+#wall .ss{background-color:#8f3a2a}
+#wall .dp{background-size:400px 100%}#wall .fd{background-size:600px 100%}
 body.wallish .card .nm,body.wallish .coll-h{color:#8a1c1f}
 body.wallish .card .pr,body.wallish .foot,body.wallish .tapdeck{color:#8a5a3c}
 body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
@@ -308,6 +317,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
  </div>
 </section>
 
+<div id="wall" aria-hidden="true"><i class="ss"></i><i class="lt"></i><i class="fd"></i><i class="dp"></i><i class="lw"></i></div>
 <section class="scr" id="s4">
  <div class="k coll-h">The collection</div>
  <div class="tapdeck" id="tapdeck">Tap the deck</div>
@@ -420,7 +430,7 @@ $('toS4').onclick=()=>go('coll');
 
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
- const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;b.dataset.c='brgyrgbrgyrgbrybgybgy'[i];b.style.setProperty('--k',i%5);
+ const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;b.dataset.c='gbrybgyrgbrybgyrgbryb'[i];b.style.setProperty('--k',i%5);
  b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy">${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="links1"><span class="more">More ›</span><span class="shut">Close</span></span>':''}</span>${MODE[p[0]]?stage2(p,i):''}${DOOR[p[0]]?'<span class="jl"></span>':''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
  grid.appendChild(b)});
 
@@ -487,7 +497,7 @@ function drawTrail(animLast){const sv=$('path');sv.querySelectorAll('.th,.kn,mas
     mp.getBoundingClientRect();mp.style.transition='stroke-dashoffset 1.6s cubic-bezier(.4,.1,.3,1)';mp.style.strokeDashoffset=0}
    else sv.appendChild(el)}
   const k=document.createElementNS('http://www.w3.org/2000/svg','circle');k.setAttribute('cx',p[0]);k.setAttribute('cy',p[1]);k.setAttribute('r',2.2);k.setAttribute('class','kn');sv.appendChild(k)})}
-function warm(){const n=document.querySelectorAll('.card.lit').length,t=P.length,p=n>=t?1:Math.min(.85,n/t*.85);document.body.style.setProperty('--p',p.toFixed(3));document.body.classList.toggle('wallish',p>.45)}
+function warm(){const n=document.querySelectorAll('.card.lit').length,t=P.length,p=n>=t?1:Math.min(.9,n/t*.92);document.body.style.setProperty('--p',p.toFixed(3));document.body.classList.toggle('wallish',p>.66)}
 function stitchTo(c){const n=P[+c.dataset.i][0];if(!c.classList.contains('lit')){c.classList.add('lit');setTimeout(warm,300);const bu=document.createElement('span');bu.className='burst';c.querySelector('.frame').appendChild(bu);setTimeout(()=>bu.remove(),1600)}
  if(trail[trail.length-1]!==c){const j=trail.indexOf(c);if(j<0)trail.push(c);else trail.push(c)}
  document.querySelectorAll('.card.kin').forEach(k=>k.classList.remove('kin'));

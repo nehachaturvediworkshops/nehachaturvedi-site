@@ -58,7 +58,7 @@ body.atroads.laid #wall .rd{animation:none;opacity:0}
 .wrow{position:relative;height:9.6svh;display:flex;align-items:center;justify-content:center}
 .wrow .weft{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(232,199,102,.55);transform:scaleX(0)}
 .wrow.lr .weft{transform-origin:left}.wrow.rl .weft{transform-origin:right}
-.wrow .txt{position:relative;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.2rem .6rem;background:radial-gradient(ellipse at center,rgba(29,58,43,.95) 55%,rgba(29,58,43,0) 100%)}
+.wrow .txt{position:relative;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.2rem .6rem;background:none;text-shadow:0 1px 10px rgba(6,20,12,.9),0 0 3px rgba(6,20,12,.8)}
 .wrow .hi{font-family:'Tiro Devanagari Hindi',serif;font-size:clamp(1.05rem,4.6vw,1.6rem);line-height:1.35;color:var(--ink)}
 .wrow .en{font-style:italic;font-size:clamp(.82rem,3.4vw,1.05rem);color:var(--soft)}
 .wrow.by .hi,.wrow.by .en{color:var(--gold)}
@@ -531,7 +531,7 @@ function setScene(sc,pp,instant){if(!sc._g)buildScene(sc);
  sc._wv.style.opacity=0;sc._vl.style.opacity=1-ramp(pp,.3,.42);sc._vl.style.setProperty('--sh',(-fwd*1.6).toFixed(0)+'px');
  sc._ms.style.opacity=ramp(pp,.28,.4);
  const ro=ramp(pp,.14,.22),wid=ramp(pp,.44,.58),rw=16+wid*(sc._gw+44);
- sc._rp.style.opacity=(ro*(1-ramp(pp,.5,.6))).toFixed(3);sc._rp.style.width=rw.toFixed(0)+'px';sc._md.style.width=rw.toFixed(0)+'px';sc._md.style.opacity=ramp(pp,.44,.54);
+ sc._rp.style.opacity=0;sc._rp.style.width=rw.toFixed(0)+'px';sc._md.style.width=rw.toFixed(0)+'px';sc._md.style.opacity=ramp(pp,.44,.54);
  sc._tr.forEach(o=>{const ahead=o.y-fwd,gr=instant?1:ramp(ahead,1700,900);o.el.style.opacity=(ramp(pp,.4,.5)*ramp(ahead,90,320)*(instant?ramp(ahead,90,320):1)).toFixed(3);
   o.el.style.setProperty('--g',ramp(gr,0,.55).toFixed(3));o.b.forEach((b,k)=>{const v=ramp(gr,.45+k*.12,.6+k*.12);b.style.opacity=v.toFixed(3);b.style.clipPath=`inset(0 ${((1-v)*100).toFixed(0)}% 0 0)`})});
  sc._rows.forEach((row,r)=>{const on=r*sc._rh<laid;row.forEach(d=>{if(instant)d.style.transition='none';d.classList.toggle('in',on)})});

@@ -127,12 +127,6 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .op-fold .d{transform-origin:top;transform:scaleY(0)}
 .op-veil .d{opacity:0;transform:scale(1.25)}
 
-/* firefly that keeps you company and points to the next door */
-#fly{position:fixed;left:0;top:0;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff6c8;pointer-events:none;z-index:40;opacity:0;transition:opacity 1.2s;
- box-shadow:0 0 6px 2px rgba(255,235,150,.9),0 0 18px 6px rgba(232,199,102,.45)}
-#fly.on{opacity:1}
-#fly i{position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,170,.35),transparent 70%);animation:glow 1.6s ease-in-out infinite}
-@keyframes glow{50%{transform:scale(1.8);opacity:.25}}
 /* doors: the old solid doors, standing ajar; a sheer jaali in the gap; touch to open fully */
 :root{--lat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 0 14 7 7 14 0 7Z' fill='none' stroke='%23e8c766' stroke-opacity='.75' stroke-width='.7'/%3E%3Ccircle cx='7' cy='7' r='.9' fill='%23e8c766' fill-opacity='.8'/%3E%3C/svg%3E")}
 .card.dr .d{transition:transform 1s cubic-bezier(.3,.7,.2,1);z-index:2}
@@ -461,20 +455,5 @@ $('bagbtn').onclick=()=>{let t=0,lines=[];
  const msg=encodeURIComponent('Hi, I would like to order from the Shams Zardozi collection:\n'+lines.join('\n'));
  $('panel').innerHTML=`<button class="x" aria-label="Close">×</button><h2>Your bag</h2>${rows}<div class="bagrow"><b>Total</b><b>${rs(t)}</b></div><div class="note" style="margin-top:.5rem">Prices may change · delivery added at checkout</div><a class="btn fill" href="https://wa.me/${WA}?text=${msg}">Order on WhatsApp</a>`;
  $('panel').querySelector('.x').onclick=closeSheet;$('sheet').classList.add('on')};
-</script>
-<div id="fly" aria-hidden="true"><i></i></div>
-<script>
-(()=>{const f=document.getElementById('fly');let x=innerWidth/2,y=innerHeight*.6,t=0,on=false;
- function target(){if(!document.getElementById('s4').classList.contains('on')||!document.querySelector('.grid.dealt'))return null;
-  let best=null,bd=1e9;const cy=innerHeight*.5;
-  document.querySelectorAll('.card.dr:not(.opened)').forEach(c=>{const r=c.querySelector('.frame').getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-40)return;
-   const d=Math.abs(r.top+r.height*.45-cy)+Math.abs(r.left+r.width/2-innerWidth/2)*.3;if(d<bd){bd=d;best=r}});
-  return best&&[best.left+best.width/2,best.top+best.height*.42]}
- function step(){t+=.016;const g=target();
-  if(g){if(!on){on=true;f.classList.add('on')}
-   const wx=g[0]+Math.sin(t*1.3)*14+Math.sin(t*3.1)*4,wy=g[1]+Math.cos(t*1.7)*22+Math.sin(t*2.3)*5;
-   x+=(wx-x)*.035;y+=(wy-y)*.035}else if(on){on=false;f.classList.remove('on')}
-  f.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(step)}
- requestAnimationFrame(step)})();
 </script>
 </body></html>

@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .gate{position:relative;width:min(78vw,340px);aspect-ratio:1392/1710;perspective:900px}
 .gate .vine{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .gate .way{position:absolute;left:18.5%;width:64%;top:10.9%;bottom:0;clip-path:url(#gateclip);background:radial-gradient(ellipse at 50% 60%,#f6dc93 0%,#c99a3c 38%,#5a0f13 100%)}
-.leaf{position:absolute;top:0;bottom:0;width:50%;background:var(--green);transition:transform 1.4s cubic-bezier(.3,.7,.2,1);backface-visibility:hidden}
+.leaf{position:absolute;top:0;bottom:0;width:50%;background:var(--green);transition:transform 1.1s cubic-bezier(.3,.7,.2,1);backface-visibility:hidden}
 .leaf::before{content:"";position:absolute;inset:14% 12% 6%;border:1px solid rgba(232,199,102,.45)}
 .leaf::after{content:"";position:absolute;inset:52% 12% 6%;border-top:1px solid rgba(232,199,102,.45)}
 .leaf.l{left:0;transform-origin:left center;border-right:1px solid rgba(0,0,0,.35)}
@@ -32,25 +32,30 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .gate.open .knob{opacity:0;transition:opacity .3s}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,199,102,.55)}70%{box-shadow:0 0 0 16px rgba(232,199,102,0)}100%{box-shadow:0 0 0 0 rgba(232,199,102,0)}}
 .hint{margin-top:1.2rem;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.1em;color:var(--muted)}
-.poem{margin-top:1.4rem;font-style:italic;font-size:1.12rem;line-height:1.65}
-.poem span{display:block;opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s}
-.poem span.in{opacity:1;transform:none}
-.poem .by{color:var(--gold);margin-top:.4rem}
 .next{margin-top:1.6rem;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);opacity:0;transition:opacity .8s}
 .next.in{opacity:1}
 
-.gate{transition:transform 2.6s cubic-bezier(.55,0,.25,1),opacity 1.2s 1.6s;transform-origin:50% 62%}
+.gate{transition:transform 1.8s cubic-bezier(.55,0,.25,1),opacity .8s 1.1s;transform-origin:50% 62%}
 .travel .gate{transform:scale(7);opacity:0}
 .travel .hint{opacity:0}
-.room{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;background:radial-gradient(ellipse at 50% 45%,#2a4a38 0%,#1d3a2b 45%,#10241a 100%);opacity:0;pointer-events:none;transition:opacity .9s}
-.room::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#f6dc93 0%,#c99a3c 45%,#8a6a1f 100%);transition:opacity 2.6s 1s;pointer-events:none}
+.room{position:fixed;inset:0;z-index:8;overflow-y:auto;overscroll-behavior:contain;text-align:center;background:radial-gradient(ellipse at 50% 45%,#2a4a38 0%,#1d3a2b 45%,#10241a 100%);opacity:0;pointer-events:none;transition:opacity .9s}
+.room::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%,#f6dc93 0%,#c99a3c 45%,#8a6a1f 100%);transition:opacity 1.6s .6s;pointer-events:none}
 .room.on::before{opacity:0}
 .room>*{position:relative}
+.stop{min-height:62svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 1.5rem}
+.stop.first{min-height:100svh}.stop.last{min-height:90svh}
+.cue{font-family:'DM Sans',sans-serif;font-size:.78rem;letter-spacing:.14em;color:var(--muted);opacity:0;transition:opacity 1.2s 1.6s}
+.room.on .cue{opacity:1}
+.cue span{display:inline-block;font-size:1.2rem;color:var(--gold);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.ln{display:block;font-style:italic;font-size:clamp(1.3rem,3vw,1.9rem);line-height:1.5;opacity:0;filter:blur(6px);transition:opacity 1.1s,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1.1s}
+.ln.l{transform:translateX(-46px) scale(.92)}.ln.r{transform:translateX(46px) scale(.92)}.ln.by{color:var(--gold);transform:scale(.9)}
+.ln.in{opacity:1;transform:none;filter:none}
+.stop{position:relative}
+.stop:not(.first)::before{content:"";position:absolute;left:50%;top:0;height:calc(50% - 2.6rem);border-left:1px dashed rgba(232,199,102,.55);transform:scaleY(0);transform-origin:top;transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.stop.seen::before{transform:scaleY(1)}
 .room.on{opacity:1;pointer-events:auto}
 .room.leave{opacity:0;transform:scale(1.25);transition:opacity 1.4s,transform 1.6s cubic-bezier(.5,0,.3,1)}
-.room .poem{margin-top:0;font-size:clamp(1.15rem,2.4vw,1.6rem);line-height:1.8}
-.room .poem span{opacity:0;transform:scale(.55);filter:blur(8px);transition:opacity 1.8s,transform 2.2s cubic-bezier(.2,.7,.2,1),filter 1.8s}
-.room .poem span.in{opacity:1;transform:none;filter:none}
 .scr.arrive{animation:arrive 1.8s cubic-bezier(.2,.7,.2,1)}
 @keyframes arrive{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 /* 3. two roads */
@@ -147,15 +152,13 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
  <div class="hint" id="hint">Touch the knob</div>
 </section>
 <div class="room" id="room">
- <div class="poem" id="poem">
-  <span>Jheeni jheeni beeni chadariya.</span>
-  <span>Kaahe ke taana, kaahe ki bharni,</span>
-  <span>kaun taar se beeni chadariya?</span>
-  <span>Daas Kabir jatan kari odhi,</span>
-  <span>jyon ki tyon dhar deeni chadariya.</span>
-  <span class="by">— Kabir</span>
- </div>
- <button class="next" id="toS3">Walk on</button>
+ <div class="stop first"><div class="cue">Scroll to walk in<br><span>⌄</span></div></div>
+ <div class="stop"><span class="ln l">Jheeni jheeni beeni chadariya.</span></div>
+ <div class="stop"><span class="ln r">Kaahe ke taana, kaahe ki bharni,</span></div>
+ <div class="stop"><span class="ln l">kaun taar se beeni chadariya?</span></div>
+ <div class="stop"><span class="ln r">Daas Kabir jatan kari odhi,</span></div>
+ <div class="stop"><span class="ln l">jyon ki tyon dhar deeni chadariya.</span></div>
+ <div class="stop last"><span class="ln by">— Kabir</span><button class="next" id="toS3">Walk on</button></div>
 </div>
 
 <section class="scr" id="s3">
@@ -216,10 +219,12 @@ const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle(
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
 
 $('knob').onclick=()=>{$('gate').classList.add('open');
- setTimeout(()=>$('s1').classList.add('travel'),1400);
- setTimeout(()=>$('room').classList.add('on'),2600);
- [...document.querySelectorAll('#poem span')].forEach((s,i)=>setTimeout(()=>s.classList.add('in'),4200+i*1300));
- setTimeout(()=>$('toS3').classList.add('in'),4200+6*1300+600)};
+ setTimeout(()=>$('s1').classList.add('travel'),900);
+ setTimeout(()=>$('room').classList.add('on'),1900)};
+const room=$('room');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.parentNode.classList.add('seen')}}),{root:room,threshold:.9,rootMargin:'0px 0px -25% 0px'});
+document.querySelectorAll('.ln').forEach(l=>io.observe(l));
+room.addEventListener('scroll',()=>{if(room.scrollTop+room.clientHeight>=room.scrollHeight-4)$('toS3').classList.add('in')},{passive:true});
 $('toS3').onclick=()=>{$('room').classList.add('leave');setTimeout(()=>{show('s3');$('s3').classList.add('arrive');$('room').classList.remove('on')},1300)};
 $('toStory').onclick=()=>toast('The story is being written. Take the other road for now.');
 $('toS4').onclick=()=>show('s4');

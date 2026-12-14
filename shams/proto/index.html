@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shams Zardozi · studio OS</title>
+<meta name="description" content="studio OS presents Shams Zardozi, Agra. Hand-embroidered zardozi ornaments.">
+<meta property="og:title" content="Shams Zardozi · studio OS">
+<meta property="og:description" content="Hand-embroidered zardozi ornaments, from the house of the chief architect of the Taj Mahal, to yours.">
+<meta property="og:image" content="https://nehachaturvedi.com/shams/proto/img/p-main_0.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cardo:ital@0;1&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--red:#6e1418;--red2:#5a0f13;--green:#1d3a2b;--green2:#163024;--ink:#f3e9cf;--gold:#e8c766;--soft:#d6c79f;--muted:#cbbd98}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--red);color:var(--ink);font-family:Cardo,serif;-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.k{font-family:'DM Sans',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-size:.75rem}
+.scr{min-height:100svh;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.25rem}
+.scr.on{display:flex}
+.skip{position:fixed;top:14px;right:16px;font-family:'DM Sans',sans-serif;font-size:.78rem;letter-spacing:.08em;color:var(--muted);z-index:5}
+
+/* 1. entrance */
+.gate{position:relative;width:min(78vw,340px);aspect-ratio:1392/1710;perspective:900px}
+.gate .vine{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.gate .way{position:absolute;left:18.5%;width:64%;top:10.9%;bottom:0;clip-path:url(#gateclip);background:radial-gradient(ellipse at 50% 60%,#f6dc93 0%,#c99a3c 38%,#5a0f13 100%)}
+.leaf{position:absolute;top:0;bottom:0;width:50%;background:var(--green);transition:transform 1.4s cubic-bezier(.3,.7,.2,1);backface-visibility:hidden}
+.leaf::before{content:"";position:absolute;inset:14% 12% 6%;border:1px solid rgba(232,199,102,.45)}
+.leaf::after{content:"";position:absolute;inset:52% 12% 6%;border-top:1px solid rgba(232,199,102,.45)}
+.leaf.l{left:0;transform-origin:left center;border-right:1px solid rgba(0,0,0,.35)}
+.leaf.r{right:0;transform-origin:right center}
+.gate.open .leaf.l{transform:rotateY(-105deg)}
+.gate.open .leaf.r{transform:rotateY(105deg)}
+.knob{position:absolute;z-index:4;left:53%;top:62%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#e8c766 45%,#8a6a1f);box-shadow:0 0 0 0 rgba(232,199,102,.6);animation:pulse 2.2s infinite}
+.gate.open .knob{opacity:0;transition:opacity .3s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,199,102,.55)}70%{box-shadow:0 0 0 16px rgba(232,199,102,0)}100%{box-shadow:0 0 0 0 rgba(232,199,102,0)}}
+.hint{margin-top:1.2rem;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.1em;color:var(--muted)}
+.poem{margin-top:1.4rem;font-style:italic;font-size:1.12rem;line-height:1.65}
+.poem span{display:block;opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s}
+.poem span.in{opacity:1;transform:none}
+.poem .by{color:var(--gold);margin-top:.4rem}
+.next{margin-top:1.6rem;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);opacity:0;transition:opacity .8s}
+.next.in{opacity:1}
+
+/* 3. two roads */
+.presents{color:var(--muted);margin-top:.25rem}
+h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
+.about{max-width:24rem;line-height:1.6;color:#e6dcc0;margin:0 auto}
+.frost{margin:2rem 0 .2rem;font-style:italic;color:var(--soft)}
+.frost small{display:block;font-family:'DM Sans',sans-serif;font-style:normal;font-size:.7rem;letter-spacing:.1em;color:var(--muted);margin-top:.3rem}
+.roads{position:relative;width:min(88vw,360px);height:250px;margin-top:.6rem}
+.roads svg{position:absolute;inset:0;width:100%;height:100%}
+.road{position:absolute;top:0;width:42%;height:150px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}
+.road.a{left:0}.road.b{right:0}
+.road .shape{position:absolute;inset:0;clip-path:url(#a-round)}
+.road.a .shape{background:var(--green)}
+.road.b .shape{background:var(--red2);outline:0}
+.road .ol{position:absolute;inset:0;width:100%;height:100%}
+.road b{position:relative;font-weight:400;font-size:1.02rem;line-height:1.2}
+.road b small{display:block;font-family:'DM Sans',sans-serif;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem}
+
+/* 4. deck */
+#s4{justify-content:flex-start;padding-top:4.5rem}
+.coll-h{margin-bottom:.4rem}
+.tapdeck{font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.1em;color:var(--muted);height:1.2rem;transition:opacity .4s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;width:min(100%,980px);margin-top:1.2rem}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{position:relative;display:block;width:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.card .frame{position:relative;display:block;width:100%;aspect-ratio:5/7;perspective:700px}
+.card .face{position:absolute;inset:0}
+.card .inside{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22% 12% 8%}
+.card .inside img{max-width:100%;max-height:100%;filter:drop-shadow(3px 5px 5px rgba(0,0,0,.35))}
+.card.g .inside{background:var(--green)} .card.r .inside{background:var(--red2)}
+.d{position:absolute;top:0;bottom:0;background:#2a4a38;transition:transform .8s cubic-bezier(.3,.7,.2,1),opacity .8s}
+.card.r .d{background:#7e1d22}
+.d::before{content:"";position:absolute;inset:26% 14% 8%;border:1px solid rgba(232,199,102,.4)}
+.d.l{left:0;width:50%;transform-origin:left}.d.r{right:0;width:50%;transform-origin:right}
+.card .ol{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.card .nm{display:block;margin-top:.55rem;font-size:1.02rem}
+.card .pr{display:block;font-family:'DM Sans',sans-serif;font-size:.74rem;color:var(--muted);margin-top:.1rem}
+.dealt .card .nm,.dealt .card .pr{opacity:1}
+.grid:not(.dealt) .card .nm,.grid:not(.dealt) .card .pr{opacity:0}
+.card .nm,.card .pr{transition:opacity .6s .5s}
+/* opening styles */
+.op-double .d.l{transform:rotateY(-100deg)}.op-double .d.r{transform:rotateY(100deg)}
+.op-single .d.l{width:100%;transform:rotateY(-105deg)}.op-single .d.r{opacity:0;transition:none}
+.op-lift .d{transform:translateY(-105%)}
+.op-slide .d.l{transform:translateX(-102%)}.op-slide .d.r{transform:translateX(102%)}
+.op-fold .d{transform-origin:top;transform:scaleY(0)}
+.op-veil .d{opacity:0;transform:scale(1.25)}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,6,8,.55);opacity:0;pointer-events:none;transition:opacity .35s}
+.sheet.on{opacity:1;pointer-events:auto}
+.panel{width:min(100%,520px);max-height:92svh;overflow:auto;background:var(--green);border-radius:18px 18px 0 0;padding:1.2rem 1.25rem 1.6rem;transform:translateY(30px);transition:transform .4s;text-align:center}
+.sheet.on .panel{transform:none}
+.x{position:absolute;right:14px;top:10px;font-family:'DM Sans',sans-serif;font-size:1.6rem;line-height:1;color:var(--muted)}
+.panel .ph{width:100%;border-radius:10px;display:block;margin-bottom:1rem}
+.panel .cut{height:150px;margin:.2rem auto .6rem;display:block;filter:drop-shadow(3px 5px 6px rgba(0,0,0,.35))}
+.panel h2{font-weight:400;font-size:1.8rem;margin:.2rem 0}
+.panel .ds{font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--soft)}
+.panel .pp{font-size:1.25rem;color:var(--gold);margin-top:.6rem}
+.panel .note{font-family:'DM Sans',sans-serif;font-size:.68rem;color:var(--muted);letter-spacing:.06em}
+.panel .vs{font-style:italic;color:var(--soft);margin:1rem auto 0;max-width:22rem;line-height:1.55}
+.qty{display:inline-flex;align-items:center;gap:14px;margin-top:1.1rem;font-family:'DM Sans',sans-serif}
+.qty button{width:34px;height:34px;border:1px solid rgba(232,199,102,.6);border-radius:50%;color:var(--gold);font-size:1.1rem}
+.btn{display:inline-block;margin-top:1rem;padding:.8rem 1.5rem;border:1px solid var(--gold);color:var(--gold);font-family:'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;text-decoration:none}
+.btn.fill{background:var(--gold);color:#2b2118}
+.bagbtn{position:fixed;top:12px;left:14px;z-index:15;display:none;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.08em;color:var(--gold);border:1px solid rgba(232,199,102,.6);border-radius:20px;padding:.35rem .8rem;background:rgba(110,20,24,.85)}
+.bagbtn.on{display:inline-flex}
+.bagrow{display:flex;justify-content:space-between;font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.45rem 0;border-bottom:1px solid rgba(232,199,102,.2);text-align:left}
+.toast{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:var(--green);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:.6rem 1rem;border-radius:8px;opacity:0;transition:opacity .3s;z-index:30}
+.toast.on{opacity:1}
+.foot{margin:3rem 0 1rem;font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.1em;color:var(--muted)}
+</style></head><body class="lock">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="gateclip" clipPathUnits="objectBoundingBox"><path d="M0 1 L0 .33 Q0 .08 .5 0 Q1 .08 1 .33 L1 1Z"/></clipPath>
+<clipPath id="a-round" clipPathUnits="objectBoundingBox"><path d="M0 1 L0 .36 C0 .12 .22 0 .5 0 C.78 0 1 .12 1 .36 L1 1Z"/></clipPath>
+<clipPath id="a-pointed" clipPathUnits="objectBoundingBox"><path d="M0 1 L0 .38 Q0 .12 .5 0 Q1 .12 1 .38 L1 1Z"/></clipPath>
+<clipPath id="a-ogee" clipPathUnits="objectBoundingBox"><path d="M0 1 L0 .4 C0 .24 .3 .22 .42 .1 Q.5 .03 .5 0 Q.5 .03 .58 .1 C.7 .22 1 .24 1 .4 L1 1Z"/></clipPath>
+<clipPath id="a-cusped" clipPathUnits="objectBoundingBox"><path d="M0 1 L0 .38 Q0 .29 .1 .27 Q.12 .17 .25 .15 Q.3 .06 .42 .07 Q.5 0 .58 .07 Q.7 .06 .75 .15 Q.88 .17 .9 .27 Q1 .29 1 .38 L1 1Z"/></clipPath>
+<clipPath id="a-horseshoe" clipPathUnits="objectBoundingBox"><path d="M.12 1 L.12 .46 C-.04 .3 .14 0 .5 0 C.86 0 1.04 .3 .88 .46 L.88 1Z"/></clipPath>
+<clipPath id="a-lintel" clipPathUnits="objectBoundingBox"><path d="M0 1 L0 .17 L.13 .17 L.19 .07 L.81 .07 L.87 .17 L1 .17 L1 1Z"/></clipPath>
+</defs></svg>
+
+<button class="skip" id="skip">Skip to the collection</button>
+<button class="bagbtn" id="bagbtn">Bag · <span id="bagn">0</span></button>
+
+<section class="scr on" id="s1">
+ <div class="gate" id="gate">
+  <div class="way"><div class="leaf l"></div><div class="leaf r"></div></div>
+  <img class="vine" src="../arch.png" alt="">
+  <button class="knob" id="knob" aria-label="Open the door"></button>
+ </div>
+ <div class="hint" id="hint">Touch the knob</div>
+ <div class="poem" id="poem">
+  <span>Jheeni jheeni beeni chadariya.</span>
+  <span>Kaahe ke taana, kaahe ki bharni,</span>
+  <span>kaun taar se beeni chadariya?</span>
+  <span>Daas Kabir jatan kari odhi,</span>
+  <span>jyon ki tyon dhar deeni chadariya.</span>
+  <span class="by">— Kabir</span>
+ </div>
+ <button class="next" id="toS3">Enter</button>
+</section>
+
+<section class="scr" id="s3">
+ <div class="k">studio OS</div>
+ <div class="presents">presents</div>
+ <h1>Shams Zardozi, Agra</h1>
+ <p class="about">Zar is gold, dozi is embroidery. For sixteen generations, from the line of Ustad Ahmad Lahori, chief architect of the Taj Mahal, this family has stitched gold by hand in Agra.</p>
+ <div class="frost">Two roads diverged in a yellow wood…<small>Robert Frost</small></div>
+ <div class="roads">
+  <svg viewBox="0 0 360 250" preserveAspectRatio="none" aria-hidden="true"><path d="M180 250 Q180 205 120 185 Q80 172 76 152" fill="none" stroke="#e8c766" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M180 250 Q180 205 240 185 Q280 172 284 152" fill="none" stroke="#cbbd98" stroke-width="1.5" stroke-dasharray="5 5"/></svg>
+  <button class="road a" id="toS4"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road one</small>The collection</b></button>
+  <button class="road b" id="toStory"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road two</small>The story</b></button>
+ </div>
+</section>
+
+<section class="scr" id="s4">
+ <div class="k coll-h">The collection</div>
+ <div class="tapdeck" id="tapdeck">Tap the deck</div>
+ <div class="grid" id="grid"></div>
+ <div class="foot">Hand-embroidered in Agra · ships from Goa<br>Brought to you by studio OS</div>
+</section>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const WA='918448024681';
+const P=[
+['Chinar','Chinar leaf in red bugle beads',750,'p-p07_0.jpg'],
+['Sabz','Chinar leaf in green bugle beads',750,''],
+['Varq','Chinar leaf in silver bugle beads',750,''],
+['Mithai Jodi','Candy canes in red, white and green beads',750,'p-p11_0.jpg'],
+['Bubbly','“Cheers” bottle in silver sequins and beads',750,'p-p11_1.jpg'],
+['Sitara','Star in metallic thread, gold wire edge',900,'p-p04_0.jpg'],
+['Chandi Dil','Heart in silver wire, sequins and crystals',900,'p-p06_0.jpg'],
+['Kaalu','Puppy on black velvet, gold wire',900,'p-p08_1.jpg'],
+['Little Captain','Sailor boy and teddy in beads and wire',900,'p-p10_0.jpg'],
+['Theo','French bulldog on velvet, gold wire, sequin hat',900,'p-p10_1.jpg'],
+['Musafir','Vintage car in beads, sequins and crystals',900,'p-p10_2.jpg'],
+['Phulwari','White horse, silver wire, sequin flowers',1200,'p-p04_1.jpg'],
+['Madhukar','Bee in gold and copper wire, amber stone',1200,'p-p05_0.jpg'],
+['Bul aur Bulbul','Two birds on satin, sequin blossoms, beaded branches',1200,'p-p05_0.jpg'],
+['Santa’s Jooti','Christmas stocking on red velvet, gold wire',1200,'p-p06_0.jpg'],
+['Lambu','Dachshund on velvet, gold wire',1200,'p-p08_0.jpg'],
+['Hansa','Swan in gold, sequins and gold wire',1200,'p-p11_2.jpg'],
+['Taxi Tara','City taxi in seed beads',1200,'p-p12_0.jpg'],
+['Panna','Horse in emerald sequins',1200,'p-p12_1.jpg'],
+['Rakhsh','Rocking horse in copper and red wire',1200,'p-p12_1.jpg'],
+['Haveli','House in seed and bugle beads',1200,'p-p09_0.jpg']
+];
+const ARCH={round:'M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100',pointed:'M0 100 L0 38 Q0 12 50 0 Q100 12 100 38 L100 100',ogee:'M0 100 L0 40 C0 24 30 22 42 10 Q50 3 50 0 Q50 3 58 10 C70 22 100 24 100 40 L100 100',cusped:'M0 100 L0 38 Q0 29 10 27 Q12 17 25 15 Q30 6 42 7 Q50 0 58 7 Q70 6 75 15 Q88 17 90 27 Q100 29 100 38 L100 100',horseshoe:'M12 100 L12 46 C-4 30 14 0 50 0 C86 0 104 30 88 46 L88 100',lintel:'M0 100 L0 17 L13 17 L19 7 L81 7 L87 17 L100 17 L100 100'};
+const AK=Object.keys(ARCH);
+const OPEN=['op-double','op-single','op-lift','op-slide','op-fold','op-veil'];
+const slug=n=>n.toLowerCase().replace(/’|'/g,'').replace(/ /g,'-');
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+const $=id=>document.getElementById(id);
+const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
+
+$('knob').onclick=()=>{$('gate').classList.add('open');$('hint').style.opacity=0;
+ [...document.querySelectorAll('#poem span')].forEach((s,i)=>setTimeout(()=>s.classList.add('in'),900+i*700));
+ setTimeout(()=>$('toS3').classList.add('in'),900+6*700)};
+$('toS3').onclick=()=>show('s3');
+$('toStory').onclick=()=>toast('The story is being written. Take the other road for now.');
+$('toS4').onclick=()=>{show('s4');$('skip').style.display='none'};
+$('skip').onclick=()=>{show('s4');$('skip').style.display='none'};
+
+const grid=$('grid');
+P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
+ const b=document.createElement('button');b.className='card '+col;b.dataset.i=i;
+ b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy"></span><span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
+ grid.appendChild(b)});
+
+let dealt=false;
+function stack(){const cx=innerWidth/2,cy=innerHeight*0.55;
+ [...grid.children].forEach((c,i)=>{c.style.transition='none';const r=c.getBoundingClientRect();
+  const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2)+window.scrollY*0;const rot=(i%5-2)*2.2;
+  c.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg)`;c.style.zIndex=50-i})}
+function deal(){if(dealt)return;dealt=true;$('tapdeck').style.opacity=0;document.body.classList.remove('lock');
+ [...grid.children].forEach((c,i)=>{setTimeout(()=>{c.style.transition='';c.style.transform='';setTimeout(()=>c.style.zIndex='',900)},i*55)});
+ setTimeout(()=>grid.classList.add('dealt'),300)}
+const obs=new MutationObserver(()=>{if($('s4').classList.contains('on')&&!dealt){document.body.classList.add('lock');requestAnimationFrame(stack)}});
+obs.observe($('s4'),{attributes:true});
+
+const bag={};
+function bagCount(){const n=Object.values(bag).reduce((a,b)=>a+b,0);$('bagn').textContent=n;$('bagbtn').classList.toggle('on',n>0)}
+function closeSheet(){$('sheet').classList.remove('on');document.querySelectorAll('.card').forEach(c=>c.classList.remove(...OPEN))}
+$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+grid.onclick=e=>{const c=e.target.closest('.card');if(!c)return;if(!dealt){deal();return}
+ const i=+c.dataset.i,p=P[i];c.classList.add(OPEN[Math.floor(Math.random()*OPEN.length)]);
+ setTimeout(()=>openPiece(i),750)};
+function openPiece(i){const p=P[i];let q=1;
+ $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}" alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">Its poem will sit here.</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
+ $('panel').querySelector('.x').onclick=closeSheet;
+ $('panel').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,q+(+b.dataset.q));$('q').textContent=q});
+ $('add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();closeSheet();toast(`${q} × ${p[0]} added`)};
+ $('sheet').classList.add('on')}
+$('bagbtn').onclick=()=>{let t=0,lines=[];
+ const rows=Object.entries(bag).map(([i,n])=>{const p=P[i];t+=p[2]*n;lines.push(`${n} × ${p[0]}`);return `<div class="bagrow"><span>${n} × ${p[0]}</span><span>${rs(p[2]*n)}</span></div>`}).join('');
+ const msg=encodeURIComponent('Hi, I would like to order from the Shams Zardozi collection:\n'+lines.join('\n'));
+ $('panel').innerHTML=`<button class="x" aria-label="Close">×</button><h2>Your bag</h2>${rows}<div class="bagrow"><b>Total</b><b>${rs(t)}</b></div><div class="note" style="margin-top:.5rem">Prices may change · delivery added at checkout</div><a class="btn fill" href="https://wa.me/${WA}?text=${msg}">Order on WhatsApp</a>`;
+ $('panel').querySelector('.x').onclick=closeSheet;$('sheet').classList.add('on')};
+</script>
+</body></html>

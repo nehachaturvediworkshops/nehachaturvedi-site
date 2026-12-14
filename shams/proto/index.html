@@ -39,6 +39,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .next{margin-top:1.6rem;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);opacity:0;transition:opacity .8s}
 .next.in{opacity:1}
 
+.gate{transition:transform 2.6s cubic-bezier(.55,0,.25,1),opacity 1.2s 1.6s;transform-origin:50% 62%}
+.travel .gate{transform:scale(7);opacity:0}
+.travel .hint{opacity:0}
+.room{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;background:radial-gradient(ellipse at 50% 45%,#2a4a38 0%,#1d3a2b 45%,#10241a 100%);opacity:0;pointer-events:none;transition:opacity .9s}
+.room::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#f6dc93 0%,#c99a3c 45%,#8a6a1f 100%);transition:opacity 2.6s 1s;pointer-events:none}
+.room.on::before{opacity:0}
+.room>*{position:relative}
+.room.on{opacity:1;pointer-events:auto}
+.room.leave{opacity:0;transform:scale(1.25);transition:opacity 1.4s,transform 1.6s cubic-bezier(.5,0,.3,1)}
+.room .poem{margin-top:0;font-size:clamp(1.15rem,2.4vw,1.6rem);line-height:1.8}
+.room .poem span{opacity:0;transform:scale(.55);filter:blur(8px);transition:opacity 1.8s,transform 2.2s cubic-bezier(.2,.7,.2,1),filter 1.8s}
+.room .poem span.in{opacity:1;transform:none;filter:none}
+.scr.arrive{animation:arrive 1.8s cubic-bezier(.2,.7,.2,1)}
+@keyframes arrive{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 /* 3. two roads */
 .presents{color:var(--muted);margin-top:.25rem}
 h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
@@ -131,6 +145,8 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
   <button class="knob" id="knob" aria-label="Open the door"></button>
  </div>
  <div class="hint" id="hint">Touch the knob</div>
+</section>
+<div class="room" id="room">
  <div class="poem" id="poem">
   <span>Jheeni jheeni beeni chadariya.</span>
   <span>Kaahe ke taana, kaahe ki bharni,</span>
@@ -139,8 +155,8 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
   <span>jyon ki tyon dhar deeni chadariya.</span>
   <span class="by">— Kabir</span>
  </div>
- <button class="next" id="toS3">Enter</button>
-</section>
+ <button class="next" id="toS3">Walk on</button>
+</div>
 
 <section class="scr" id="s3">
  <div class="k">studio OS</div>
@@ -199,10 +215,12 @@ const $=id=>document.getElementById(id);
 const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
 
-$('knob').onclick=()=>{$('gate').classList.add('open');$('hint').style.opacity=0;
- [...document.querySelectorAll('#poem span')].forEach((s,i)=>setTimeout(()=>s.classList.add('in'),900+i*700));
- setTimeout(()=>$('toS3').classList.add('in'),900+6*700)};
-$('toS3').onclick=()=>show('s3');
+$('knob').onclick=()=>{$('gate').classList.add('open');
+ setTimeout(()=>$('s1').classList.add('travel'),1400);
+ setTimeout(()=>$('room').classList.add('on'),2600);
+ [...document.querySelectorAll('#poem span')].forEach((s,i)=>setTimeout(()=>s.classList.add('in'),4200+i*1300));
+ setTimeout(()=>$('toS3').classList.add('in'),4200+6*1300+600)};
+$('toS3').onclick=()=>{$('room').classList.add('leave');setTimeout(()=>{show('s3');$('s3').classList.add('arrive');$('room').classList.remove('on')},1300)};
 $('toStory').onclick=()=>toast('The story is being written. Take the other road for now.');
 $('toS4').onclick=()=>show('s4');
 

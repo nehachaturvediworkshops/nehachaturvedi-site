@@ -6,7 +6,7 @@
 <meta property="og:title" content="Shams Zardozi · studio OS">
 <meta property="og:description" content="Hand-embroidered zardozi ornaments, from the house of the chief architect of the Taj Mahal, to yours.">
 <meta property="og:image" content="https://nehachaturvedi.com/shams/proto/img/p-main_0.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cardo:ital@0;1&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cardo:ital@0;1&family=DM+Sans:wght@400;500&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{--red:#6e1418;--red2:#5a0f13;--green:#1d3a2b;--green2:#163024;--ink:#f3e9cf;--gold:#e8c766;--soft:#d6c79f;--muted:#cbbd98}
 *{box-sizing:border-box}
@@ -45,7 +45,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .room.on::before{animation:goldout 2.2s forwards}
 @keyframes goldout{0%,30%{opacity:1}100%{opacity:0;visibility:hidden}}
 .room>*{position:relative}
-.walk{height:calc(7 * 75svh)}
+.walk{height:calc(7 * 70svh)}
+.loom .cloth{position:absolute;left:0;right:0;top:11svh;display:flex;flex-direction:column;gap:2.2svh;padding:0 6vw}
+.wrow{position:relative;height:9.6svh;display:flex;align-items:center;justify-content:center}
+.wrow .weft{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(232,199,102,.55);transform:scaleX(0)}
+.wrow.lr .weft{transform-origin:left}.wrow.rl .weft{transform-origin:right}
+.wrow .txt{position:relative;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.2rem .6rem;background:radial-gradient(ellipse at center,rgba(29,58,43,.95) 55%,rgba(29,58,43,0) 100%)}
+.wrow .hi{font-family:'Tiro Devanagari Hindi',serif;font-size:clamp(1.05rem,4.6vw,1.6rem);line-height:1.35;color:var(--ink)}
+.wrow .en{font-style:italic;font-size:clamp(.82rem,3.4vw,1.05rem);color:var(--soft)}
+.wrow.by .hi,.wrow.by .en{color:var(--gold)}
+.wrow .shuttle{position:absolute;top:50%;width:26px;height:9px;margin:-4.5px 0 0 -13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3c4,#e8c766 50%,#8a6a1f);opacity:0}
+.warp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .track{position:absolute;inset:0;width:100%;height:100%}
 .pl{position:absolute;left:0;top:0;white-space:nowrap;font-style:italic;font-size:clamp(1.2rem,5vw,2rem);opacity:0;will-change:transform,opacity;transform-origin:50% 50%}
@@ -214,15 +224,17 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
  <div class="hint" id="hint">Touch the knob</div>
 </section>
 <div class="room" id="room">
- <div class="walk" id="walk"><div class="stage">
-  <svg class="track" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M48.5 22 L6 100 M51.5 22 L94 100" fill="none" stroke="rgba(232,199,102,.5)" stroke-width="1" vector-effect="non-scaling-stroke"/><g id="rungs" stroke="rgba(232,199,102,.22)"></g></svg>
-  <span class="pl">Jheeni jheeni beeni chadariya.</span>
-  <span class="pl">Kaahe ke taana, kaahe ki bharni,</span>
-  <span class="pl">kaun taar se beeni chadariya?</span>
-  <span class="pl">Daas Kabir jatan kari odhi,</span>
-  <span class="pl">jyon ki tyon dhar deeni chadariya.</span>
-  <span class="pl by">— Kabir</span>
-  <div class="cue" id="cue">Scroll to walk on<br><span>⌄</span></div>
+ <div class="walk" id="walk"><div class="stage loom">
+  <div class="cloth" id="cloth">
+   <div class="wrow lr"><span class="weft"></span><span class="txt"><span class="hi" lang="hi">झीनी झीनी बीनी चदरिया।</span><span class="en">So fine, so finely woven, this cloth.</span></span><span class="shuttle"></span></div>
+   <div class="wrow rl"><span class="weft"></span><span class="txt"><span class="hi" lang="hi">काहे के ताना, काहे की भरनी,</span><span class="en">Of what the warp, of what the weft,</span></span><span class="shuttle"></span></div>
+   <div class="wrow lr"><span class="weft"></span><span class="txt"><span class="hi" lang="hi">कौन तार से बीनी चदरिया?</span><span class="en">with which thread was it woven?</span></span><span class="shuttle"></span></div>
+   <div class="wrow rl"><span class="weft"></span><span class="txt"><span class="hi" lang="hi">दास कबीर जतन करि ओढ़ी,</span><span class="en">Kabir, the servant, wore it with care</span></span><span class="shuttle"></span></div>
+   <div class="wrow lr"><span class="weft"></span><span class="txt"><span class="hi" lang="hi">ज्यों की त्यों धर दीनी चदरिया।</span><span class="en">and laid it down just as it was.</span></span><span class="shuttle"></span></div>
+   <div class="wrow by lr"><span class="weft"></span><span class="txt"><span class="hi" lang="hi">— कबीर</span><span class="en">— Kabir</span></span><span class="shuttle"></span></div>
+  </div>
+  <svg class="warp" id="warp" aria-hidden="true"></svg>
+  <div class="cue" id="cue">Scroll to weave<br><span>⌄</span></div>
   <button class="next" id="toS3">Walk on</button>
  </div></div>
 </div>
@@ -299,7 +311,7 @@ function go(st,push=true){
  $('gate').classList.remove('open');$('s1').classList.remove('travel');
  document.body.classList.toggle('lock',st==='door'||(st==='coll'&&!dealt));
  if(st==='door')$('s1').classList.add('on');
- if(st==='room'){room.classList.add('on');requestAnimationFrame(drawWalk);document.querySelectorAll('.ln').forEach(l=>{if(!push){l.classList.add('in');l.parentNode.classList.add('seen')}})}
+ if(st==='room'){room.classList.add('on');warp();requestAnimationFrame(drawWalk);document.querySelectorAll('.ln').forEach(l=>{if(!push){l.classList.add('in');l.parentNode.classList.add('seen')}})}
  if(st==='roads'){$('s3').classList.add('on','arrive')}
  if(st==='coll')$('s4').classList.add('on');
  $('home').classList.toggle('on',st!=='door');$('backb').classList.toggle('on',st!=='door');cur=st;
@@ -313,21 +325,20 @@ $('home').onclick=()=>go('roads');
 $('knob').onclick=()=>{$('gate').classList.add('open');
  setTimeout(()=>$('s1').classList.add('travel'),900);
  setTimeout(()=>go('room'),1900)};
-const walk=$('walk'),pls=[...document.querySelectorAll('.pl')],rungs=$('rungs');
-function ease(t){return t*t*(3-2*t)}
+const walk=$('walk'),wrows=[...document.querySelectorAll('.wrow')];
+function warp(){const W=innerWidth,H=innerHeight,n=Math.max(9,Math.round(W/34));let g='';
+ for(let k=0;k<n;k++){const x=(k+.5)*W/n;g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(232,199,102,${k%2?.22:.34})" stroke-width="1"/>`}
+ $('warp').setAttribute('viewBox',`0 0 ${W} ${H}`);$('warp').innerHTML=g}
 function drawWalk(){if(!room.classList.contains('on'))return;
- const H=innerHeight,W=innerWidth,r=walk.getBoundingClientRect(),span=walk.offsetHeight-H;
- const p=Math.min(1,Math.max(0,-r.top/span)),N=pls.length,hz=.24*H,nr=.66*H;
- pls.forEach((el,i)=>{const d=i-p*(N-1+.7);let y,sc,op;
-  if(d>2.3){el.style.opacity=0;return}
-  if(d>=0){const t=1-d/2.3,e=ease(t);y=hz+(nr-hz)*Math.pow(t,1.8);sc=.25+.75*Math.pow(t,1.7);op=Math.min(1,t*1.7)}
-  else{const k=-d;y=nr+k*.5*H;sc=1+k*1.4;op=Math.max(0,1-k/.45)}
-  const w=el.offsetWidth;el.style.opacity=op.toFixed(3);
-  el.style.transform=`translate(${(W-w)/2}px,${y-el.offsetHeight/2}px) scale(${sc.toFixed(3)})`});
- let g='';const off=(p*(N-1+.7)*3)%1;
- for(let k=0;k<9;k++){const u=(k+off)/9,yy=22+78*Math.pow(u,2.2),half=1.5+42.5*(yy-22)/78;g+=`<line x1="${50-half}" y1="${yy}" x2="${50+half}" y2="${yy}" stroke-width="1" stroke-dasharray="3 6" vector-effect="non-scaling-stroke"/>`}
- rungs.innerHTML=g;
- $('cue').style.opacity=p>.02?0:1;$('toS3').classList.toggle('in',p>.96)}
+ const H=innerHeight,r=walk.getBoundingClientRect(),span=walk.offsetHeight-H;
+ const p=Math.min(1,Math.max(0,-r.top/span)),N=wrows.length;
+ wrows.forEach((row,k)=>{const q=Math.min(1,Math.max(0,p*(N+.4)-k+.15)),lr=row.classList.contains('lr');
+  const txt=row.querySelector('.txt'),sh=row.querySelector('.shuttle'),wf=row.querySelector('.weft');
+  wf.style.transform=`scaleX(${q.toFixed(3)})`;
+  txt.style.clipPath=lr?`inset(0 ${(100-q*100).toFixed(1)}% 0 0)`:`inset(0 0 0 ${(100-q*100).toFixed(1)}%)`;
+  const w=row.offsetWidth;sh.style.left=(lr?q*w:(1-q)*w)+'px';sh.style.opacity=(q>0&&q<1)?1:0});
+ $('cue').style.opacity=p>.02?0:1;$('toS3').classList.toggle('in',p>.97)}
+addEventListener('resize',warp);
 let wq=false;addEventListener('scroll',()=>{if(!wq){wq=true;requestAnimationFrame(()=>{wq=false;drawWalk()})}},{passive:true});
 addEventListener('resize',drawWalk);
 $('toS3').onclick=()=>{room.classList.add('leave');setTimeout(()=>go('roads'),1300)};

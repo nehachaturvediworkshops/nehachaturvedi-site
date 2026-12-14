@@ -45,6 +45,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .room.on::before{animation:goldout 2.2s forwards}
 @keyframes goldout{0%,30%{opacity:1}100%{opacity:0;visibility:hidden}}
 .room>*{position:relative}
+.walk{height:calc(7 * 75svh)}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.track{position:absolute;inset:0;width:100%;height:100%}
+.pl{position:absolute;left:0;top:0;white-space:nowrap;font-style:italic;font-size:clamp(1.2rem,5vw,2rem);opacity:0;will-change:transform,opacity;transform-origin:50% 50%}
+.pl.by{color:var(--gold)}
+.stage .cue{position:absolute;left:0;right:0;bottom:5svh;opacity:1;transition:opacity .6s}
+.stage .next{position:absolute;left:50%;bottom:7svh;transform:translateX(-50%)}
 .stop{min-height:62svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 1.5rem}
 .stop.first{min-height:100svh}.stop.last{min-height:90svh}
 .first-ln{transform:scale(.8);margin-bottom:3rem;transition-delay:.5s}
@@ -83,7 +90,7 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 #s4{justify-content:flex-start;padding-top:4.5rem}
 .coll-h{margin-bottom:.4rem}
 .tapdeck{font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.1em;color:var(--muted);height:1.2rem;transition:opacity .4s}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;width:min(100%,980px);margin-top:1.2rem}
+.grid{align-items:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;width:min(100%,980px);margin-top:1.2rem}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{position:relative;display:block;width:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1);will-change:transform}
@@ -131,6 +138,28 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .xb .qty{margin-top:.6rem;gap:10px}.xb .qty button{width:30px;height:30px}
 .xb .btn{margin-top:.7rem;padding:.65rem 1rem;font-size:.72rem}
 .xb .close{position:absolute;right:10px;top:6px;font-family:'DM Sans',sans-serif;font-size:1.4rem;color:var(--muted)}
+/* card options A and B */
+.s2{position:absolute;inset:0;transform:translateX(105%);transition:transform .7s cubic-bezier(.3,.7,.2,1);display:flex;flex-direction:column;text-align:center}
+.card .inside{transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.card.st2 .inside{transform:translateX(-105%)}
+.card.st2 .s2{transform:none}
+.s2.A{background:var(--green);padding:30% 8% 6%}
+.card.r .s2.A{background:var(--red2)}
+.s2.A .ph{width:100%;height:34%;object-fit:cover;border-radius:4px;flex:none}
+.s2 .info{display:flex;flex-direction:column;align-items:center;gap:.25rem;margin-top:.6rem}
+.n2{font-weight:400;font-size:1.15rem}
+.d2{font-family:'DM Sans',sans-serif;font-size:.72rem;line-height:1.35;color:var(--soft)}
+.p2{color:var(--gold);font-size:1.05rem}
+.s2 .note{font-family:'DM Sans',sans-serif;font-size:.6rem;color:var(--muted)}
+.s2 .qty{display:inline-flex;align-items:center;gap:10px;margin-top:.2rem;font-family:'DM Sans',sans-serif}
+.qb{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid rgba(232,199,102,.6);border-radius:50%;color:var(--gold)}
+.add2{display:inline-block;margin-top:.35rem;padding:.5rem .8rem;background:var(--gold);color:#2b2118;font-family:'DM Sans',sans-serif;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase}
+.back2{font-family:'DM Sans',sans-serif;font-size:.66rem;letter-spacing:.08em;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-top:.3rem}
+.s2.B .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.s2.B .band{position:absolute;left:0;right:0;bottom:0;padding:.6rem .6rem .7rem;background:rgba(16,36,26,.9);display:flex;flex-direction:column;gap:.3rem;text-align:left}
+.s2.B .row{display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+.s2.B .add2,.s2.B .back2{margin-top:0}
+.card.tall .frame{transition:height .7s cubic-bezier(.3,.7,.2,1)}
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,6,8,.55);opacity:0;pointer-events:none;transition:opacity .35s}
 .sheet.on{opacity:1;pointer-events:auto}
@@ -180,12 +209,18 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
  <div class="hint" id="hint">Touch the knob</div>
 </section>
 <div class="room" id="room">
- <div class="stop first"><span class="ln first-ln">Jheeni jheeni beeni chadariya.</span><div class="cue">Scroll to walk in<br><span>⌄</span></div></div>
- <div class="stop"><span class="ln r">Kaahe ke taana, kaahe ki bharni,</span></div>
- <div class="stop"><span class="ln l">kaun taar se beeni chadariya?</span></div>
- <div class="stop"><span class="ln r">Daas Kabir jatan kari odhi,</span></div>
- <div class="stop"><span class="ln l">jyon ki tyon dhar deeni chadariya.</span></div>
- <div class="stop last"><span class="ln by">— Kabir</span><button class="next" id="toS3">Walk on</button></div>
+ <div class="walk" id="walk"><div class="stage">
+  <svg class="track" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M48.5 22 L6 100 M51.5 22 L94 100" fill="none" stroke="rgba(232,199,102,.5)" stroke-width="1" vector-effect="non-scaling-stroke"/><g id="rungs" stroke="rgba(232,199,102,.22)"></g></svg>
+  <span class="pl">Jheeni jheeni beeni chadariya.</span>
+  <span class="pl">Kaahe ke taana, kaahe ki bharni,</span>
+  <span class="pl">kaun taar se beeni chadariya?</span>
+  <span class="pl">Daas Kabir jatan kari odhi,</span>
+  <span class="pl">jyon ki tyon dhar deeni chadariya.</span>
+  <span class="pl by">— Kabir</span>
+  <div class="cue" id="cue">Scroll to walk on<br><span>⌄</span></div>
+  <button class="next" id="toS3">Walk on</button>
+ </div></div>
+</div>
 </div>
 
 <section class="scr" id="s3">
@@ -238,7 +273,14 @@ const P=[
 ];
 const ARCH={round:'M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100',pointed:'M0 100 L0 38 Q0 12 50 0 Q100 12 100 38 L100 100',ogee:'M0 100 L0 40 C0 24 30 22 42 10 Q50 3 50 0 Q50 3 58 10 C70 22 100 24 100 40 L100 100',cusped:'M0 100 L0 38 Q0 29 10 27 Q12 17 25 15 Q30 6 42 7 Q50 0 58 7 Q70 6 75 15 Q88 17 90 27 Q100 29 100 38 L100 100',horseshoe:'M12 100 L12 46 C-4 30 14 0 50 0 C86 0 104 30 88 46 L88 100',lintel:'M0 100 L0 17 L13 17 L19 7 L81 7 L87 17 L100 17 L100 100'};
 const AK=Object.keys(ARCH);
-const VERSE={'Taxi Tara':'Black and yellow,<br>she knows every lane;<br>beads for a meter,<br>home again.'};
+const VERSE={'Taxi Tara':'Black and yellow,<br>she knows every lane;<br>beads for a meter,<br>home again.',
+'Hansa':'A swan of gold<br>on a ribbon’s bend;<br>the gift floats in<br>before the friend.',
+'Sitara':'Hang a star<br>where the lamp is low;<br>the night walks in<br>and keeps its glow.',
+'Musafir':'A traveller in beads<br>parked by the light;<br>no road to take,<br>just a book tonight.'};
+const MODE={'Taxi Tara':'A','Hansa':'A','Sitara':'B','Musafir':'B'};
+function stage2(p,i){const m=MODE[p[0]];
+ if(m==='A')return `<span class="s2 A"><img class="ph" src="img/${p[3]}" alt="${p[0]} in use"><span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span><span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="back2">Back to the piece</span></span></span>`;
+ return `<span class="s2 B"><img class="ph" src="img/${p[3]}" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
 const OPEN=['op-double','op-single','op-lift','op-slide','op-fold','op-veil'];
 const slug=n=>n.toLowerCase().replace(/’|'/g,'').replace(/ /g,'-');
 const rs=n=>'₹'+n.toLocaleString('en-IN');
@@ -252,7 +294,7 @@ function go(st,push=true){
  $('gate').classList.remove('open');$('s1').classList.remove('travel');
  document.body.classList.toggle('lock',st==='door'||(st==='coll'&&!dealt));
  if(st==='door')$('s1').classList.add('on');
- if(st==='room'){room.classList.add('on');document.querySelectorAll('.ln').forEach(l=>{if(!push){l.classList.add('in');l.parentNode.classList.add('seen')}})}
+ if(st==='room'){room.classList.add('on');requestAnimationFrame(drawWalk);document.querySelectorAll('.ln').forEach(l=>{if(!push){l.classList.add('in');l.parentNode.classList.add('seen')}})}
  if(st==='roads'){$('s3').classList.add('on','arrive')}
  if(st==='coll')$('s4').classList.add('on');
  $('home').classList.toggle('on',st!=='door');
@@ -264,17 +306,31 @@ $('home').onclick=()=>go('roads');
 $('knob').onclick=()=>{$('gate').classList.add('open');
  setTimeout(()=>$('s1').classList.add('travel'),900);
  setTimeout(()=>go('room'),1900)};
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.parentNode.classList.add('seen')}}),{threshold:.9,rootMargin:'0px 0px -25% 0px'});
-document.querySelectorAll('.ln').forEach(l=>io.observe(l));
-addEventListener('scroll',()=>{if(room.classList.contains('on')&&scrollY+innerHeight>=document.documentElement.scrollHeight-4)$('toS3').classList.add('in')},{passive:true});
+const walk=$('walk'),pls=[...document.querySelectorAll('.pl')],rungs=$('rungs');
+function ease(t){return t*t*(3-2*t)}
+function drawWalk(){if(!room.classList.contains('on'))return;
+ const H=innerHeight,W=innerWidth,r=walk.getBoundingClientRect(),span=walk.offsetHeight-H;
+ const p=Math.min(1,Math.max(0,-r.top/span)),N=pls.length,hz=.24*H,nr=.66*H;
+ pls.forEach((el,i)=>{const d=i-p*(N-1+.7);let y,sc,op;
+  if(d>2.3){el.style.opacity=0;return}
+  if(d>=0){const t=1-d/2.3,e=ease(t);y=hz+(nr-hz)*Math.pow(t,1.8);sc=.25+.75*Math.pow(t,1.7);op=Math.min(1,t*1.7)}
+  else{const k=-d;y=nr+k*.5*H;sc=1+k*1.4;op=Math.max(0,1-k/.45)}
+  const w=el.offsetWidth;el.style.opacity=op.toFixed(3);
+  el.style.transform=`translate(${(W-w)/2}px,${y-el.offsetHeight/2}px) scale(${sc.toFixed(3)})`});
+ let g='';const off=(p*(N-1+.7)*3)%1;
+ for(let k=0;k<9;k++){const u=(k+off)/9,yy=22+78*Math.pow(u,2.2),half=1.5+42.5*(yy-22)/78;g+=`<line x1="${50-half}" y1="${yy}" x2="${50+half}" y2="${yy}" stroke-width="1" stroke-dasharray="3 6" vector-effect="non-scaling-stroke"/>`}
+ rungs.innerHTML=g;
+ $('cue').style.opacity=p>.02?0:1;$('toS3').classList.toggle('in',p>.96)}
+let wq=false;addEventListener('scroll',()=>{if(!wq){wq=true;requestAnimationFrame(()=>{wq=false;drawWalk()})}},{passive:true});
+addEventListener('resize',drawWalk);
 $('toS3').onclick=()=>{room.classList.add('leave');setTimeout(()=>go('roads'),1300)};
 $('toStory').onclick=()=>toast('The story is being written. Take the other road for now.');
 $('toS4').onclick=()=>go('coll');
 
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
- const b=document.createElement('button');b.className='card '+col;b.dataset.i=i;
- b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy">${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}</span><span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
+ const b=document.createElement('button');b.className='card '+col;b.dataset.i=i;b.dataset.a=a;
+ b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy">${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}</span>${MODE[p[0]]?stage2(p,i):''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
  grid.appendChild(b)});
 
 let dealt=false;
@@ -294,9 +350,14 @@ function closeSheet(){$('sheet').classList.remove('on');document.querySelectorAl
 $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
 grid.onclick=e=>{const c=e.target.closest('.card');if(!c)return;if(!dealt){deal();return}
  const i=+c.dataset.i,p=P[i];
- if(VERSE[p[0]]){if(e.target.closest('.xb'))return;
+ if(MODE[p[0]]){
+  const t=e.target;
+  if(t.closest('.qb')){const n=c.querySelector('.qn');n.textContent=Math.max(1,+n.textContent+(+t.closest('.qb').dataset.q));return}
+  if(t.closest('.add2')){const n=c.querySelector('.qn');const q=n?+n.textContent:1;bag[i]=(bag[i]||0)+q;bagCount();toast(`${q} × ${p[0]} added`);return}
+  if(t.closest('.back2')){c.classList.remove('st2');if(MODE[p[0]]==='A')shrink(c);return}
   if(!c.classList.contains('inplace')){c.classList.add('inplace',OPEN[Math.floor(Math.random()*OPEN.length)]);return}
-  expand(c,i);return}
+  if(!c.classList.contains('st2')){if(MODE[p[0]]==='A')grow(c);c.classList.add('st2')}
+  return}
  c.classList.add(OPEN[Math.floor(Math.random()*OPEN.length)]);
  setTimeout(()=>openPiece(i),750)};
 function expand(c,i){const p=P[i];let q=1;
@@ -306,6 +367,13 @@ function expand(c,i){const p=P[i];let q=1;
  xb.querySelector('.add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();toast(`${q} × ${p[0]} added`)};
  xb.querySelector('.close').onclick=ev=>{ev.stopPropagation();c.classList.remove('exp');c.scrollIntoView({block:'center',behavior:'smooth'})};
  c.classList.add('exp');setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),50)}
+function archPx(d,w,h,h0){return d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(m,x,y)=>{x=+x;y=+y;const yy=y<=46?y*h0/100:46*h0/100+(y-46)/54*(h-46*h0/100);return (x*w/100).toFixed(1)+' '+yy.toFixed(1)})}
+function grow(c){const f=c.querySelector('.frame'),w=f.offsetWidth,h0=f.offsetHeight,h=Math.round(h0*1.75);const a=c.dataset.a;
+ c.classList.add('tall');f.style.height=h0+'px';requestAnimationFrame(()=>{f.style.height=h+'px'});
+ const face=c.querySelector('.face'),ol=c.querySelector('.ol');
+ face.style.clipPath=`path('${archPx(ARCH[a],w,h,h0)}')`;ol.setAttribute('viewBox',`0 0 ${w} ${h}`);ol.querySelector('path').setAttribute('d',archPx(ARCH[a],w,h,h0))}
+function shrink(c){const f=c.querySelector('.frame'),a=c.dataset.a;f.style.height=f.offsetWidth*1.4+'px';
+ setTimeout(()=>{f.style.height='';c.classList.remove('tall');c.querySelector('.face').style.clipPath=`url(#a-${a})`;const ol=c.querySelector('.ol');ol.setAttribute('viewBox','0 0 100 100');ol.querySelector('path').setAttribute('d',ARCH[a])},700)}
 function openPiece(i){const p=P[i];let q=1;
  $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}" alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">Its poem will sit here.</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
  $('panel').querySelector('.x').onclick=closeSheet;

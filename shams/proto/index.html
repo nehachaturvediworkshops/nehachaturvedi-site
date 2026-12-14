@@ -146,6 +146,8 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .ground{position:absolute;left:50%;bottom:-10svh;width:var(--gx);height:3800px;margin-left:calc(var(--gx)/-2);transform-origin:50% 100%;transform-style:preserve-3d}
 .ground>.lyr{position:absolute;inset:0}
 .ground .woven{background:repeating-linear-gradient(90deg,rgba(232,199,102,.45) 0 1px,transparent 1px 22px),repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px),#1d3a2b}
+:root{--velv:linear-gradient(180deg,transparent 0,rgba(120,190,140,.16) 44%,rgba(170,225,180,.26) 50%,rgba(120,190,140,.16) 56%,transparent 100%) 0 var(--sh,0px)/100% 900px repeat-y,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='a' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .12' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23a)'/%3E%3Cfilter id='b' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .38 0 0 0 0 .22 0 0 0 .45 -.1'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23b)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 60%,#1a4426,#0e2616 70%)}
+.vloom{position:absolute;inset:0;opacity:0;pointer-events:none;background:var(--velv)}
 .ground .velvet{background:linear-gradient(180deg,transparent 0,rgba(120,190,140,.16) 44%,rgba(170,225,180,.26) 50%,rgba(120,190,140,.16) 56%,transparent 100%) 0 var(--sh,0px)/100% 900px repeat-y,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='a' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .12' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23a)'/%3E%3Cfilter id='b' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .38 0 0 0 0 .22 0 0 0 .45 -.1'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23b)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 60%,#1a4426,#0e2616 70%)}
 .ground .woven,.ground .velvet,.ground .moss{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(to top,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(to top,#000 80%,transparent);mask-composite:intersect}
 .ground .moss{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='5' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .26 0 0 0 0 .1 0 0 0 1.6 -.35'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23c)'/%3E%3Cfilter id='d' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.16' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .5 0 0 0 0 .16 0 0 0 2.6 -1.35'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23d)'/%3E%3Cfilter id='e' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .05 0 0 0 0 .02 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23e)'/%3E%3C/svg%3E"),#2a4019}
@@ -161,6 +163,13 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .door3d .ol{position:absolute;inset:0;width:100%;height:100%}
 .door3d b{position:relative;font-weight:400;font-size:1.6rem;line-height:1.2;font-family:Cardo,serif}
 .door3d b small{display:block;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem}
+.rope{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%);opacity:0;
+ background:repeating-linear-gradient(32deg,#f3d27a 0 5px,#b88a2c 5px 9px,#e8c766 9px 13px,#7a5a1c 13px 15px),#c99a3c;box-shadow:0 0 18px rgba(232,199,102,.45);border-radius:40px}
+.ground .mud{left:50%;right:auto;transform:translateX(-50%)}
+.wtree{position:absolute;width:340px;height:760px;transform-origin:50% 100%;pointer-events:none;opacity:0}
+.wtree span{position:absolute;white-space:nowrap;font-family:Cardo,serif;font-style:italic;color:#e8c766;text-shadow:0 2px 10px rgba(10,5,2,.9);font-size:40px;transform-origin:0 50%}
+.wtree .tk{left:50%;bottom:0;transform:rotate(-90deg);font-size:46px;color:#d9b45a;clip-path:inset(0 calc((1 - var(--g,0))*100%) 0 0)}
+.wtree .bh{opacity:0;transition:none}
 .pl3{position:absolute;width:420px;transform-origin:50% 100%;font-family:Cardo,serif;font-style:italic;font-size:46px;line-height:1.25;color:#f3e9cf;text-shadow:0 2px 14px rgba(10,5,2,.85);opacity:0}
 .pl3.L{text-align:right}.pl3.R{text-align:left}
 .pl3 .by{font-style:normal;font-family:'DM Sans',sans-serif;font-size:16px;letter-spacing:.14em;color:#d6c79f}
@@ -350,7 +359,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
  <div class="hint" id="hint">Touch the knob</div>
 </section>
 <div class="room" id="room">
- <div class="walk" id="walk"><div class="stage loom">
+ <div class="walk" id="walk"><div class="stage loom"><div class="vloom" id="vloom"></div>
   <div class="cloth" id="cloth">
    <div class="wrow lr"><span class="weft"></span><span class="txt"><span class="hi" lang="hi">झीनी झीनी बीनी चदरिया।</span><span class="en">So fine, so finely woven, this cloth.</span></span><span class="shuttle"></span></div>
    <div class="wrow rl"><span class="weft"></span><span class="txt"><span class="hi" lang="hi">काहे के ताना, काहे की भरनी,</span><span class="en">Of what the warp, of what the weft,</span></span><span class="shuttle"></span></div>
@@ -489,7 +498,7 @@ const POEM=['Two roads diverged in a yellow wood,','And sorry I could not travel
 const LM=3800,ANG=34;
 function buildScene(sc){sc.innerHTML='';const gw=Math.min(innerWidth*.56,400),gx=gw*3.2;sc.style.setProperty('--gw',gw+'px');sc.style.setProperty('--gx',gx+'px');
  const g=document.createElement('div');g.className='ground';
- g.innerHTML='<div class="lyr woven"></div><div class="lyr velvet"></div><div class="lyr moss"></div><div class="lyr mud"></div>';
+ g.innerHTML='<div class="lyr woven"></div><div class="lyr velvet"></div><div class="lyr moss"></div><div class="lyr mud"></div><div class="rope"></div>';
  const x0=(gx-gw)/2;let seed=3;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};const rows=[],rh=130;
  for(let r=0;r*rh<LM;r++){let x=x0,left=gw;const n=2+Math.floor(rnd()*2),row=[];
   for(let k=0;k<n;k++){const w=k===n-1?left:Math.round(left*(.35+rnd()*.35));const d=document.createElement('i');d.className='slab';
@@ -501,11 +510,17 @@ function buildScene(sc){sc.innerHTML='';const gw=Math.min(innerWidth*.56,400),gx
   d.innerHTML=`<span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>${sm}</small>${nm}</b>`;
   const len=sd<0?380:640,rad=ANG*Math.PI/180,ex=gx/2+sd*Math.sin(rad)*len,ey=3700+Math.cos(rad)*len;
   d.style.left=(ex-125)+'px';d.style.bottom=ey+'px';d.style.transform='rotateX(-90deg)';g.appendChild(d);doors.push(d)});
- const lines=POEM.filter(t=>t),pls=[];const y0=1450,y1=LM-150,pw=Math.round(gw*1.05),fs=Math.round(Math.max(30,gw*.11));
- lines.forEach((t,i)=>{const d=document.createElement('div');const L=i%2===0;d.className='pl3 '+(L?'L':'R');d.innerHTML=t;
-  const y=y0+(y1-y0)*i/(lines.length-1);d.style.bottom=y+'px';d.style.width=pw+'px';d.style.fontSize=fs+'px';d.style.left=(L?gx/2-gw/2-14-pw:gx/2+gw/2+14)+'px';
-  d.style.transform=`rotateX(-90deg) rotateY(${L?34:-34}deg)`;g.appendChild(d);pls.push({d,y})});
- sc.appendChild(g);Object.assign(sc,{_g:g,_rows:rows,_rh:rh,_br:br,_dr:doors,_pl:pls,_wv:g.querySelector('.woven'),_vl:g.querySelector('.velvet'),_ms:g.querySelector('.moss'),_md:g.querySelector('.mud')})}
+ const lines=POEM.filter(t=>t&&t.indexOf('class=')<0),trees=[];const ty0=1250,ty1=LM-350;
+ lines.forEach((t,i)=>{const words=t.replace(/[,;:!.—]/g,'').split(' ').filter(Boolean);const L=i%2===0;
+  const tr=document.createElement('div');tr.className='wtree';
+  const trunk=words.slice(0,Math.ceil(words.length/2)).join(' '),rest=words.slice(Math.ceil(words.length/2));
+  let h=`<span class="tk">${trunk}</span>`;const bs=[];
+  rest.forEach((w,k)=>{const side=k%2?1:-1,at=.42+k*.14,ang=side>0?-(28+k*9):(208-k*9);
+   h+=`<span class="bh" style="left:50%;bottom:${(at*100).toFixed(0)}%;transform:rotate(${ang}deg)">${w}</span>`});
+  tr.innerHTML=h;const y=ty0+(ty1-ty0)*i/(lines.length-1)+rnd()*60;const off=gw/2+24+rnd()*60;
+  tr.style.left=(gx/2+(L?-off-340:off))+'px';tr.style.bottom=y+'px';tr.style.transform='rotateX(-90deg)';
+  g.appendChild(tr);trees.push({el:tr,y,b:[...tr.querySelectorAll('.bh')]})});
+ sc.appendChild(g);Object.assign(sc,{_g:g,_rows:rows,_rh:rh,_br:br,_dr:doors,_tr:trees,_rp:g.querySelector('.rope'),_gw:gw,_wv:g.querySelector('.woven'),_vl:g.querySelector('.velvet'),_ms:g.querySelector('.moss'),_md:g.querySelector('.mud')})}
 const SKY_F=[[10,22,15],[24,48,32]],SKY_R=[[90,15,19],[122,36,24]];
 function paintSky(el,fog,t){const a=mix(SKY_F[0],SKY_R[0],t),b=mix(SKY_F[1],SKY_R[1],t);
  el.style.background=`linear-gradient(180deg,rgb(${a}) 0%,rgb(${b}) 55%,rgb(${a}) 100%)`;
@@ -513,12 +528,16 @@ function paintSky(el,fog,t){const a=mix(SKY_F[0],SKY_R[0],t),b=mix(SKY_F[1],SKY_
 function setScene(sc,pp,instant){if(!sc._g)buildScene(sc);
  const fwd=pp*(LM-650),laid=-400+ramp(pp,.56,.84)*(LM+800);
  sc._g.style.transform=`rotateX(80deg) translateY(${fwd.toFixed(1)}px)`;
- sc._wv.style.opacity=1-ramp(pp,.1,.2);sc._vl.style.opacity=ramp(pp,.08,.16)*(1-ramp(pp,.3,.42));sc._vl.style.setProperty('--sh',(-fwd*1.6).toFixed(0)+'px');
- sc._ms.style.opacity=ramp(pp,.28,.4);sc._md.style.opacity=ramp(pp,.42,.54);
+ sc._wv.style.opacity=0;sc._vl.style.opacity=1-ramp(pp,.3,.42);sc._vl.style.setProperty('--sh',(-fwd*1.6).toFixed(0)+'px');
+ sc._ms.style.opacity=ramp(pp,.28,.4);
+ const ro=ramp(pp,.14,.22),wid=ramp(pp,.44,.58),rw=16+wid*(sc._gw+44);
+ sc._rp.style.opacity=(ro*(1-ramp(pp,.5,.6))).toFixed(3);sc._rp.style.width=rw.toFixed(0)+'px';sc._md.style.width=rw.toFixed(0)+'px';sc._md.style.opacity=ramp(pp,.44,.54);
+ sc._tr.forEach(o=>{const ahead=o.y-fwd,gr=instant?1:ramp(ahead,1700,900);o.el.style.opacity=(ramp(pp,.4,.5)*ramp(ahead,90,320)*(instant?ramp(ahead,90,320):1)).toFixed(3);
+  o.el.style.setProperty('--g',ramp(gr,0,.55).toFixed(3));o.b.forEach((b,k)=>{const v=ramp(gr,.45+k*.12,.6+k*.12);b.style.opacity=v.toFixed(3);b.style.clipPath=`inset(0 ${((1-v)*100).toFixed(0)}% 0 0)`})});
  sc._rows.forEach((row,r)=>{const on=r*sc._rh<laid;row.forEach(d=>{if(instant)d.style.transition='none';d.classList.toggle('in',on)})});
  const bo=ramp(pp,.82,.92);sc._br.forEach(b=>{if(instant)b.style.transition='none';b.style.opacity=bo});
  const dop=ramp(pp,.88,.97);sc._dr.forEach(d=>{if(instant)d.style.transition='none';d.style.opacity=dop});
- sc._pl.forEach(o=>{const ahead=o.y-fwd;o.d.style.opacity=(ramp(ahead,120,360)*(1-ramp(ahead,700,1000))).toFixed(3)})}
+}
 let leaving=false;
 function drawPath(pp){const sc=$('scene1');
  const t=ramp(pp,0,.12);document.querySelectorAll('.loom .cloth,.loom .warp').forEach(e=>{e.style.transform=`rotateX(${(t*82).toFixed(1)}deg)`;e.style.opacity=(1-ramp(pp,.04,.12)).toFixed(3)});
@@ -542,7 +561,7 @@ function drawWalk(){if(!room.classList.contains('on'))return;
   wf.style.transform=`scaleX(${q.toFixed(3)})`;
   txt.style.clipPath=lr?`inset(0 ${(100-q*100).toFixed(1)}% 0 0)`:`inset(0 0 0 ${(100-q*100).toFixed(1)}%)`;
   const w=row.offsetWidth;sh.style.left=(lr?q*w:(1-q)*w)+'px';sh.style.opacity=(q>0&&q<1)?1:0});
- $('cue').style.opacity=p>.02?0:1;$('cue2').style.opacity=p>.97&&pp<.02?1:0}
+ $('cue').style.opacity=p>.02?0:1;const vl=$('vloom');vl.style.opacity=(Math.min(1,p*1.1)*.95*(1-ramp(pp,.06,.14))).toFixed(3);vl.style.setProperty('--sh',(-y*.6).toFixed(0)+'px');$('cue2').style.opacity=p>.97&&pp<.02?1:0}
 addEventListener('resize',warp);
 let wq=false;addEventListener('scroll',()=>{if(!wq){wq=true;requestAnimationFrame(()=>{wq=false;drawWalk()})}},{passive:true});
 addEventListener('resize',drawWalk);

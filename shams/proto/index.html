@@ -127,25 +127,18 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .op-fold .d{transform-origin:top;transform:scaleY(0)}
 .op-veil .d{opacity:0;transform:scale(1.25)}
 
-/* door trials: jaali, curtain, mist */
-.dr .d{transition:transform 1s cubic-bezier(.3,.7,.2,1),opacity .8s}
-.dr .verse{transition:opacity .6s .3s}.dr:not(.opened) .verse{opacity:0;transition-delay:0s}
+/* door: sheer lattice curtain */
+.card.dr .d{transition:transform 1s cubic-bezier(.3,.7,.2,1),opacity .8s;background:rgba(29,58,43,.4) var(--lat)}
+:root{--lat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 0 24 12 12 24 0 12Z' fill='none' stroke='%23e8c766' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='12' cy='12' r='1' fill='%23e8c766' fill-opacity='.65'/%3E%3C/svg%3E")}
+.card.r.dr .d{background:rgba(110,20,24,.4) var(--lat)}
 .dr .d::before{display:none}
-.dr.jaali .d{background:rgba(29,58,43,.34) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M13 0 26 13 13 26 0 13Z' fill='none' stroke='%23e8c766' stroke-opacity='.55' stroke-width='.7'/%3E%3Ccircle cx='13' cy='13' r='1.2' fill='%23e8c766' fill-opacity='.6'/%3E%3C/svg%3E");border:.5px solid rgba(232,199,102,.45)}
-.dr.jaali.r .d{background-color:rgba(126,29,34,.34)}
-.dr.jaali:not(.opened) .d.l{animation:bl 4.5s ease-in-out infinite}.dr.jaali:not(.opened) .d.r{animation:br 4.5s ease-in-out infinite}
-@keyframes bl{50%{transform:rotateY(-8deg)}}@keyframes br{50%{transform:rotateY(8deg)}}
-.dr.curtain .d{background:rgba(110,20,24,.42) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='18'%3E%3Ccircle cx='7' cy='4' r='1.2' fill='%23e8c766' fill-opacity='.85'/%3E%3Ccircle cx='0' cy='13' r='.9' fill='%23e8c766' fill-opacity='.5'/%3E%3Ccircle cx='14' cy='13' r='.9' fill='%23e8c766' fill-opacity='.5'/%3E%3C/svg%3E")}
-.dr.curtain.r .d{background-color:rgba(29,58,43,.42)}
-.dr.curtain .d::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.13) 0 6px,rgba(255,255,255,.05) 6px 12px)}
-.dr.curtain .d.l{transform-origin:left top}.dr.curtain .d.r{transform-origin:right top}
-.dr.curtain:not(.opened) .d{animation:sway 5s ease-in-out infinite}
+.dr .d::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 7px,rgba(255,255,255,.05) 7px 14px)}
+.dr .d.l{transform-origin:left top}.dr .d.r{transform-origin:right top}
+.dr:not(.opened) .d{animation:sway 5s ease-in-out infinite}
 @keyframes sway{50%{transform:skewX(1.4deg)}}
-.dr.curtain.opened .d.l{transform:scaleX(.14) skewX(-2deg)}.dr.curtain.opened .d.r{transform:scaleX(.14) skewX(2deg)}
-.dr.jaali.opened .d.l,.dr.plain.opened .d.l{transform:rotateY(-102deg)}.dr.jaali.opened .d.r,.dr.plain.opened .d.r{transform:rotateY(102deg)}
-.dr.mist .d{display:none}
-.dr .fog{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.1s;touch-action:pan-y}
-.dr.mist.opened .fog{opacity:0;pointer-events:none}
+.dr.opened .d.l{transform:scaleX(.13) skewX(-2deg)}.dr.opened .d.r{transform:scaleX(.13) skewX(2deg)}
+.dr .verse{transition:opacity .6s .3s}.dr:not(.opened) .verse{opacity:0;transition-delay:0s}
+.s2.A .ph.cut{object-fit:contain;background:rgba(0,0,0,.12)}
 .card .shut{display:none;font-family:'DM Sans',sans-serif;font-size:.64rem;letter-spacing:.08em;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-top:.45rem}
 .dr.opened:not(.st2) .shut{display:inline-block}
 .card .more{display:none;font-family:'DM Sans',sans-serif;font-size:.64rem;letter-spacing:.08em;color:var(--gold);margin-top:.35rem}
@@ -317,10 +310,10 @@ const VERSE={'Taxi Tara':'Black and yellow,<br>she knows every lane;<br>beads fo
 'Hansa':'A swan of gold<br>on a ribbon’s bend;<br>the gift floats in<br>before the friend.',
 'Sitara':'Hang a star<br>where the lamp is low;<br>the night walks in<br>and keeps its glow.',
 'Musafir':'A traveller in beads<br>parked by the light;<br>no road to take,<br>just a book tonight.'};
-const MODE={'Taxi Tara':'A','Hansa':'A','Sitara':'A','Musafir':'A'};
-const DOOR={'Taxi Tara':'jaali','Hansa':'curtain','Sitara':'mist','Musafir':'plain'};
+const MODE=new Proxy({},{get:()=> 'A'});
+const DOOR=new Proxy({},{get:()=> 'sheer'});
 function stage2(p,i){const m=MODE[p[0]];
- if(m==='A')return `<span class="s2 A"><img class="ph" src="img/${p[3]}" alt="${p[0]} in use"><span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span><span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
+ if(m==='A')return `<span class="s2 A">${p[3]?`<img class="ph" src="img/${p[3]}" alt="${p[0]} in use">`:`<img class="ph cut" src="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span><span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
  return `<span class="s2 B"><img class="ph" src="img/${p[3]}" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
 const OPEN=['op-double','op-single','op-lift','op-slide','op-fold','op-veil'];
 const slug=n=>n.toLowerCase().replace(/’|'/g,'').replace(/ /g,'-');
@@ -372,7 +365,7 @@ $('toS4').onclick=()=>go('coll');
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
  const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;
- b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy">${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="more">Tap for more ›</span><span class="shut">Close</span>':''}</span>${MODE[p[0]]?stage2(p,i):''}<span class="d l"></span><span class="d r"></span>${DOOR[p[0]]==='mist'?`<canvas class="fog" style="clip-path:url(#a-${a})"></canvas>`:''}</span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
+ b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy">${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="more">Tap for more ›</span><span class="shut">Close</span>':''}</span>${MODE[p[0]]?stage2(p,i):''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
  grid.appendChild(b)});
 
 let dealt=false;
@@ -382,8 +375,7 @@ function stack(){const cx=innerWidth/2,cy=innerHeight*0.55;
   c.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg)`;c.style.zIndex=50-i})}
 function deal(){if(dealt)return;dealt=true;$('tapdeck').style.opacity=0;document.body.classList.remove('lock');
  [...grid.children].forEach((c,i)=>{setTimeout(()=>{c.style.transition='';c.style.transform='';setTimeout(()=>c.style.zIndex='',900)},i*55)});
- setTimeout(()=>grid.classList.add('dealt'),300);
- setTimeout(()=>document.querySelectorAll('.card.mist').forEach(c=>{const im=c.querySelector('.inside img');const go=()=>{fogPaint(c);fogSetup(c)};im.complete?go():im.onload=go}),1700)}
+ setTimeout(()=>grid.classList.add('dealt'),300)}
 const obs=new MutationObserver(()=>{if($('s4').classList.contains('on')&&!dealt){document.body.classList.add('lock');requestAnimationFrame(stack)}});
 obs.observe($('s4'),{attributes:true});
 
@@ -421,24 +413,9 @@ function grow(c){clearTimeout(c._t);const f=c.querySelector('.frame');f.style.he
 function shrink(c){const f=c.querySelector('.frame'),a=c.dataset.a;f.style.height=f.offsetWidth*1.4+'px';
  clearTimeout(c._t);c._t=setTimeout(()=>{f.style.height='';c.classList.remove('tall');c.querySelector('.face').style.clipPath=`url(#a-${a})`;const ol=c.querySelector('.ol');ol.setAttribute('viewBox','0 0 100 100');ol.querySelector('path').setAttribute('d',ARCH[a])},700)}
 function shutCard(c){if(c.classList.contains('st2')){c.classList.remove('st2');shrink(c);setTimeout(()=>shutCard(c),720);return}
- c.classList.remove('opened');if(c.classList.contains('mist'))fogReset(c)}
+ c.classList.remove('opened')}
 function shutAll(except){document.querySelectorAll('.card.dr.opened').forEach(c=>{if(c!==except)shutCard(c)})}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.card.dr')&&!e.target.closest('#sheet'))shutAll(null)});
-function fogPaint(c){const cv=c.querySelector('.fog'),f=c.querySelector('.frame'),w=f.offsetWidth,h=f.offsetHeight;if(!w)return;
- const k=Math.min(2,devicePixelRatio||1);cv.width=w*k;cv.height=h*k;const x=cv.getContext('2d');x.setTransform(k,0,0,k,0,0);
- x.fillStyle=c.classList.contains('r')?'#5a0f13':'#1d3a2b';x.fillRect(0,0,w,h);
- const im=c.querySelector('.inside img'),fr=f.getBoundingClientRect(),ir=im.getBoundingClientRect();
- x.filter='blur(6px)';try{x.drawImage(im,ir.left-fr.left,ir.top-fr.top,ir.width,ir.height)}catch(e){}x.filter='none';
- x.fillStyle='rgba(225,232,226,.32)';x.fillRect(0,0,w,h);
- for(let i=0;i<w*h/90;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.18})`;x.beginPath();x.arc(Math.random()*w,Math.random()*h,Math.random()*1.4,0,7);x.fill()}
- c._fog=document.createElement('canvas');c._fog.width=cv.width;c._fog.height=cv.height;c._fog.getContext('2d').drawImage(cv,0,0)}
-function fogReset(c){const cv=c.querySelector('.fog');if(!c._fog)return;const x=cv.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.drawImage(c._fog,0,0);x.restore()}
-function fogSetup(c){const cv=c.querySelector('.fog');let last=null;c._idle=0;
- const wipe=e=>{if(c.classList.contains('opened'))return;const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,x=cv.getContext('2d');
-  x.save();x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineWidth=r.width*.16;x.beginPath();x.moveTo(...(last||[X,Y]));x.lineTo(X+.1,Y);x.stroke();x.restore();last=[X,Y];c._idle=0};
- cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)wipe(e)});
- cv.addEventListener('pointerdown',wipe);['pointerup','pointerleave','pointercancel'].forEach(t=>cv.addEventListener(t,()=>last=null));
- setInterval(()=>{c._idle+=100;if(c._idle<2500||!c._fog||c.classList.contains('opened'))return;const x=cv.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=.035;x.drawImage(c._fog,0,0);x.restore()},100)}
 function openPiece(i){const p=P[i];let q=1;
  $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}" alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">Its poem will sit here.</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
  $('panel').querySelector('.x').onclick=closeSheet;

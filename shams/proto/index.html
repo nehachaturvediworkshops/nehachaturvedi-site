@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .room.on::before{animation:goldout 2.2s forwards}
 @keyframes goldout{0%,30%{opacity:1}100%{opacity:0;visibility:hidden}}
 .room>*{position:relative}
-.walk{height:calc(7 * 70svh + 820svh)}
+.walk{height:calc(7 * 70svh + 700svh)}
 .lay{height:calc(3.2 * 100svh)}
 .laystage{background:#6e1418}
 .stones{position:absolute;inset:0}
@@ -202,6 +202,21 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 .cwall{position:absolute;transform-origin:50% 100%;background:var(--stone);background-size:420px 315px;filter:blur(.9px);opacity:0;transition:opacity 1.2s}
 .cwall::after{content:"";position:absolute;inset:0;background:var(--mossx);mix-blend-mode:normal;-webkit-mask-image:var(--nz);mask-image:var(--nz);-webkit-mask-size:500px 500px;mask-size:500px 500px;opacity:.85}
 .cwall.in{opacity:1}
+
+/* ===== the flat walk: no 3D, only textures that grow into each other, edges that close in like a tunnel ===== */
+:root{--rockx:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='r1' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='5' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .4 0 0 0 0 .36 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23r1)'/%3E%3Cfilter id='r2' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='22' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .1 0 0 0 3.2 -1.7'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23r2)'/%3E%3Cfilter id='r3' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.2' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .72 0 0 0 0 .66 0 0 0 2.4 -1.5'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23r3)'/%3E%3C/svg%3E"),#5b574f}
+.w2{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.w2 i{position:absolute;inset:-12%;transform-origin:50% 50%;will-change:transform}
+.w2 .g2{-webkit-mask-image:var(--nz),linear-gradient(rgba(0,0,0,var(--a,0)),rgba(0,0,0,var(--a,0)));-webkit-mask-composite:source-over;mask-image:var(--nz),linear-gradient(rgba(0,0,0,var(--a,0)),rgba(0,0,0,var(--a,0)));mask-composite:add;-webkit-mask-size:700px 700px,100% 100%;mask-size:700px 700px,100% 100%;opacity:0}
+.w2 .v2{background:var(--velv);filter:blur(.4px)}
+.w2 .m2{background:var(--mossx);filter:blur(.8px);background-size:380px 380px}
+.w2 .r2{background:var(--rockx);filter:blur(.7px);background-size:520px 520px}
+.w2 .s2x{background:var(--stone);filter:blur(1.2px);background-size:520px 390px}
+.w2 .cv{inset:0;opacity:0;background:radial-gradient(ellipse 46% 40% at 50% 54%,rgba(255,214,160,.16),transparent 60%),repeating-radial-gradient(ellipse 120% 70% at 50% 120%,rgba(40,12,6,0) 0 70px,rgba(40,12,6,.16) 70px 74px,rgba(40,12,6,0) 74px 150px),radial-gradient(ellipse 70% 62% at 50% 52%,transparent 45%,rgba(30,10,5,.55) 85%,rgba(20,6,3,.85))}
+.w2 .tn{inset:0;opacity:0;background:radial-gradient(ellipse var(--tw,80%) var(--th,70%) at 50% 50%,transparent 30%,rgba(6,10,6,.55) 62%,rgba(3,6,4,.96) 100%)}
+.w2 .dr2{position:absolute;inset:auto;left:50%;bottom:9svh;display:flex;gap:clamp(18px,6vw,70px);transform:translateX(-50%);pointer-events:auto;opacity:0;transition:opacity .9s}
+.w2 .dr2 .road{position:relative;left:auto;right:auto;top:auto;width:clamp(130px,34vw,230px);height:clamp(190px,50vw,330px)}
+.w2 .dr2 .road b{font-size:clamp(1.05rem,3.6vw,1.6rem)}
 /* the story road */
 #s5 .about{max-width:34rem}
 #s5 .writing{font-style:italic;color:var(--soft);margin-top:1.4rem}
@@ -400,6 +415,8 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
   <div class="sky" id="sky"></div>
   <div class="scene" id="scene1"></div>
   <div class="fog" id="fog1"></div>
+  <div class="w2" id="w2"><i class="v2 g2"></i><i class="m2 g2"></i><i class="r2 g2"></i><i class="s2x g2"></i><i class="cv"></i><i class="tn"></i>
+   <div class="dr2"><button class="road a" data-go="coll"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road one</small>The collection</b></button><button class="road b" data-go="story"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road two</small>The story</b></button></div></div>
   <div class="poemp" id="poemp"></div>
 
  </div></div>
@@ -499,11 +516,11 @@ function go(st,push=true){
  document.body.classList.toggle('lock',st==='door'||(st==='coll'&&!dealt));document.body.classList.toggle('coll',st==='coll');document.body.classList.toggle('atroads',st==='roads');
  if(st==='door')$('s1').classList.add('on');
  if(st==='room'){room.classList.add('on');warp();requestAnimationFrame(drawWalk);document.querySelectorAll('.ln').forEach(l=>{if(!push){l.classList.add('in');l.parentNode.classList.add('seen')}})}
- if(st==='roads'){drawEnd();$('s3').classList.add('on');if(!document.body.classList.contains('laid'))$('s3').classList.add('arrive');document.body.classList.remove('laid')}
+ if(st==='roads'){room.classList.add('on');warp();requestAnimationFrame(()=>{scrollTo(0,walk.offsetHeight-innerHeight);drawWalk()})}
  if(st==='coll')$('s4').classList.add('on');
  if(st==='story')$('s5').classList.add('on','arrive');
  $('home').classList.toggle('on',st!=='door');$('backb').classList.toggle('on',st!=='door');cur=st;
- window.scrollTo(0,0);
+ if(st!=='roads')window.scrollTo(0,0);
  if(push)history.pushState({st},'','#'+st)}
 let cur='door';const PARENT={room:'door',roads:'room',coll:'roads',story:'roads'};
 history.replaceState({st:'door'},'','#door');
@@ -581,20 +598,27 @@ function setScene(sc,pp,instant){if(!sc._g)buildScene(sc);
 function drawPoemP(pp){const P=$('poemp');const L=POEM.filter(t=>t&&t.indexOf('class=')<0);
  if(!P.children.length)L.forEach((t,i)=>{const d=document.createElement('div');d.className='ln';const left=i%2===0,bow=left?-26:26;
   d.innerHTML=`<svg viewBox="0 0 460 80"><path id="pa${i}" d="M10,60 Q230,${60+bow} 450,60" fill="none"/><text text-anchor="middle"><textPath href="#pa${i}" startOffset="50%">${t}</textPath></text></svg>`;P.appendChild(d)});
- const W=innerWidth,H=innerHeight,n=L.length,a0=.3,a1=.93,step=(a1-a0)/n;
+ const W=innerWidth,H=innerHeight,n=L.length,a0=.36,a1=.88,step=(a1-a0)/n;
  [...P.children].forEach((d,i)=>{const left=i%2===0,sd=left?-1:1,c=a0+i*step,v=ramp(pp,c-step*2.2,c+step*2.2);
   if(v<=0||v>=1){d.style.opacity=0;return}
-  const e=v*v,x=sd*(W*.03+e*W*.55),y=H*.3+e*H*.62,sc=.3+e*1.5,rot=sd*(4+e*14),bl=Math.abs(v-.5)*12;
+  const e=v*v,x=sd*(W*.02+e*W*.48),y=H*.36+(e-.35)*H*.3,sc=.3+e*1.5,rot=sd*(4+e*14),bl=Math.abs(v-.5)*12;
   d.style.opacity=Math.sin(Math.PI*v).toFixed(3);d.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;d.style.filter=`blur(${Math.max(0,bl-1.2).toFixed(2)}px)`})}
 let leaving=false;
-function drawPath(pp){const sc=$('scene1');
- const t=ramp(pp,0,.12);document.querySelectorAll('.loom .cloth,.loom .warp').forEach(e=>{e.style.transform=`rotateX(${(t*82).toFixed(1)}deg)`;e.style.opacity=(1-ramp(pp,.04,.12)).toFixed(3)});
- sc.style.opacity=ramp(pp,.02,.1);$('sky').style.opacity=ramp(pp,.02,.1);$('fog1').style.opacity=ramp(pp,.02,.1);
- paintSky($('sky'),$('fog1'),ramp(pp,.8,.97));
- setScene(sc,pp,false);drawPoemP(pp);
- if(pp>.997&&!leaving){leaving=true;document.body.classList.add('laid');go('roads');setTimeout(()=>leaving=false,800)}}
+function growL(el,a,lv){el.style.opacity=Math.min(1,a*4).toFixed(3);el.style.setProperty('--a',lv.toFixed(3))}
+function drawPath(pp){const W2=$('w2'),[v,m,r,st,cv,tn]=W2.querySelectorAll('i');
+ document.querySelectorAll('.loom .cloth,.loom .warp').forEach(e=>{e.style.opacity=(1-ramp(pp,.02,.1)).toFixed(3);e.style.transform='none'});
+ $('scene1').style.opacity=0;$('sky').style.opacity=0;$('fog1').style.opacity=0;
+ const z=1+pp*.55;[v,m,r,st].forEach((e,k)=>e.style.transform=`scale(${(z+k*.04).toFixed(3)})`);
+ {const a=ramp(pp,0,.14);growL(v,a,a*1.25-.25)}
+ {const a=ramp(pp,.18,.38);growL(m,a,a*1.25-.25)}
+ {const a=ramp(pp,.36,.54);growL(r,a,a*1.0-.4)}
+ {const a=ramp(pp,.54,.78);growL(st,a,a*1.25-.25)}
+ const t=ramp(pp,.06,.3)*(1-ramp(pp,.74,.86)*.75);tn.style.opacity=t.toFixed(3);tn.style.setProperty('--tw',(95-ramp(pp,.06,.4)*35)+'%');tn.style.setProperty('--th',(85-ramp(pp,.06,.4)*25)+'%');
+ cv.style.opacity=ramp(pp,.72,.88).toFixed(3);
+ W2.querySelector('.dr2').style.opacity=ramp(pp,.86,.95).toFixed(3);W2.querySelector('.dr2').style.pointerEvents=pp>.9?'auto':'none';
+ drawPoemP(pp)}
 function drawEnd(){const sc=$('scene2');sc._g=null;paintSky($('sky2'),$('fog2'),1);setScene(sc,1,true)}
-document.addEventListener('click',e=>{const b=e.target.closest('.door3d');if(b)go(b.dataset.go)});
+document.addEventListener('click',e=>{const b=e.target.closest('.door3d,.dr2 .road');if(b)go(b.dataset.go)});
 $('otherRoad').onclick=()=>go('coll');
 addEventListener('resize',()=>{$('scene1')._g=null;if(cur==='roads')drawEnd()});
 function warp(){const W=innerWidth,H=innerHeight,n=Math.max(9,Math.round(W/34));let g='';
@@ -609,7 +633,7 @@ function drawWalk(){if(!room.classList.contains('on'))return;
   wf.style.transform=`scaleX(${q.toFixed(3)})`;
   txt.style.clipPath=lr?`inset(0 ${(100-q*100).toFixed(1)}% 0 0)`:`inset(0 0 0 ${(100-q*100).toFixed(1)}%)`;
   const w=row.offsetWidth;sh.style.left=(lr?q*w:(1-q)*w)+'px';sh.style.opacity=(q>0&&q<1)?1:0});
- $('cue').style.opacity=p>.02?0:1;const vl=$('vloom');vl.style.opacity=(Math.min(1,p*1.1)*.95*(1-ramp(pp,.06,.14))).toFixed(3);vl.style.setProperty('--sh',(-y*.6).toFixed(0)+'px');$('cue2').style.opacity=p>.97&&pp<.02?1:0}
+ $('cue').style.opacity=p>.02?0:1;const vl=$('vloom');vl.style.opacity=0;vl.style.setProperty('--sh',(-y*.6).toFixed(0)+'px');$('cue2').style.opacity=p>.97&&pp<.02?1:0}
 addEventListener('resize',warp);
 let wq=false;addEventListener('scroll',()=>{if(!wq){wq=true;requestAnimationFrame(()=>{wq=false;drawWalk()})}},{passive:true});
 addEventListener('resize',drawWalk);

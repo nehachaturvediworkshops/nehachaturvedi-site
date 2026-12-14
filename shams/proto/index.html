@@ -166,8 +166,15 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .card.dr.seen.w1:not(.opened) .d.l{transform:rotateY(-62deg);animation:none}.card.dr.seen.w1:not(.opened) .d.r{transform:rotateY(62deg);animation:none}
 /* way 2 (odd cards): the jaali leaves the centre and moves into the door panels; the centre is clear */
 .card.dr.seen.w2:not(.opened) .d{background:linear-gradient(var(--dc),var(--dc)) top/100% 26% no-repeat,linear-gradient(var(--dc),var(--dc)) bottom/100% 8% no-repeat,linear-gradient(var(--dc),var(--dc)) left/14% 100% no-repeat,linear-gradient(var(--dc),var(--dc)) right/14% 100% no-repeat}
-.card.dr.seen.w2:not(.opened) .d::before{background:rgba(0,0,0,.12) var(--lat);border-color:rgba(232,199,102,.75)}
+.card.dr.seen.w2:not(.opened) .d::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='1' y='1' width='14' height='14' rx='1' fill='%23fff6e6' fill-opacity='.42'/%3E%3Crect x='1' y='1' width='14' height='14' rx='1' fill='none' stroke='%23e8c766' stroke-opacity='.9' stroke-width='.9'/%3E%3C/svg%3E"),linear-gradient(135deg,rgba(255,250,235,.22),rgba(220,232,238,.12) 45%,rgba(246,226,238,.2));background-size:13px 13px,100% 100%;border-color:rgba(232,199,102,.8)}
 .card.dr.seen:not(.opened) .jl{opacity:0}
+/* pieces hang on a thread from the top of the arch and dangle */
+.card .hang{position:relative;display:flex;justify-content:center;max-height:100%;min-height:0;transform-origin:50% -320px;animation:dangle 6s ease-in-out infinite;animation-delay:calc(var(--k,0)*-1.3s)}
+.card .hang::before{content:"";position:absolute;left:50%;bottom:calc(100% - 4px);width:1px;height:600px;margin-left:-.5px;background:linear-gradient(to top,rgba(232,199,102,.95),rgba(232,199,102,.75) 40%,rgba(232,199,102,.5));pointer-events:none}
+.card .hang img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+@keyframes dangle{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+.card.swing .hang{animation:swing 2.6s cubic-bezier(.3,.1,.3,1),dangle 6s ease-in-out 2.6s infinite}
+@keyframes swing{0%{transform:rotate(0)}15%{transform:rotate(4.5deg)}35%{transform:rotate(-3.2deg)}55%{transform:rotate(2deg)}75%{transform:rotate(-1deg)}100%{transform:rotate(0)}}
 /* dusk to colour */
 .card.dr .frame{transition:filter 1.4s ease}
 .card.dr:not(.lit) .frame{filter:grayscale(.9) sepia(.45) brightness(.78) contrast(.95)}
@@ -196,8 +203,8 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .card .verse .by{display:block;font-family:'DM Sans',sans-serif;font-style:normal;font-size:.56rem;letter-spacing:.08em;color:var(--gold);margin-top:.3rem}
 .s2.A .ph.cut{object-fit:contain;background:rgba(0,0,0,.12)}
 .card.inplace.dr.opened .inside{padding:17% 7% 4%;gap:0}
-.dr .inside img{transition:max-height .6s}
-.card.inplace.dr.opened .inside img{max-height:30%}
+.dr .inside .hang{transition:height .6s}
+.card.inplace.dr.opened .inside .hang{height:30%}
 .dr .links1{display:none;gap:12px;justify-content:center;align-items:baseline}
 .dr.opened:not(.st2) .links1{display:flex}
 .dr .links1 .more,.dr .links1 .shut{display:inline-block;margin-top:.35rem}
@@ -208,7 +215,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 /* in-place card */
 .card .verse{display:none;font-style:italic;font-size:.82rem;line-height:1.45;color:var(--soft);margin-top:.5rem}
 .card.inplace .inside{flex-direction:column;padding:24% 10% 10%}
-.card.inplace .inside img{max-height:58%}
+.card.inplace .inside .hang{height:58%;flex:none}
 .card.inplace .verse{display:block}
 .card.exp{grid-column:1/-1;cursor:default}
 .card.exp .frame{display:none}
@@ -444,8 +451,8 @@ $('toS4').onclick=()=>go('coll');
 
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
- const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;b.dataset.c='gbrybgyrgbrybgyrgbryb'[i];b.classList.add(i%2?'w2':'w1');b.style.setProperty('--k',i%5);
- b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy">${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="links1"><span class="more">More ›</span><span class="shut">Close</span></span>':''}</span>${MODE[p[0]]?stage2(p,i):''}${DOOR[p[0]]?'<span class="jl"></span>':''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
+ const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;b.dataset.c='gbrybgyrgbrybgyrgbryb'[i];b.classList.add('w2');b.style.setProperty('--k',i%5);
+ b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><span class="hang"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy"></span>${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="links1"><span class="more">More ›</span><span class="shut">Close</span></span>':''}</span>${MODE[p[0]]?stage2(p,i):''}${DOOR[p[0]]?'<span class="jl"></span>':''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
  grid.appendChild(b)});
 
 let dealt=false;
@@ -471,8 +478,8 @@ grid.onclick=e=>{const c=e.target.closest('.card');if(!c)return;if(!dealt){deal(
   if(t.closest('.add2')){const n=c.querySelector('.qn');const q=n?+n.textContent:1;bag[i]=(bag[i]||0)+q;bagCount();toast(`${q} × ${p[0]} added`);return}
   if(t.closest('.back2')){c.classList.remove('st2');shrink(c);return}
   if(t.closest('.close2')||t.closest('.shut')){shutCard(c);return}
-  if(!c.classList.contains('opened')){shutAll(c);c.classList.add('opened');stitchTo(c);return}
-  if(!c.classList.contains('st2')){grow(c);c.classList.add('st2','seen')}
+  if(!c.classList.contains('opened')){shutAll(c);c.classList.add('opened');stitchTo(c);c.classList.remove('swing');void c.offsetWidth;c.classList.add('swing');return}
+  if(!c.classList.contains('st2')){grow(c);c.classList.add('st2','seen')}else if(!t.closest('.qty,.add2,.links')){c.classList.remove('st2');shrink(c)}
   return}
  c.classList.add(OPEN[Math.floor(Math.random()*OPEN.length)]);
  setTimeout(()=>openPiece(i),750)};

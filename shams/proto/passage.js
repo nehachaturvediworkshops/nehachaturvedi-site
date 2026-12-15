@@ -13,7 +13,7 @@ function project(){
  const ratio=passage.clientWidth/passage.clientHeight;
  const w=Math.round(Math.min(1050,850*ratio)),h=Math.round(w/ratio);
  if(surface&&w===surface.width&&h===surface.height)return;
- blocks=null; passage.width=w; passage.height=h;
+ passage.width=w; passage.height=h;
  surface=ctx.createImageData(w,h);
  angles=new Float32Array(w*h); depths=new Float32Array(w*h); radii=new Float32Array(w*h); lighting=new Float32Array(w*h);
  for(let i=0;i<w*h;i++){
@@ -21,25 +21,6 @@ function project(){
   const a=Math.atan2(y,x);
   const r=Math.hypot(x,y)*(1+.044*Math.sin(a*5)+.028*Math.cos(a*9));
   angles[i]=(a+Math.PI)*1024/(2*Math.PI); depths[i]=1/Math.max(.13,r); radii[i]=r; lighting[i]=.19*Math.sin(a);
- }
-}
-// Project the joints onto a concave wall. Keep the grain shared with the rock.
-let blocks;
-function cutStone(w,h){
- blocks=new Float32Array(w*h*2);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=y*w+x, a=(x/w-.5)*2;
-  const curve=1-Math.min(.30,.22*w/h)*a*a;
-  const sample=4*((y%1024)*1024+x%1024);
-  const grain=material[sample+1];
-  const v=(y/h-.49)*curve*7.4+4.1+(grain-81)*.00028;
-  const row=Math.floor(v);
-  const u=(a-.106*a*a*a)*w/h*1.48+(row%2)*.48+.08*Math.sin(row*13)+grain*.00009;
-  const dx=u-Math.round(u),dy=v-Math.round(v);
-  const edge=Math.abs(dx*2.5)<Math.abs(dy)?dx*2.5:dy;
-  blocks[2*i]=Math.abs(edge);
-  blocks[2*i+1]=(.9+.09*Math.sin(row*11+Math.floor(u)*42)+grain*.0016+material[sample]*.0011-.11)
-   *(1-.42*a*a-.15*a)*(edge>0&&edge<.043?1.28:1);
  }
 }
 // Place beads on the same cylindrical surface as the moss. Each follows
@@ -77,7 +58,7 @@ function moisture(p,advance){
 function paintTunnel(p){
  if(!material)return;
  project();
- if(blocks?.length!==surface.width*surface.height*2)cutStone(surface.width,surface.height);
+
  const wet=ramp(p,.29,.41);
  const pixels=surface.data, advance=1220*Math.min(p,.6)+230*Math.max(0,p-.6), warmth=ramp(p,.54,.647), glow=1-.84*ramp(p,.4,.56);
  for(let i=0,j=0;i<angles.length;i++,j+=4){
@@ -90,13 +71,9 @@ function paintTunnel(p){
   const water=wet*moss*clamp(mask*1.4);
   const flash=water*clamp((leaf-135)/63)**3*90;
   const l=leaf*moss*light*(1-.33*water),s=rock*(1-moss)*light;
-  const hewn=clamp((p-.586+.048*r+.045*(mask-.5))*7.8);
-  const seam=clamp((.019-blocks[2*i])*90)*hewn;
-  const stone=(126+(rock*.22+leaf*.05+mask*14-29)*(1-.86*hewn))*blocks[2*i+1]*(1-.8*seam);
-  const base=1-hewn;
-  pixels[j]=(l*.66+s*(1+warmth*.7)+haze*255+flash)*base+stone*1.24*hewn;
-  pixels[j+1]=(l+s*(1-warmth*.21)+haze*215+flash)*base+stone*.53*hewn;
-  pixels[j+2]=(l*.34+s*(.93-warmth*.44)+haze*138+flash)*base+stone*.32*hewn;
+  pixels[j]=l*.66+s*(1+warmth*.84)+haze*255+flash;
+  pixels[j+1]=l+s*(1-warmth*.25)+haze*215+flash;
+  pixels[j+2]=l*.34+s*(.93-warmth*.58)+haze*138+flash;
   pixels[j+3]=255;
  }
  ctx.putImageData(surface,0,0);
@@ -146,44 +123,64 @@ function bendCloth(p){
   });
  });
 }
-// A spherical lens samples the courtyard upside down, compressing its edges.
-const drop=$('lens'), vista=new Image(), courtyard=fork.querySelector('.dr2');
-vista.onload=()=>{
- const n=512, buffer=document.createElement('canvas');
- buffer.width=768;buffer.height=n;
- const src=buffer.getContext('2d'), dest=drop.getContext('2d');
- src.drawImage(vista,0,0,768,n);
- const map=src.getImageData(0,0,768,n).data, image=dest.createImageData(n,n);
- for(let i=0;i<n*n;i++){
-  const x=(i%n-256)/256,y=((i>>9)-256)/256,r=x*x+y*y;
-  if(r>=1) continue;
-  const z=Math.sqrt(1-r), factor=255/(.58+.87*z);
-  const idx=4*(Math.floor(384+x*factor)+768*Math.floor(256-y*factor));
-  for(let c=0;c<3;c++)image.data[i*4+c]=map[idx+c]*(.48+.46*z)+95*(1-z)**3;
-  image.data[i*4+3]=255;
+const drop=$('lens'),court=fork.querySelector('.dr2'),mark=$('signature');
+const smooth=(p,a,b)=>{const t=ramp(p,a,b);return t*t*(3-2*t)};
+const water=drop.getContext('2d');
+function texture(url,invert){
+ const im=new Image(), c=document.createElement('canvas');
+ c.width=c.height=512;
+ const g=c.getContext('2d');
+ im.onload=()=>{
+  if(invert){g.translate(0,512);g.scale(1,-1);g.drawImage(im,256,0,1024,1024,0,0,512,512)}
+  else g.drawImage(im,0,0,512,512);
+  drawWalk();
+ };
+ im.src=url;
+ return c;
+}
+const vault=texture('vault.webp',false), arches=texture('courtyard.webp',true);
+function reflect(p){
+ const turn=smooth(p,.785,.86), ripple=ramp(p,.72,.88);
+ water.clearRect(0,0,512,512);
+ // Sample horizontal bands to refract both images across the moving wave.
+ for(let y=0;y<512;y+=2){
+  const d=Math.abs(y-256)/256-ripple*1.25;
+  const offset=10*Math.sin(d*28)*Math.exp(-d*d*12)*Math.sin(Math.PI*ripple);
+  const sy=clamp(y+offset,0,510);
+  water.globalAlpha=1;
+  water.drawImage(vault,0,sy,512,2,0,y,512,2);
+  if(turn){water.globalAlpha=turn;water.drawImage(arches,0,sy,512,2,0,y,512,2)}
  }
- dest.putImageData(image,0,0);
-};
-vista.src='courtyard.webp';
+ water.globalAlpha=1;
+}
 function reveal(p){
- const mark=ramp(p,.50,.59), dive=ramp(p,.68,.91), dissolve=ramp(p,.756,.836);
  const w=passage.clientWidth,h=passage.clientHeight;
- const size=Math.min(110,w*.145,h*.13);
- const radius=size/2+(Math.hypot(w*.5,h*.54)-size/2)*dive**2;
- drop.style.filter='blur('+(16-10*ramp(p,.59,.74))+'px)';
- $('signature').style.setProperty('--s',ramp(p,.603,.677));
- $('signature').style.setProperty('--unit',size+'px');
- $('signature').style.opacity=mark*(1-ramp(p,.80,.875));
- $('signature').style.transform='scale('+(radius*2/size)+')';
- $('signature').style.setProperty('--letters',ramp(p,.54,.615)*(1-ramp(p,.69,.76)));
- fork.style.opacity=dissolve;
- courtyard.style.setProperty('--titles',ramp(p,.9,.96));
- const feather=radius*(.12+.52*dive);
- const mask=dive===1?'none':'radial-gradient(circle at 50% 46%, black '+(radius-feather+feather*dive)+'px,transparent '+(radius+feather)+'px)';
- fork.style.maskImage=mask;
- fork.style.webkitMaskImage=mask;
- courtyard.style.transform='scale('+(1+.1*ramp(p,.91,1))+')';
- fork.inert=dive<.98;
+ const land=smooth(p,.655,.76), up=smooth(p,.824,.987);
+ const W=court.offsetWidth,H=court.offsetHeight;
+ // The flower is centred at (766,794) in the 1536 x 1024 courtyard.
+ const target=Math.min(w*.68,h*.53);
+ const sx=1+(Math.max(1.17,target/(W*.25))-1)*(1-up);
+ const sy=1+(Math.max(3.1,target/(H*.096))-1)*(1-up);
+ const y=h*.5+.276*H*up;
+ court.style.transformOrigin='50% 77.6%';
+ court.style.transform='translateY('+(-.276*H*(1-up))+'px) scale('+sx+','+sy+')';
+ const stone=smooth(p,.565,.73);
+ fork.style.opacity=stone;
+ fork.inert=p<.96;
+ court.style.setProperty('--titles',smooth(p,.944,.994));
+ if(p<=.48||p>=.94){mark.style.opacity=0;return}
+ const size=Math.min(108,w*.14,h*.13);
+ const width=size+(W*.244*sx-size)*land,height=size+(H*.093*sy-size)*land;
+ mark.style.top=(h*.46+(y-h*.46)*land)+'px';
+ mark.style.setProperty('--unit',size+'px');
+ mark.style.setProperty('--s',smooth(p,.568,.628));
+ mark.style.setProperty('--letters',smooth(p,.515,.575)*(1-smooth(p,.651,.704)));
+ mark.style.opacity=smooth(p,.48,.55)*(1-smooth(p,.855,.94));
+ mark.style.transform='scale('+width/size+','+height/size+')';
+ drop.style.filter='blur('+(15-14*smooth(p,.68,.755))+'px)';
+ drop.style.opacity=.97-.29*land;
+ mark.style.setProperty('--ring',ramp(p,.718,.87));
+ reflect(p);
 }
 function drawPath(p){
  const grow=ramp(p,.09,.33);
@@ -191,7 +188,7 @@ function drawPath(p){
  $('vloom').style.opacity=.12+.88*ramp(scrollY/innerHeight,.4,2.13);
  $('vloom').style.transform='scale('+(1+p*.65)+')';
  passage.style.opacity=grow;
- if(grow>0&&p<.91)paintTunnel(p);
+ if(grow>0&&p<.73)paintTunnel(p);
  reveal(p);
 }
 fork.onclick=e=>{const door=e.target.closest('[data-go]');if(door)go(door.dataset.go)};

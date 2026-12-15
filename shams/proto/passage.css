@@ -31,3 +31,6 @@ body.atroads .room::before{display:none}
 .dr2 .road b{opacity:var(--titles,0)}
 .orb{overflow:hidden}
 #signature span:last-child{opacity:calc(var(--letters)*var(--s));clip-path:inset(0 0 calc(100% - var(--s)*100%) 0)}
+#signature{z-index:3}
+.orb:before{content:'';position:absolute;z-index:1;inset:0;border-radius:50%;background:conic-gradient(#ffe089,#ff957d,#a8beff,#87f7dd,#ffe089);mask-image:radial-gradient(closest-side,transparent 70%,#0008 94%,transparent);mix-blend-mode:screen}
+.orb:after{transform:scale(calc(.35 + var(--ring)*.96));opacity:calc(1 - var(--ring)*.8)}

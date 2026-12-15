@@ -855,26 +855,65 @@ function liftFlower(veil,bounds){
 }
 // Keep the clicked door in sight. The carving fills the field of view
 // before the vault recedes and the other cards collect behind the door.
+const folding=turning&&new URLSearchParams(location.search).has('fold');
+function lowerDeck(veil,door,end,fade){
+ const w=innerWidth,h=innerHeight;
+ const r=door.getBoundingClientRect();
+ const dx=w*.5-r.left-r.width*.5,dy=h*.758-r.top-r.height*.5;
+ const size=Math.min(1.42,w*.51/r.width,h*.39/r.height);
+ const pose=(x,y,angle,roll,k)=>'perspective(940px) translate('+x+'px,'+y+'px) rotateZ('+roll+'deg) rotateX('+angle+'deg) scale('+k+')';
+ const rest=pose(dx,dy,62,-7,size);
+ const shade=document.createElement('div');
+ shade.className='deck-shadow';
+ Object.assign(shade.style,{width:r.width*size*1.52+'px',height:r.height*size*.52+'px'});
+ veil.insertBefore(shade,door);
+ fade(shade,[{opacity:0},{opacity:0,offset:.26},{opacity:1,offset:.5},{opacity:.9,offset:.58},{opacity:0,offset:.80},{opacity:0}]);
+ fade(door,[
+  {transform:pose(0,0,0,0,1),offset:0},{transform:pose(0,0,0,0,1),offset:.06,easing:'ease-in'},
+  {transform:pose(-w*.04,dy*.53,31,-9,.93),offset:.285,easing:'cubic-bezier(.32,.72,.68,1)'},
+  {transform:rest,offset:.50},{transform:rest,offset:.585,easing:'cubic-bezier(.4,0,.15,1)'},
+  {transform:end,offset:.805},{transform:end}]);
+ for(let j=0;j<=9;j++){
+  const leaf=j?door.firstElementChild.cloneNode(false):door.firstElementChild;
+  if(j){
+   door.append(leaf);
+   leaf.style.zIndex=9-j;
+   fade(leaf,[{transform:'none'},{transform:'none',offset:.075},
+    {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:.39},
+    {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:.61},
+    {transform:'translate('+j*1.5+'px,'+j*2+'px)',offset:.80}]);
+  }else leaf.style.zIndex=10;
+  const tint=j?' brightness('+(j%2?.73:1.08)+')':'';
+  fade(leaf,[{filter:'grayscale(0)'+tint},{filter:'grayscale(0)'+tint,offset:.50},
+   {filter:'grayscale(1) sepia(.26)'+tint,offset:.62},{filter:'grayscale(1) sepia(.26)'+tint}]);
+ }
+}
 function unfoldVault(veil,plane,door,bounds,end){
  if(!spatialCanvas.style.opacity||spatialCanvas.width===300)spatialRender(1,bounds.width,bounds.height,false,false);
- const duration=5650,timing={duration,fill:'both'};
+ const duration=folding?6400:5650,timing={duration,fill:'both'};
  document.body.classList.add('unfolding');
  veil.classList.add('unfold');
  veil.insertBefore(spatialCanvas,door);
  const fade=(el,keys)=>el.animate(keys,timing);
- const ceiling=fade(spatialCanvas,[{opacity:0},{opacity:1,offset:.07},{opacity:1,offset:.57},{opacity:0,offset:.738},{opacity:0}]);
+ if(folding)veil.classList.add('fold');
+ const ceiling=fade(spatialCanvas,folding?[{opacity:1},{opacity:1,offset:.626},{opacity:0,offset:.788},{opacity:0}]:[{opacity:0},{opacity:1,offset:.07},{opacity:1,offset:.57},{opacity:0,offset:.738},{opacity:0}]);
+ if(folding){
+  plane.style.opacity=0;
+  lowerDeck(veil,door,end,fade);
+ }else{
  fade(plane,[{opacity:1},{opacity:1,offset:.16},{opacity:0,offset:.46},{opacity:0}]);
  const drift='translate('+(-innerWidth*.059)+'px,'+(innerHeight*.19)+'px) rotate(-5deg) scale(.86)';
  fade(door,[{transform:'none',offset:0},{transform:'none',offset:.19,easing:'ease-in-out'},
   {transform:drift,offset:.51,easing:'cubic-bezier(.42,0,.21,1)'},{transform:end,offset:.8},{transform:end}]);
  fade(door.firstChild,[{filter:'none'},{filter:'grayscale(0)',offset:.54},{filter:'grayscale(1) sepia(.26)',offset:.786},{filter:'grayscale(1) sepia(.26)'}]);
+ }
  const done=fade(door,[{opacity:1},{opacity:1,offset:.812},{opacity:0,offset:.90},{opacity:0}]);
  for(const [i,card] of [...grid.children].entries()){
-  const delay=i?4050+i*38:4490;
+  const delay=folding?(i?4860+i*26:5080):i?4050+i*38:4490;
   card.animate([{opacity:0,translate:'0 0'},{opacity:1,translate:'0 0'}],{delay,duration:390,fill:'backwards',easing:'ease-out'});
  }
  for(const label of document.querySelectorAll('.coll-h,.tapdeck,.foot'))
-  label.animate([{opacity:0},{opacity:1}],{delay:5040,duration:610,fill:'backwards'});
+  label.animate([{opacity:0},{opacity:1}],{delay:duration-610,duration:610,fill:'backwards'});
  let frame,closed=false;
  function clear(){
   if(closed)return;
@@ -886,8 +925,8 @@ function unfoldVault(veil,plane,door,bounds,end){
  function tick(){
   if(cur!=='coll'||!spatialRender){clear();return}
   const p=(ceiling.currentTime||0)/duration;
-  if(p<=.74)spatialRender.vault(p,bounds);
-  if(p<.74)frame=requestAnimationFrame(tick);
+  if(p<=(folding?.79:.74))spatialRender.vault(p,bounds,folding);
+  if(p<(folding?.79:.74))frame=requestAnimationFrame(tick);
  }
  addEventListener('popstate',clear);
  done.finished.then(clear,clear);tick();

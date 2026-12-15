@@ -151,3 +151,8 @@ body.unfolding #wall:after{animation:openHall 5.65s both}
 @media(prefers-reduced-motion:reduce){
  .turning #lens,.turning .orb:after,.turning .orb:before{animation:none}
 }
+.fold .traveller{transform-style:preserve-3d;filter:none}
+.fold .traveller .portal{box-shadow:inset 0 -3px 0 #e5c495}
+.deck-shadow{position:absolute;left:50%;top:81%;transform:translate(-50%,-50%) rotate(-7deg);border-radius:50%;background:radial-gradient(ellipse,#372315bc 5%,#56331640 53%,transparent 72%);filter:blur(5px)}
+body.unfolding:has(.fold) #wall:after{animation:foldHall 6.4s both}
+@keyframes foldHall{0%,62%{opacity:0;transform:none}76%,100%{opacity:.62;transform:none}}

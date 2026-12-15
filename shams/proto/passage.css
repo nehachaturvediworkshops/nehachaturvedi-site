@@ -135,3 +135,19 @@ body.unfolding #wall:after{animation:openHall 5.65s both}
 @keyframes openHall{0%,42%{opacity:0;transform:none}67%,100%{opacity:.62;transform:none}}
 .unfold .traveller:after{animation:none;opacity:0}
 .unfold .traveller{filter:drop-shadow(0 6px 8px #2a100777)}
+.turning #lens{transform:rotate(var(--turn-angle,0deg))}
+.turning .orb:before{animation:spinRim 6s linear infinite}
+.turning .orb:after{animation:rollLight 5.7s linear infinite}
+@keyframes spinRim{to{transform:rotate(360deg)}}
+@keyframes rollLight{
+ 0%,100%{transform:rotate(-24deg)}
+ 50%{transform:rotate(34deg)}
+}
+.turning #lens{animation:waterTurn 6.8s ease-in-out alternate infinite}
+@keyframes waterTurn{
+ from{rotate:calc(-26deg * var(--turn-light,0))}
+ to{rotate:calc(26deg * var(--turn-light,0))}
+}
+@media(prefers-reduced-motion:reduce){
+ .turning #lens,.turning .orb:after,.turning .orb:before{animation:none}
+}

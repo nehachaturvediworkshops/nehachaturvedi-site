@@ -365,6 +365,7 @@ const drifting=petals&&new URLSearchParams(location.search).has('mist');
 const inlay=drifting&&new URLSearchParams(location.search).has('inlay');
 const river=inlay&&new URLSearchParams(location.search).has('ripple');
 const vault=river&&new URLSearchParams(location.search).has('vault');
+const turning=vault&&new URLSearchParams(location.search).has('turn');
 const mist=document.createElement('canvas');
 mist.className='vapour';mist.width=300;mist.height=180;
 mist.setAttribute('aria-hidden','true');passage.after(mist);
@@ -569,13 +570,63 @@ if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
 }
 // Each filament spirals in from its own half of the lens. The paving
 // and the miniature both sample the same carved rosette.
+if(turning)mark.classList.add('turning');
 const carving=new Image();
 if(river)carving.src='courtyard.webp';
+// Positions traced on the 540-square rectification of the paving crop
+// (575,740,384,108). Keep the slight foreshortening of the upper petals.
+const inlayContours=[
+ 'M268 115 Q254 135 244 152 Q234 180 267 206 Q308 176 287 145 Z',
+ 'M338 125 C323 157 276 151 285 210 C340 210 348 169 338 125Z',
+ 'M397 159 C388 197 327 178 315 226 C373 238 396 204 397 159Z',
+ 'M457 261 C423 249 389 209 347 255 C385 300 425 271 457 261Z',
+ 'M441 350 C400 337 402 280 343 278 C350 333 390 352 441 350Z',
+ 'M393 388 C361 374 359 309 311 303 C310 366 356 391 393 388Z',
+ 'M268 437 C260 407 207 369 266 316 C328 368 278 401 268 437Z',
+ 'M181 421 C190 393 248 394 251 314 C194 314 161 371 181 421Z',
+ 'M118 356 C149 342 203 363 223 303 C161 282 129 328 118 356Z',
+ 'M65 259 C109 252 121 210 184 248 C156 301 98 296 65 259Z',
+ 'M101 159 C120 201 127 225 192 226 C197 174 139 184 101 159Z',
+ 'M189 127 C207 155 251 144 245 211 C186 210 177 174 189 127Z',
+ 'M268 205 C178 195 141 295 258 317 C364 335 381 217 268 205Z',
+ 'M265 225 C207 221 202 278 253 282 C306 290 334 230 265 225Z'
+].map(d=>new Path2D(d));
+function traceCarving(p){
+ const growth=smooth(p,.627,.726),dissolve=1-smooth(p,.764,.799);
+ water.save();
+ water.scale(.91,.91);
+ water.translate(-268,-257);
+ if(carving.naturalWidth){
+  water.globalAlpha=growth*.84;
+  water.drawImage(carving,575,740,384,108,0,0,540,540);
+ }
+ water.lineJoin='round';water.lineCap='round';
+ water.shadowColor='#fabe65';water.shadowBlur=5;
+ water.strokeStyle='#ffedb5';
+ for(let j=0;j<inlayContours.length;j++){
+  const start=.618+(j%6)*.008+(j>=12?.05:0);
+  const t=smooth(p,start,start+.047);
+  if(!t)continue;
+  water.globalAlpha=t*(.8-.34*growth)*dissolve;
+  water.lineWidth=j<12?4.2:3.4;
+  water.setLineDash([420*t,480]);
+  water.stroke(inlayContours[j]);
+ }
+ water.restore();
+}
+// The caustic turns independently of the lettering. At contact the axes
+// return to the orientation of the carved flower in the paving.
+function turnWater(p){
+ const motion=smooth(p,.538,.61)*(1-smooth(p,.728,.78));
+ mark.style.setProperty('--turn-light',motion);
+ mark.style.setProperty('--turn-angle',(-106*(1-smooth(p,.568,.78)))+'deg');
+}
 function weaveDew(p,size,h){
- const contact=.78,fall=smooth(p,.724,contact),spread=smooth(p,contact,.811);
+ if(turning)turnWater(p);
+ const contact=.78,fall=smooth(p,turning?.686:.724,contact),spread=smooth(p,contact,.811);
  const target=tracked||{width:size,height:size,y:h*.5};
- const settle=smooth(p,.757,contact);
- const y=h*.46-size*.44*Math.sin(fall*Math.PI);
+ const settle=smooth(p,turning?.746:.757,contact);
+ const y=turning?h*(.46+.035*fall*fall):h*.46-size*.44*Math.sin(fall*Math.PI);
  mark.style.top=(y+(target.y-y)*settle)+'px';
  const widen=1-.1*fall-.075*Math.sin(fall*Math.PI);
  const length=1-.1*fall+.15*Math.sin(fall*Math.PI);
@@ -590,8 +641,9 @@ function weaveDew(p,size,h){
  if(p<.614||p>.81)return;
  water.save();water.translate(256,256);
  const form=smooth(p,.644,.738);
- water.rotate(.34*(1-form));
- if(carving.naturalWidth&&form){
+ if(turning)traceCarving(p);
+ else water.rotate(.34*(1-form));
+ if(!turning&&carving.naturalWidth&&form){
   water.globalAlpha=.52*form;
   water.drawImage(carving,576,741,380,106,-220,-220,440,440);
  }
@@ -610,6 +662,7 @@ function weaveDew(p,size,h){
    water.lineTo(radius*Math.cos(angle),radius*Math.sin(angle));
   }
   water.stroke();
+  if(turning)continue;
   for(let petal=0;petal<6;petal++){
    const t=smooth(p,.63+petal*.012,.675+petal*.013);
    if(!t)continue;
@@ -738,7 +791,10 @@ function embroider(p,w,h){
 function drawPath(raw){
  // Reserve extra scroll travel for the pause and signature only.
  const d=spatialRender?(raw<5.16/7.35?raw*7.35:5.16+(raw*7.35-5.16)*.88/2.19):raw*6.04;
- const p=d<.65?d/3.25:d<2.56?.2+(d-.65)*.28/1.91:d<5.16?.48+(d-2.56)*.25/2.6:.73+(d-5.16)*.27/.88;
+ let p=d<.65?d/3.25:d<2.56?.2+(d-.65)*.28/1.91:d<5.16?.48+(d-2.56)*.25/2.6:.73+(d-5.16)*.27/.88;
+ // Move contact forward by about one third of a screen, then let
+ // the water settle into the unchanged camera lift.
+ if(turning&&spatialRender)p+=.036*smooth(p,.628,.744)*(1-smooth(p,.747,.868));
  const grow=smooth(p,.035,.14);
  if(frostOn){
   const opacity=(petals?smooth(p,.36,.398):smooth(p,.269,.325))*(1-smooth(p,.455,.502));

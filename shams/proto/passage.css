@@ -1,0 +1,10 @@
+.walk{height:610svh}
+#vloom,#passage,#fork{position:absolute;inset:0;width:100%;height:100%}
+#vloom{background:radial-gradient(ellipse,transparent,#041c16ad),url(pile.webp) center/cover}
+#passage{pointer-events:none}
+#fork{display:grid;place-items:center;background:linear-gradient(90deg,#2c0808ad,transparent 40% 60%,#2c0808ad),radial-gradient(ellipse at 50% 15%,#ffcd86a1,transparent 60%),#934331 url(sandstone.webp) center/cover;background-blend-mode:normal,normal,soft-light}
+.dr2{display:flex;gap:8vw;align-items:center}
+.dr2 .road{position:relative;inset:auto;width:min(38vw,38svh);height:min(59vw,59svh);padding-bottom:8%;filter:drop-shadow(0 15px 25px #230906aa)}
+.dr2 .shape{background-image:linear-gradient(90deg,#0006,transparent 33%,#0006),repeating-linear-gradient(90deg,transparent 0 11%,#0004 11% 11.4%)}
+.dr2 b{font-size:clamp(1.1rem,3vw,2rem)}
+#otherRoad{color:var(--gold);text-decoration:underline;text-underline-offset:.25em}

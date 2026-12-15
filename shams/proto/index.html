@@ -463,7 +463,7 @@ P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
 let dealt=false;
 function stack(){const cx=innerWidth/2,cy=innerHeight*0.55;
  [...grid.querySelectorAll('.card')].forEach((c,i)=>{c.style.transition='none';const r=c.getBoundingClientRect();
-  const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2)+window.scrollY*0;const rot=(i%5-2)*2.2;
+  const dx=cx-(r.left+r.width/2)+(i-10)*1.25,dy=cy-(r.top+r.height/2)+(i-10)*1.6;const rot=(i-10)*.86;
   c.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg)`;c.style.zIndex=50-i})}
 function deal(){if(dealt)return;dealt=true;$('tapdeck').style.opacity=0;document.body.classList.remove('lock');
  [...grid.querySelectorAll('.card')].forEach((c,i)=>{setTimeout(()=>{c.style.transition='';c.style.transform='';setTimeout(()=>c.style.zIndex='',900)},i*55)});

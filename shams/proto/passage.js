@@ -163,7 +163,7 @@ function reveal(p){
  // The flower is centred at (766,794) in the 1536 x 1024 courtyard.
  const target=Math.min(w*.68,h*.53);
  const sx=1+(Math.max(1.17,target/(W*.25))-1)*(1-up);
- const sy=1+(Math.max(3.1,target/(H*.096))-1)*(1-up);
+ const sy=1+(Math.max(4.05,target/(H*.096))-1)*(1-up);
  const y=h*.5+.276*H*up;
  court.style.transformOrigin='50% 77.6%';
  court.style.transform='translateY('+(-.276*H*(1-up))+'px) scale('+sx+','+sy+')';
@@ -178,10 +178,10 @@ function reveal(p){
  mark.style.setProperty('--unit',size+'px');
  mark.style.setProperty('--s',smooth(p,.568,.628));
  mark.style.setProperty('--letters',smooth(p,.515,.575)*(1-smooth(p,.651,.704)));
- mark.style.opacity=smooth(p,.48,.55)*(1-smooth(p,.855,.94));
+ mark.style.opacity=smooth(p,.48,.55)*(1-smooth(p,.872,.949));
  mark.style.transform='scale('+width/size+','+height/size+')';
- drop.style.filter='blur('+(15-14*smooth(p,.68,.755))+'px)';
- drop.style.opacity=.97-.29*land;
+ drop.style.filter='blur('+(15-14.8*smooth(p,.68,.755))+'px)';
+ drop.style.opacity=.97-.14*land;
  mark.style.setProperty('--ring',ramp(p,.718,.87));
  reflect(p);
 }

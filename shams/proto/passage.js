@@ -26,7 +26,7 @@ function project(){
 // Place beads on the same cylindrical surface as the moss. Each follows
 // a fixed material coordinate as the viewpoint advances through the tunnel.
 function moisture(p,advance){
- const wet=ramp(p,.29,.42)*(1-ramp(p,.645,.742));
+ const wet=smooth(p,.264,.392)*(1-ramp(p,.645,.742));
  if(!wet)return;
  const {width:w,height:h}=surface;
  const aspect=Math.min(2.8,1.8*w/h+.85);
@@ -59,12 +59,13 @@ function paintTunnel(p){
  if(!material)return;
  project();
 
- const wet=ramp(p,.29,.41);
- const pixels=surface.data, advance=travel(p), warmth=ramp(p,.54,.647), glow=1-.84*ramp(p,.4,.56);
+ const wet=smooth(p,.244,.411);
+ const pixels=surface.data, advance=travel(p), warmth=smooth(p,.46,.697), glow=1-.84*ramp(p,.4,.56);
  const {width:w,height:h}=surface;
- const first=.72*smooth(p,.219,.284)*(1-smooth(p,.475,.524));
+ const crisp=reading(),contrast=crisp?1:.51;
+ const first=contrast*smooth(p,.269,.307)*(1-smooth(p,.475,.524));
  const turn=smooth(p,.34,.392), turnRight=smooth(p,.373,.427);
- const second=.72*smooth(p,.263,.313)*(1-smooth(p,.49,.534));
+ const second=contrast*smooth(p,.287,.329)*(1-smooth(p,.49,.534));
  const verse=frostOn&&(first||second);
  if(verse&&!inscriptions)engrave(w,h);
  const near=(advance-travel(.307+.135*turn))/174,far=(advance-travel(.338+.12*turnRight))/174;
@@ -72,7 +73,7 @@ function paintTunnel(p){
   const r=radii[i], z=depths[i], u=angles[i];
   const k=4*((u+1024&1023)+1024*(z*174+advance&1023));
   const leaf=material[k],rock=material[k+1],mask=material[k+2]/255;
-  const moss=clamp((mask+.78-p*1.65)*4)*(1-ramp(p,.49,.64));
+  const moss=clamp((mask+.78-p*1.65)*4)*(1-smooth(p,.455,.672));
   const haze=clamp((.49-r+.045*mask)*3.15)**2*glow;
   const light=(.44+.64*clamp(1.4-r)+lighting[i])*(1-haze);
   const water=wet*moss*clamp(mask*1.4);
@@ -89,11 +90,11 @@ function paintTunnel(p){
    const along=(1-start/Math.max(.1,depth))*(start+span)/span;
    const x=Math.floor(1536*(left?along:1-along));
    const y=Math.floor((left?256:768)+angle*(w<h?2.22:2.86));
-   if(visible&&x>2&&x<1535&&Math.abs(angle*(w<h?2.22:2.86))<253){
+   if(visible&&x>2&&x<1535&&Math.abs(angle*(w<h?2.22:2.86))<252){
     const a=(1536*y+x)*4+3;
     const t=left?turn:turnRight;
     const strokes=inscriptions[t<.5?0:1];
-    const ink=strokes[a]/255;
+    const ink=crisp?strokes[a]/255:(2*strokes[a]+strokes[a-16]+strokes[a+16]+strokes[a-6144*3]+strokes[a+6144*3])/1530;
     const lip=strokes[a-4*1536*3-8]/255;
     const relief=visible*Math.abs(2*t-1)*clamp((r-.29)*6)*(1-haze*.68);
     const gleam=ink*relief*(.73+.22*mask+.07*rock/100);
@@ -124,9 +125,21 @@ const stanzas=[
  ['Two roads diverged in a yellow wood,','And sorry I could not travel both','And be one traveler, long I stood','And looked down one as far as I could','To where it bent in the undergrowth;'],
  ['Then took the other, as just as fair,','And having perhaps the better claim,','Because it was grassy and wanted wear;','Though as for that the passing there','Had worn them really about the same,']
 ];
-const poet=document.createElement('div');
+const poet=document.createElement('button');
+let pinned=false,hover=false;
+const reading=()=>pinned||hover;
+function setReading(on){
+ pinned=on;
+ poet.setAttribute('aria-pressed',String(on));
+ drawWalk();
+}
 if(frostOn){
  poet.id='poet';
+ poet.setAttribute('aria-pressed','false');
+ poet.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;drawWalk()}});
+ poet.addEventListener('pointerleave',()=>{hover=false;drawWalk()});
+ poet.onclick=()=>setReading(!pinned);
+ poet.onkeydown=e=>{if(e.key==='Escape'){hover=false;setReading(false)}};
  poet.innerHTML='<em>The Road Not Taken</em> · Robert Frost';
  passage.parentNode.append(poet);
  passage.setAttribute('role','img');
@@ -243,8 +256,8 @@ function disperse(p,W,H,t){
   const wave=Math.sin(Math.PI*q);
   const a=W*.5+x*(1-.26*t),b=y+(.46*H-y)*.38*t;
   const px=a+(W*dest[0]-a)*q,py=b+(H*dest[1]-b)*q+wave*H*(seed-.48)*.105;
-  g.globalAlpha=alpha*(.34+.46*seed);
-  g.fillRect(px,py,1.1+wave*2.6,1.05);
+  g.globalAlpha=alpha*(.16+.26*seed);
+  g.fillRect(px,py,.95+wave*1.8,.95);
  }
 }
 addEventListener('resize',()=>threads=null);
@@ -252,25 +265,38 @@ document.fonts.ready.then(()=>threads=null);
 const mist=document.createElement('canvas');
 mist.className='vapour';mist.width=300;mist.height=180;
 mist.setAttribute('aria-hidden','true');passage.after(mist);
-const air=mist.getContext('2d');
+// Two banks at different speeds continue moving when the visitor pauses.
+const banks=[mist,mist.cloneNode()];
+mist.after(banks[1]);
+let seeded=false;
 function fog(p){
- const amount=smooth(p,.12,.24)*(1-smooth(p,.29,.479));
- mist.style.opacity=amount*.35;
- if(!amount||!material)return;
- const img=air.createImageData(300,180);
- for(let y=0;y<180;y++)for(let x=0;x<300;x++){
-  const i=(y*300+x)*4;
-  const v=(y+Math.floor(240*p))*3;
-  const a=material[4*((v%1024)*1024+((x*3+Math.floor(346*p))%1024))+2];
-  const b=material[4*(((v*2)%1024)*1024+((x+511-Math.floor(p*240))%1024))+2];
-  img.data[i]=245;img.data[i+1]=237;img.data[i+2]=207;
-  img.data[i+3]=(a*.58+b*.42)*smooth(y+250*p,100,195);
+ const dense=smooth(p,.12,.227)*(1-smooth(p,.23,.355));
+ const trail=smooth(p,.175,.29)*(1-smooth(p,.335,.525));
+ const amount=(dense*.94+trail*.36)*(reading()?.18:1);
+ if(!seeded&&material){
+  banks.forEach((canvas,n)=>{
+   const air=canvas.getContext('2d'), img=air.createImageData(300,180);
+   for(let y=0;y<180;y++)for(let x=0;x<300;x++){
+    const i=(y*300+x)*4;
+    const a=material[4*((y*4+n*201)*1024+x*3)+2];
+    const b=material[4*((y*2+300)*1024+x+411)+2];
+    img.data[i]=238;img.data[i+1]=232;img.data[i+2]=211;
+    img.data[i+3]=Math.min(244,55+.56*a+.28*b);
+   }
+   air.putImageData(img,0,0);
+  });
+  seeded=true;
  }
- air.putImageData(img,0,0);
+ banks.forEach((canvas,n)=>{
+  canvas.style.opacity=Math.min(.96,amount*(n?.84:1));
+  canvas.style.translate='0 '+(38-55*smooth(p,.115,.37))+'%';
+  canvas.style.visibility=amount?'visible':'hidden';
+  canvas.style.animationPlayState=amount?'running':'paused';
+ });
 }
 function bendCloth(p){
  const blend=ramp(p,.024,.082);
- $('warp').style.opacity=1-ramp(p,.03,.24);
+ $('warp').style.opacity=1-ramp(p,.04,.18);
  bend.style.opacity=blend;
  const W=bend.clientWidth,H=bend.clientHeight;
  const t=ramp(p,.04,.29), reach=frostOn?ramp(p,.20,.34):0;
@@ -286,7 +312,7 @@ function bendCloth(p){
   const left=mid+edge+reach*((lead?.41:.46)*H-mid-edge);
   const right=mid+edge+reach*((tail?.64:.46)*H-mid-edge);
   path.setAttribute('d','M0 '+left+' Q'+W/2+' '+(mid-edge)+' '+W+' '+right);
-  path.style.opacity=frostOn&&(lead||tail)?1-ramp(p,.19,.32):fade;
+  path.style.opacity=frostOn&&(lead||tail)?1-ramp(p,.10,.205):fade*(1-smooth(p,.13,.213));
  });
 
 }
@@ -355,7 +381,10 @@ function melt(p){
  for(const {x,y,dot,phase} of beads){
   const t=smooth(p,.65+phase*.027,.727+phase*.015);
   dot.style.opacity=Math.sin(Math.PI*t)**.55;
-  dot.style.transform='translate('+(x*(1-t))+'em,'+(y*(1-t)+(.12+phase*.26)*Math.sin(t*Math.PI))+'em)';
+  const arc=t*2.5, spread=Math.sin(t*Math.PI)*(.52+phase*.68);
+  const radius=(1-t)*Math.hypot(x,y)+spread;
+  const theta=Math.atan2(y,x)+arc+phase*spread;
+  dot.style.transform='translate('+radius*Math.cos(theta)+'em,'+radius*Math.sin(theta)+'em)';
  }
 }
 function reveal(p){
@@ -369,7 +398,7 @@ function reveal(p){
  const y=h*.5+.276*H*up;
  court.style.transformOrigin='50% 77.6%';
  court.style.transform='translateY('+(-.276*H*(1-up))+'px) scale('+sx+','+sy+')';
- const stone=smooth(p,.624,.765);
+ const stone=smooth(p,.588,.771);
  fork.style.opacity=stone;
  fork.inert=p<.96;
  court.style.setProperty('--titles',smooth(p,.944,.994));
@@ -381,6 +410,7 @@ function reveal(p){
  const release=smooth(p,.655,.694);
  melt(p);
  mark.style.setProperty('--release',release);
+ mark.style.setProperty('--spin',still.matches?'0deg':release*81+'deg');
  mark.style.setProperty('--script',1-smooth(p,.585,.63));
  mark.style.setProperty('--petal',1-smooth(p,.59,.645));
  mark.style.setProperty('--draw',1-smooth(p,.537,.598));
@@ -398,15 +428,50 @@ function drawPath(raw){
  const d=raw*4.34;
  const p=d<1.56?d/3.25:d<3.46?.48+(d-1.56)*.25/1.90:.73+(d-3.46)*.27/.88;
  const grow=ramp(p,.09,.33);
- if(frostOn)poet.style.opacity=smooth(p,.20,.264)*(1-smooth(p,.427,.51));
+ if(frostOn){
+  const opacity=smooth(p,.253,.301)*(1-smooth(p,.489,.531));
+  poet.style.opacity=opacity;
+  poet.hidden=opacity===0;
+  if(!opacity){hover=pinned=false;poet.setAttribute('aria-pressed','false')}
+ }
  bendCloth(p);
  disperse(p,bend.clientWidth,bend.clientHeight,ramp(p,.04,.29));
  fog(p);
  $('vloom').style.opacity=.12+.88*ramp(scrollY/innerHeight,.4,2.13);
  $('vloom').style.transform='scale('+(1+p*.65)+')';
  passage.style.opacity=grow;
- if(grow>0&&p<.765)paintTunnel(p);
+ if(grow>0&&p<.771)paintTunnel(p);
  reveal(p);
+}
+// Carry the lifted inlay from the projected floor ellipse to the ceiling boss.
+function liftFlower(veil,bounds){
+ const flower=document.createElement('div');
+ flower.className='medallion';
+ veil.insertBefore(flower,veil.lastElementChild);
+ const W=innerWidth,H=innerHeight;
+ const x=bounds.left+bounds.width*.499,y=bounds.top+bounds.height*.776;
+ const flat=bounds.width*.25;
+ const tall=H*(W<=H?.52:.68);
+ const ceilingWidth=W<=H?Math.max(W,tall*1.5):W;
+ const top=tall*.29;
+ const start='translate('+x+'px,'+y+'px) scale('+flat/400+','+bounds.height*.098/400+')';
+ const end='translate('+W/2+'px,'+top+'px) scale('+ceilingWidth*.79/400+','+tall*.53/400+')';
+ const disk=svgNode(flower,'svg',{viewBox:'-200 -200 400 400'});
+ for(const r of [44,155,180,191])svgNode(disk,'circle',{r});
+ for(let j=0;j<16;j++){
+  const petal=svgNode(disk,'path',{d:'M0 -18 Q-12 -64 -23 -96 Q-29 -126 0 -168 Q29 -126 23 -96 Q12 -64 0 -18Z',transform:'rotate('+j*22.5+')',pathLength:1});
+  petal.animate([{strokeDashoffset:'1',opacity:0},{strokeDashoffset:'0',opacity:1}],{fill:'both',delay:150+j*26,duration:460});
+ }
+ flower.animate([
+  {transform:start,opacity:0},{transform:start,opacity:1,offset:.18,easing:'ease-in-out'},
+  {transform:'translate('+W/2+'px,'+H*.45+'px) scale('+Math.min(W,H)*.0013+')',offset:.49,easing:'ease-in-out'},
+  {transform:end,offset:.8,opacity:.85},{transform:end,opacity:0}
+ ],{duration:2540,fill:'both'});
+ const light=document.createElement('div');
+ light.className='inlay';
+ Object.assign(light.style,{left:x+'px',top:y+'px',width:flat+'px',height:bounds.height*.098+'px'});
+ veil.insertBefore(light,flower);
+ light.animate([{opacity:0},{opacity:1,offset:.55},{opacity:0}],{duration:1170,fill:'both'});
 }
 // The background dissolves around a cutout of the exact door clicked.
 // The moving cutout ends at the first card's measured size and rotation.
@@ -429,21 +494,23 @@ function enterCollection(fromCourt=false){
  const x=bounds.left+bounds.width*.387,y=bounds.top+bounds.height*.49;
  Object.assign(door.style,{width:w+'px',height:h+'px',left:x-w/2+'px',top:y-h/2+'px'});
  const end='translate('+(dest.left+dest.width/2-x)+'px,'+(dest.top+dest.height/2-y)+'px) rotate('+rotation+'rad) scale('+face.offsetWidth*k/w+','+face.offsetHeight*k/h+')';
- const timing={duration:2100,fill:'both'};
- const approach='scale(1.64)';
- plane.style.transformOrigin='38.7% 49%';
- plane.animate([{transform:'none'},{transform:approach}],{duration:890,easing:'ease-in-out',fill:'forwards'});
- plane.animate([{opacity:1,'--clear':'130%'},{opacity:1,'--clear':'118%',offset:.13},{opacity:0,'--clear':'0%',offset:.62},{opacity:0,'--clear':'0%'}],timing);
- door.animate([{transform:'none',offset:0,easing:'ease-in-out'},{transform:approach,offset:890/2100,easing:'cubic-bezier(.45,0,.18,1)'},{transform:end,offset:.79},{transform:end}],timing);
+ liftFlower(veil,bounds);
+ document.body.classList.add('rising');
+ const timing={duration:3480,fill:'both'};
+ const approach='scale(1.67)';
+ plane.animate([{opacity:1,'--clear':'130%'},{opacity:1,'--clear':'121%',offset:.2},{opacity:.15,'--clear':'18%',offset:.53},{opacity:0,'--clear':'0%',offset:.61},{opacity:0,'--clear':'0%'}],timing);
+ door.animate([{transform:'none',offset:0},{transform:'none',offset:.35,easing:'ease-in-out'},
+  {transform:approach,offset:.59,easing:'cubic-bezier(.45,0,.18,1)'},{transform:end,offset:.84},{transform:end}],timing);
+ door.firstChild.animate([{filter:'grayscale(0)'},{filter:'grayscale(1) sepia(.26)'}],{delay:1550,duration:1170,fill:'both'});
  for(const [i,card] of [...grid.children].entries()){
-  const delay=i?1040+(21-i)*32:1510;
-  card.animate([{opacity:0,translate:i?'0 30px':'0 0'},{opacity:1,translate:'0 0'}],{delay,duration:420,fill:'backwards',easing:'ease-out'});
+  const delay=i?2140+(21-i)*38:2750;
+  card.animate([{opacity:0,translate:i?'0 30px':'0 0'},{opacity:1,translate:'0 0'}],{delay,duration:470,fill:'backwards',easing:'ease-out'});
  }
  for(const label of document.querySelectorAll('.coll-h,.tapdeck')){
-  label.animate([{opacity:0},{opacity:1}],{delay:1600,duration:500,fill:'backwards'});
+  label.animate([{opacity:0},{opacity:1}],{delay:2900,duration:580,fill:'backwards'});
  }
- const done=door.animate([{opacity:1,offset:0},{opacity:1,offset:.8},{opacity:0}],timing);
- const clear=()=>veil.remove();
+ const done=door.animate([{opacity:1,offset:0},{opacity:1,offset:.83},{opacity:0}],timing);
+ const clear=()=>{veil.remove();document.body.classList.remove('rising')};
  done.finished.then(clear,clear);
 }
 function liftCeiling(){

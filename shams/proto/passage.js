@@ -42,15 +42,59 @@ function paintTunnel(p){
  }
  ctx.putImageData(surface,0,0);
 }
+// Keep each Devanagari line intact so the browser can shape conjuncts.
+const ns='http://www.w3.org/2000/svg';
+function svgNode(parent,name,attrs){
+ const el=document.createElementNS(ns,name);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ parent.append(el);
+ return el;
+}
+const bend=svgNode(passage.parentNode,'svg',{id:'verseBend','aria-hidden':'true'});
+const strands=wrows.map((row,i)=>{
+ const group=svgNode(bend,'g',{});
+ const path=svgNode(group,'path',{id:'line'+i,fill:'none',stroke:'#edc26e','stroke-opacity':'.45'});
+ const words=[...row.querySelectorAll('.hi,.en')].map((source,j)=>{
+  const text=svgNode(group,'text',{'text-anchor':'middle',fill:j?'#f2d597':'#fff4d3'});
+  const run=svgNode(text,'textPath',{href:'#line'+i,startOffset:'50%'});
+  run.textContent=source.textContent;
+  return {source,text};
+ });
+ return {row,path,group,words};
+});
+function bendCloth(p){
+ const blend=ramp(p,.024,.082);
+ $('cloth').style.opacity=1-blend;
+ $('warp').style.opacity=1-ramp(p,.03,.24);
+ bend.style.opacity=blend;
+ if(!blend||p>.57)return;
+ const W=bend.clientWidth,H=bend.clientHeight;
+ const t=ramp(p,.065,.49);
+ strands.forEach(({row,path,group,words},i)=>{
+  const y=row.offsetTop+$('cloth').offsetTop+row.offsetHeight/2;
+  const edge=(y-H*.46)*t*.91;
+  const mid=y+(H*.46-y)*t*.38;
+  path.setAttribute('d','M0 '+(mid+edge)+' Q'+W/2+' '+(mid-edge)+' '+W+' '+(mid+edge));
+  group.style.opacity=1-ramp(p,.24+i*.037,.38+i*.037);
+  words.forEach(({source,text},j)=>{
+   const font=getComputedStyle(source);
+   text.style.fontFamily=font.fontFamily;
+   text.style.fontStyle=font.fontStyle;
+   text.style.fontSize=parseFloat(font.fontSize)*(1-.32*t)+'px';
+   text.setAttribute('dy',j?'1.15em':'-.15em');
+  });
+ });
+}
 function drawPath(p){
- const fade=ramp(p,0,.15), grow=ramp(p,.16,.39), end=ramp(p,.78,.98);
- document.querySelectorAll('.loom .cloth,.loom .warp').forEach(e=>e.style.opacity=1-fade);
+ const grow=ramp(p,.15,.43), end=ramp(p,.73,.98);
+ bendCloth(p);
  $('vloom').style.opacity=.12+.88*ramp(scrollY/innerHeight,.4,2.13);
  $('vloom').style.transform='scale('+(1+p*.65)+')';
  passage.style.opacity=grow;
  if(grow>0&&end<1)paintTunnel(p);
- fork.style.opacity=end;
- fork.style.transform='scale('+(.52+.48*end)+')';
+ fork.style.opacity=ramp(end,0,.22);
+ fork.style.clipPath=end===1?'none':'circle('+(end*76)+'% at 50% 46%)';
+ 
  fork.inert=end<.85;
 }
 fork.onclick=e=>{const door=e.target.closest('[data-go]');if(door)go(door.dataset.go)};

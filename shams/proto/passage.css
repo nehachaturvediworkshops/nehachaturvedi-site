@@ -2,9 +2,21 @@
 #vloom,#passage,#fork{position:absolute;inset:0;width:100%;height:100%}
 #vloom{background:radial-gradient(ellipse,transparent,#041c16ad),url(pile.webp) center/cover}
 #passage{pointer-events:none}
-#fork{display:grid;place-items:center;background:linear-gradient(90deg,#2c0808ad,transparent 40% 60%,#2c0808ad),radial-gradient(ellipse at 50% 15%,#ffcd86a1,transparent 60%),#934331 url(sandstone.webp) center/cover;background-blend-mode:normal,normal,soft-light}
-.dr2{display:flex;gap:8vw;align-items:center}
-.dr2 .road{position:relative;inset:auto;width:min(38vw,38svh);height:min(59vw,59svh);padding-bottom:8%;filter:drop-shadow(0 15px 25px #230906aa)}
-.dr2 .shape{background-image:linear-gradient(90deg,#0006,transparent 33%,#0006),repeating-linear-gradient(90deg,transparent 0 11%,#0004 11% 11.4%)}
-.dr2 b{font-size:clamp(1.1rem,3vw,2rem)}
+#fork{display:grid;grid-template:100% / 100%;place-items:center;background:#451807;overflow:hidden}
+.dr2{position:relative;width:max(100vw,min(150svh,124vw));height:max(100svh,min(66.667vw,128svh));background:url(court.webp) center/100% 100%;flex:none;grid-area:1/1;justify-self:center}
+.dr2 .road{position:absolute;top:28%;height:53%;width:27%;left:29%;transform:translateX(-50%);padding:0;align-items:center;justify-content:center}
+.dr2 .road.b{left:70.8%}
+.dr2 .road b{display:block;background:radial-gradient(ellipse,#180801cc,transparent 73%);padding:12% 4%;width:100%;color:#fff3cd;text-shadow:0 1px 4px #120701,0 0 8px #100502;font-size:clamp(16px,2.3vw,4.2svh);transition:color .3s,transform .3s}
+.dr2 .road:hover b,.dr2 .road:focus-visible b{color:#ffdb87;transform:translateY(-3px)}
+.dr2 .road:focus-visible{outline:2px solid #ffe0a0;border-radius:50% 50% 0 0}
+@media(max-aspect-ratio:1/1){
+ .dr2{width:max(100vw,min(66.67svh,114vw));height:max(100svh,min(150vw,124svh));background-image:url(court-tall.webp)}
+ .dr2 .road{top:42%;height:27%;width:31%;left:28.7%}
+ .dr2 .road b{font-size:clamp(16px,4.2vw,28px);line-height:1.1;padding:24% 2%}
+ .dr2 .road b small{font-size:.55rem}
+}
 #otherRoad{color:var(--gold);text-decoration:underline;text-underline-offset:.25em}
+#cloth,#warp,#verseBend{z-index:1;pointer-events:none}
+#verseBend{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 3px #041209)}
+#fork{z-index:2}
+body.atroads .room::before{display:none}

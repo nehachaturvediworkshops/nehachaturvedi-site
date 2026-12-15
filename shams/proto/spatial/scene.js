@@ -1,6 +1,6 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false){
+ const renderer=new T.WebGLRenderer({canvas,alpha:vault,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
  const limited=software&&!location.search.includes('capture');
@@ -206,6 +206,10 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
  lens.visible=size>.001;lens.position.set(cam.position.x*.73,.05,-depth-2.5);lens.scale.setScalar(size);lens.material.uniforms.strength.value=s(.54,.62,t);
  logo.position.copy(lens.position);logo.position.x-=.17*scale;logo.scale.setScalar(scale);logo.material.opacity=s(.595,.665,t)*(1-s(.685,.75,t));
  renderer.render(scene,cam)
+ }
+ if(vault){
+  const {prepareVault}=await import('./vault.js');
+  render.vault=prepareVault(renderer,court,loader);
  }
  return render
 }

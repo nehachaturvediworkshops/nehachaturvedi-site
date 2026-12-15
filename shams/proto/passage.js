@@ -364,6 +364,7 @@ document.fonts.ready.then(()=>threads=null);
 const drifting=petals&&new URLSearchParams(location.search).has('mist');
 const inlay=drifting&&new URLSearchParams(location.search).has('inlay');
 const river=inlay&&new URLSearchParams(location.search).has('ripple');
+const vault=river&&new URLSearchParams(location.search).has('vault');
 const mist=document.createElement('canvas');
 mist.className='vapour';mist.width=300;mist.height=180;
 mist.setAttribute('aria-hidden','true');passage.after(mist);
@@ -559,7 +560,7 @@ const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
@@ -796,6 +797,45 @@ function liftFlower(veil,bounds){
  veil.insertBefore(light,flower);
  light.animate([{opacity:0},{opacity:1,offset:.55},{opacity:0}],{duration:1170,fill:'both'});
 }
+// Keep the clicked door in sight. The carving fills the field of view
+// before the vault recedes and the other cards collect behind the door.
+function unfoldVault(veil,plane,door,bounds,end){
+ if(!spatialCanvas.style.opacity||spatialCanvas.width===300)spatialRender(1,bounds.width,bounds.height,false,false);
+ const duration=5650,timing={duration,fill:'both'};
+ document.body.classList.add('unfolding');
+ veil.classList.add('unfold');
+ veil.insertBefore(spatialCanvas,door);
+ const fade=(el,keys)=>el.animate(keys,timing);
+ const ceiling=fade(spatialCanvas,[{opacity:0},{opacity:1,offset:.07},{opacity:1,offset:.57},{opacity:0,offset:.738},{opacity:0}]);
+ fade(plane,[{opacity:1},{opacity:1,offset:.16},{opacity:0,offset:.46},{opacity:0}]);
+ const drift='translate('+(-innerWidth*.059)+'px,'+(innerHeight*.19)+'px) rotate(-5deg) scale(.86)';
+ fade(door,[{transform:'none',offset:0},{transform:'none',offset:.19,easing:'ease-in-out'},
+  {transform:drift,offset:.51,easing:'cubic-bezier(.42,0,.21,1)'},{transform:end,offset:.8},{transform:end}]);
+ fade(door.firstChild,[{filter:'none'},{filter:'grayscale(0)',offset:.54},{filter:'grayscale(1) sepia(.26)',offset:.786},{filter:'grayscale(1) sepia(.26)'}]);
+ const done=fade(door,[{opacity:1},{opacity:1,offset:.812},{opacity:0,offset:.90},{opacity:0}]);
+ for(const [i,card] of [...grid.children].entries()){
+  const delay=i?4050+i*38:4490;
+  card.animate([{opacity:0,translate:'0 0'},{opacity:1,translate:'0 0'}],{delay,duration:390,fill:'backwards',easing:'ease-out'});
+ }
+ for(const label of document.querySelectorAll('.coll-h,.tapdeck,.foot'))
+  label.animate([{opacity:0},{opacity:1}],{delay:5040,duration:610,fill:'backwards'});
+ let frame,closed=false;
+ function clear(){
+  if(closed)return;
+  closed=true;cancelAnimationFrame(frame);
+  spatialCanvas.style.opacity=0;passage.before(spatialCanvas);
+  ceiling.cancel();veil.remove();document.body.classList.remove('unfolding');
+  removeEventListener('popstate',clear);
+ }
+ function tick(){
+  if(cur!=='coll'||!spatialRender){clear();return}
+  const p=(ceiling.currentTime||0)/duration;
+  if(p<=.74)spatialRender.vault(p,bounds);
+  if(p<.74)frame=requestAnimationFrame(tick);
+ }
+ addEventListener('popstate',clear);
+ done.finished.then(clear,clear);tick();
+}
 // The background dissolves around a cutout of the exact door clicked.
 // The moving cutout ends at the first card's measured size and rotation.
 function enterCollection(fromCourt=false){
@@ -817,6 +857,7 @@ function enterCollection(fromCourt=false){
  const x=bounds.left+bounds.width*.387,y=bounds.top+bounds.height*.49;
  Object.assign(door.style,{width:w+'px',height:h+'px',left:x-w/2+'px',top:y-h/2+'px'});
  const end='translate('+(dest.left+dest.width/2-x)+'px,'+(dest.top+dest.height/2-y)+'px) rotate('+rotation+'rad) scale('+face.offsetWidth*k/w+','+face.offsetHeight*k/h+')';
+ if(vault&&spatialRender?.vault)return unfoldVault(veil,plane,door,bounds,end);
  liftFlower(veil,bounds);
  document.body.classList.add('rising');
  const timing={duration:3480,fill:'both'};

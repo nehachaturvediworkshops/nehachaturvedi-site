@@ -98,3 +98,6 @@ body.coll:not(.spread) #wall .ss{background:radial-gradient(ellipse at 50% 28%,#
 body.rising #wall:after{animation:daybreak 2.5s ease both}
 @keyframes daybreak{0%,48%{opacity:0}100%{opacity:.62}}
 #s4 .grid:not(.dealt) .card:first-child .frame{filter:grayscale(1) sepia(.26) drop-shadow(1px 2px 0 #c29753) drop-shadow(2px 4px 0 #482412) drop-shadow(4px 8px 8px #3315038c)}
+
+/* Shadowed grain along the outer rails of the loom. */
+#vloom:before{content:"";position:absolute;inset:0;opacity:var(--rail,0);background:repeating-linear-gradient(91deg,#270f0966 0px,transparent 2px,#93613d33 5px,transparent 9px),linear-gradient(90deg,#321a11,#875831 3%,#31190e 6%,transparent 10% 90%,#31190e 94%,#875831 97%,#321a11);mask-image:linear-gradient(90deg,black 3%,transparent 10% 90%,black 97%)}

@@ -31,7 +31,7 @@ function moisture(p,advance){
  const {width:w,height:h}=surface;
  const aspect=Math.min(2.8,1.8*w/h+.85);
  ctx.save();
- for(let i=1;i<=1360;i++){
+ for(let i=1;i<=2400;i++){
   const theta=i*2.399963, u=Math.floor((theta/(2*Math.PI)%1)*1024);
   const v=(i*373)%1024, z=((v-advance+1024)%1024)/174;
   if(z<.6||z>3.4||material[4*(1024*v+u)+2]<110)continue;
@@ -63,17 +63,18 @@ function paintTunnel(p){
  const pixels=surface.data, advance=travel(p), warmth=smooth(p,.38,.72), glow=1-.84*ramp(p,.4,.56);
  const {width:w,height:h}=surface;
  const crisp=reading(),contrast=crisp?1:.36;
- const first=contrast*smooth(p,.242,.307)*(1-smooth(p,.51,.573));
- const turn=smooth(p,.369,.405), turnRight=smooth(p,.403,.445);
- const second=contrast*smooth(p,.259,.329)*(1-smooth(p,.526,.583));
+ const first=contrast*smooth(p,.242,.307)*(1-smooth(p,.449,.493));
+ const turn=smooth(p,.355,.385), turnRight=smooth(p,.378,.407);
+ const second=contrast*smooth(p,.259,.329)*(1-smooth(p,.46,.502));
  const verse=frostOn&&(first||second);
  if(verse&&!inscriptions)engrave(w,h);
- const near=(advance-travel(.307+.15*turn))/174,far=(advance-travel(.338+.145*turnRight))/174;
+ const near=(advance-travel(.298+.125*turn))/120,far=(advance-travel(.321+.118*turnRight))/120;
  for(let i=0,j=0;i<angles.length;i++,j+=4){
   const r=radii[i], z=depths[i], u=angles[i];
   const k=4*((u+1024&1023)+1024*(z*174+advance&1023));
   const leaf=material[k],rock=material[k+1],mask=material[k+2]/255;
-  const moss=clamp((mask+.78-p*1.65)*4)*(1-smooth(p,.423,.685));
+  const rail=clamp((Math.abs(i%w/w-.5)-.375)*10+mask*.42)*(1-smooth(p,.19,.44));
+  const moss=(1-rail)*clamp((mask+.78-p*1.65)*4)*(1-smooth(p,.423,.685));
   const haze=clamp((.49-r+.045*mask)*3.15)**2*glow;
   const light=(.44+.64*clamp(1.4-r)+lighting[i])*(1-haze);
   const water=wet*moss*clamp(mask*1.4);
@@ -85,7 +86,7 @@ function paintTunnel(p){
   if(verse&&r>.29){
    const left=u<256||u>768,visible=left?first:second;
    const angle=left?(u>768?1024-u:-u):u-512;
-   const depth=z+(left?near:far);
+   const depth=z-(left?near:far);
    const start=2/Math.min(2.8,1.8*w/h+.85)+.126, span=w<h?1.8:1.48;
    const along=(1-start/Math.max(.1,depth))*(start+span)/span;
    const x=Math.floor(1536*(left?along:1-along));
@@ -96,7 +97,9 @@ function paintTunnel(p){
     const strokes=inscriptions[t<.5?0:1];
     const ink=crisp?strokes[a]/255:(2*strokes[a]+strokes[a-16]+strokes[a+16]+strokes[a-6144*3]+strokes[a+6144*3])/1530;
     const lip=strokes[a-4*1536*3-8]/255;
-    const relief=visible*Math.abs(2*t-1)*clamp((r-.29)*6)*(1-haze*.68);
+    const knot=((x>>5)*13+(y>>4)*7)%19/19;
+    const weave=crisp||still.matches?1:clamp((Math.abs(2*t-1)-knot*.59)*2.6)*clamp((p-.243-knot*.047)*34);
+    const relief=visible*weave*clamp((r-.29)*6)*(1-haze*.68);
     const gleam=ink*relief*(.73+.22*mask+.07*rock/100);
     const base=(1-gleam)*(1-.84*lip*relief);
     pixels[j]=pixels[j]*base+gleam*249;
@@ -104,21 +107,25 @@ function paintTunnel(p){
     pixels[j+2]=pixels[j+2]*base+gleam*152;
    }
   }
-  pixels[j+3]=255;
+  pixels[j+3]=255*clamp((p-.07+.077*(mask-.5)+.032*rail)*5.4);
  }
  ctx.putImageData(surface,0,0);
  moisture(p,advance);
  // Let small beads meet at the throat of the tunnel before the lens fills.
- if(p>.34&&p<.56&&!still.matches){
+ if(p>.36&&p<.596&&!still.matches){
   ctx.save();
-  for(let i=0;i<31;i++){
-   const a=i*2.39996,seed=(i*.373)%1;
-   const t=smooth(p,.35+seed*.069,.49+seed*.064);
-   const r=Math.min(w,h)*(.09+.2*seed)*(1-t);
-   ctx.globalAlpha=Math.sin(Math.PI*t)*.78;
-   ctx.beginPath();
-   ctx.arc(.5*w+r*Math.cos(a),.46*h+r*Math.sin(a),(.6+2.9*t)*h/720,0,Math.PI*2);
-   ctx.fillStyle='#fffce6';ctx.fill();
+  for(let i=0;i<123;i++){
+   const seed=Math.abs(Math.sin(71*i+19)*43758.54)%1;
+   const a=i*2.39996+.8*Math.sin(i*8.1),size=.28+.72*Math.sin(i*15.1)**4;
+   const t=smooth(p,.365+seed*.11,.55+seed*.044);
+   const r=Math.min(w,h)*(.15+.39*seed)*(1-t);
+   if(!t||t===1)continue;
+   const x=.5*w+r*Math.cos(a),y=.46*h+r*Math.sin(a),d=size*(.9+5*t)*h/720;
+   ctx.globalAlpha=Math.sin(Math.PI*t)*.9;
+   const gloss=ctx.createRadialGradient(x-d*.32,y-d*.4,0,x,y,d);
+   gloss.addColorStop(0,'#fffff5');gloss.addColorStop(.24,'#fcfff698');
+   gloss.addColorStop(.55,'#14342755');gloss.addColorStop(.84,'#14231966');gloss.addColorStop(1,'#e9ffdaad');
+   ctx.fillStyle=gloss;ctx.beginPath();ctx.arc(x,y,d,0,Math.PI*2);ctx.fill();
   }
   ctx.restore();
  }
@@ -285,14 +292,18 @@ function disperse(p,W,H,t){
  }
  for(const {x,y,seed,dest,i,side} of threads){
   const begin=.052+i*.011;
-  const q=smooth(p,begin+seed*.036,.266+side*.035+i*.004);
-  const alpha=smooth(p,begin,begin+.04)*(1-smooth(p,.23+side*.038,.325+side*.04));
+  const q=smooth(p,begin+seed*.036,.282+side*.024+i*.003);
+  const alpha=smooth(p,begin,begin+.04)*(1-smooth(p,.285+side*.022,.34+side*.026));
   if(!alpha)continue;
   const wave=Math.sin(Math.PI*q);
   const a=W*.5+x*(1-.26*t),b=y+(.46*H-y)*.38*t;
   const px=a+(W*dest[0]-a)*q,py=b+(H*dest[1]-b)*q+wave*H*(seed-.48)*.105;
-  g.globalAlpha=alpha*(.19+.27*seed);
-  g.fillRect(px,py,.95+wave*1.8,.95);
+  g.globalAlpha=alpha*(.24+.28*seed);
+  // The fragments lengthen and curl like the weft, then close into letter strokes.
+  const tail=wave*(1+seed*6);
+  g.strokeStyle=q<.65?'#ffdf94':'#f6e9c7';
+  g.beginPath();g.moveTo(px,py);
+  g.quadraticCurveTo(px+tail*.5,py+wave*(seed-.5)*6,px+(side?1:-1)*(.9+tail),py+tail*(seed-.5));g.stroke();
  }
 }
 addEventListener('resize',()=>threads=null);
@@ -305,9 +316,9 @@ const banks=[mist,mist.cloneNode()];
 mist.after(banks[1]);
 let seeded=false;
 function fog(p){
- const dense=smooth(p,.135,.239)*(1-smooth(p,.265,.41));
+ const dense=smooth(p,.135,.239)*(1-smooth(p,.237,.385));
  const trail=smooth(p,.175,.29)*(1-smooth(p,.386,.595));
- const amount=(dense*.94+trail*.4)*(reading()?.18:1);
+ const amount=(dense*.94+trail*.32)*(reading()?.18:1);
  if(!seeded&&material){
   banks.forEach((canvas,n)=>{
    const air=canvas.getContext('2d'), img=air.createImageData(300,180);
@@ -400,30 +411,32 @@ function reflect(p){
 // A stroke is written, held, then consumed in the same order by water.
 const strokes=[...mark.querySelectorAll('svg path')].map((path,k)=>{
  const length=path.getTotalLength(), samples=[];
- const count=[62,44,38][k];
+ const count=[62,48,48,42][k];
  for(let i=0;i<count;i++){
   const t=i/count,pt=path.getPointAtLength(length*t);
   const dot=document.createElement('i');
   dot.className='seed';
   dot.style.width=(.018+.029*((i*17)%13)/12)+'em';
   mark.append(dot);
-  const x=k===0?-2.21+pt.x*1.63/220:k===1?pt.x/100:.46+pt.x/100;
-  const y=k===0?-.26+pt.y*1.63/220:k===1?pt.y/100:-.52+pt.y/100;
+  const x=k===0?-2.21+pt.x*1.63/220:k<3?pt.x/100:.46+pt.x/100;
+  const y=k===0?-.26+pt.y*1.63/220:k<3?pt.y/100:-.52+pt.y/100;
   samples.push({x,y,dot,t});
  }
  return {path,samples};
 });
 function melt(p){
- const write=[.535,.563,.592,.62],erase=[.666,.687,.703,.722];
+ const orbit=k=>k===1||k===2;
  strokes.forEach(({path,samples},k)=>{
-  const drawn=smooth(p,write[k],write[k+1]),lost=smooth(p,erase[k],erase[k+1]);
+  const drawn=orbit(k)?smooth(p,.609,.664):smooth(p,.571,.611);
+  const lost=orbit(k)?smooth(p,.681,.726):smooth(p,.664,.701);
   path.style.strokeDashoffset=drawn<1?1-drawn:-lost;
   path.style.opacity=drawn>0&&lost<1?1:0;
+  if(!lost||p>=.755){for(const {dot} of samples)dot.style.opacity=0;return}
   for(const {x,y,dot,t} of samples){
-   const q=smooth(lost,t,1+t*.01)*.32+.68*smooth(p,erase[k+1],.744);
+   const q=smooth(lost,t,1+t*.01)*.32+.68*smooth(p,orbit(k)?.726:.701,.755);
    dot.style.opacity=still.matches?0:smooth(lost,t,t+.04)*(1-smooth(q,.55,.99));
    const theta=Math.atan2(y,x),r=Math.hypot(x,y);
-   const radius=r+(.46-r)*q;
+   const radius=r+(.39-r)*q;
    dot.style.transform='translate('+radius*Math.cos(theta)+'em,'+(radius*Math.sin(theta)+.09*Math.sin(Math.PI*q))+'em)';
   }
  });
@@ -443,28 +456,28 @@ function reveal(p){
  fork.style.opacity=stone;
  fork.inert=p<.96;
  court.style.setProperty('--titles',smooth(p,.944,.994));
- if(p<=.48||p>=.94){mark.style.opacity=0;return}
+ if(p<=.518||p>=.986){mark.style.opacity=0;return}
  const size=Math.min(108,w*.14,h*.13);
  const width=size+(W*.244*sx-size)*land,height=size+(H*.093*sy-size)*land;
  mark.style.top=(h*.46+(y-h*.46)*land)+'px';
  mark.style.setProperty('--unit',size+'px');
  melt(p);
- mark.querySelector('.orb').style.transform='scale('+(.08+.92*smooth(p,.47,.562))+')';
- mark.style.opacity=smooth(p,.472,.555)*(1-smooth(p,.872,.949));
+ mark.querySelector('.orb').style.transform='scale('+(.08+.92*smooth(p,.518,.582))+')';
+ mark.style.opacity=smooth(p,.518,.563)*(1-smooth(p,.908,.986));
  mark.style.transform='scale('+width/size+','+height/size+')';
- drop.style.filter='blur('+(12-11.7*smooth(p,.727,.788))+'px)';
- drop.style.opacity=.95-.51*land+.36*smooth(p,.739,.791);
+ drop.style.filter='blur('+(12-11.7*smooth(p,.702,.759))+'px)';
+ drop.style.opacity=.97-.09*land-.35*smooth(p,.81,.915);
  mark.style.setProperty('--ring',land);
- mark.style.setProperty('--wash',smooth(p,.697,.79));
+ mark.style.setProperty('--wash',smooth(p,.761,.86));
  reflect(p);
 }
 function drawPath(raw){
  // Reserve extra scroll travel for the pause and signature only.
  const d=raw*6.04;
  const p=d<.65?d/3.25:d<2.56?.2+(d-.65)*.28/1.91:d<5.16?.48+(d-2.56)*.25/2.6:.73+(d-5.16)*.27/.88;
- const grow=ramp(p,.09,.33);
+ const grow=smooth(p,.035,.14);
  if(frostOn){
-  const opacity=smooth(p,.269,.325)*(1-smooth(p,.51,.575));
+  const opacity=smooth(p,.269,.325)*(1-smooth(p,.455,.502));
   poet.style.opacity=opacity;
   poet.hidden=opacity===0;
   if(!opacity){hover=pinned=false;poet.setAttribute('aria-pressed','false')}
@@ -473,7 +486,8 @@ function drawPath(raw){
  disperse(p,bend.clientWidth,bend.clientHeight,ramp(p,.04,.29));
  fog(p);
  $('vloom').style.opacity=.12+.88*ramp(scrollY/innerHeight,.4,2.13);
- $('vloom').style.transform='scale('+(1+p*.65)+')';
+ $('vloom').style.setProperty('--rail',.82*smooth(scrollY/innerHeight,.08,1.2));
+ $('vloom').style.transform='scale('+(1+p*.25)+')';
  passage.style.opacity=grow;
  if(grow>0&&p<.771)paintTunnel(p);
  reveal(p);

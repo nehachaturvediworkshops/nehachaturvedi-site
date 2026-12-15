@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shams · The passage</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071b14;color:#ffedc2;font:16px Georgia,serif;height:750vh}canvas,video,main{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}main{background:radial-gradient(ellipse,transparent 48%,#08070366);text-shadow:0 2px 8px #140800}
+nav,footer{position:absolute;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center}nav{top:5%}footer{bottom:5%}a,button{color:inherit;text-decoration:none;background:#10120b55;border:1px solid #ffefc75c;border-radius:30px;font:italic 15px Georgia;padding:9px 17px;cursor:pointer}small{letter-spacing:.23em;font:12px Georgia;letter-spacing:.23em}#hint{position:absolute;bottom:14%;width:100%;text-align:center;font-style:italic}#bar{height:2px;background:#eed49b;position:absolute;bottom:0}#doors{position:absolute;top:48%;display:flex;justify-content:center;width:100%;gap:12vw;font-size:clamp(16px,2vw,28px);font-style:italic}#doors span{background:#15080082;padding:6px;border-radius:10px}
+@media(max-aspect-ratio:1/1){video{object-fit:contain}body.film #doors{gap:10vw;font-size:12px}body.film #hint{bottom:23%}}
+</style>
+<canvas></canvas><video hidden playsinline muted preload="auto"></video>
+<main><nav><small>SHAMS</small><a id="swap"></a></nav><div id="hint">Scroll to enter</div><div id="doors" style="opacity:0"><span>The Story</span><span>The Collection</span></div><footer><button id="play">Play</button><a href="../">Version 14</a></footer><div id="bar"></div></main>
+<script type=module>
+const $=s=>document.querySelector(s), film=location.search.includes('film'),video=$('video'),canvas=$('canvas'),play=$('#play');
+$('#swap').textContent=film?'Try live 3D':'Try the film';$('#swap').href=film?'./':'?film';
+let draw,playing=false,p=0,last=performance.now(),dirty=true,old=-1;
+if(film){
+ document.body.className='film';canvas.hidden=true;video.hidden=false;
+ $('#hint').textContent='Loading the film…';
+ const source=await fetch('passage.mp4');
+ if(!source.ok)throw Error('Film unavailable');
+ video.src=URL.createObjectURL(await source.blob());
+ await new Promise(done=>video.onloadeddata=done);
+ $('#hint').textContent='Scroll to enter';
+ draw=t=>{if(!playing&&!video.seeking&&Math.abs(video.currentTime-t*video.duration)>.035)video.currentTime=t*video.duration}
+}
+else{
+ try{draw=await (await import('./scene.js')).build(canvas)}
+ catch(e){console.error(e);location.replace('?film')}
+}
+window.renderFrame=draw;
+const stop=()=>{if(film)video.pause();playing=false;play.textContent='Play'};
+for(const event of ['wheel','touchstart','keydown'])addEventListener(event,stop,{passive:true});
+play.onclick=()=>{if(playing)return stop();if(p>=.999){p=0;scrollTo(0,0);if(film)video.currentTime=0}if(film)video.play().catch(stop);playing=true;play.textContent='Pause'};
+addEventListener('resize',()=>dirty=true);
+function frame(now){
+ const height=document.documentElement.scrollHeight-innerHeight;
+ if(playing){p=film?video.currentTime/video.duration:Math.min(1,p+Math.min(.35,(now-last)/1000)/16);scrollTo(0,height*p);if(p>=1||film&&video.ended)stop()}
+ else p=Math.min(1,Math.max(0,scrollY/height));
+ last=now;
+ if(playing||old!==p||dirty||film){
+ draw(p);$('#hint').style.opacity=Math.max(0,1-p*15);$('#bar').style.width=p*100+'%';$('#doors').style.opacity=Math.max(0,(p-.95)*20);old=p;dirty=false;
+ }
+ requestAnimationFrame(frame)
+}
+if(!location.search.includes('capture'))requestAnimationFrame(frame)
+</script></html>

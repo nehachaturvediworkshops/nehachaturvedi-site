@@ -111,6 +111,9 @@ function paintTunnel(p){
  }
  ctx.putImageData(surface,0,0);
  moisture(p,advance);
+ condense(p,w,h);
+}
+function condense(p,w,h){
  // Let small beads meet at the throat of the tunnel before the lens fills.
  if(p>.36&&p<.596&&!still.matches){
   ctx.save();
@@ -318,7 +321,7 @@ let seeded=false;
 function fog(p){
  const dense=smooth(p,.135,.239)*(1-smooth(p,.237,.385));
  const trail=smooth(p,.175,.29)*(1-smooth(p,.386,.595));
- const amount=(dense*.94+trail*.32)*(reading()?.18:1);
+ const amount=(spatialRender?dense*.39+trail*.25+.23*smooth(p,.48,.565)*(1-smooth(p,.608,.71)):dense*.94+trail*.32)*(reading()?.18:1);
  if(!seeded&&material){
   banks.forEach((canvas,n)=>{
    const air=canvas.getContext('2d'), img=air.createImageData(300,180);
@@ -441,6 +444,18 @@ function melt(p){
   }
  });
 }
+let spatialRender,tracked;
+const spatialCanvas=document.createElement('canvas');
+if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
+ spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
+ passage.before(spatialCanvas);
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true)).then(render=>{
+  spatialRender=render;
+  walk.style.height='1020svh';
+  spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
+  drawWalk();
+ }).catch(err=>console.warn('Using the original passage',err));
+}
 function reveal(p){
  const w=passage.clientWidth,h=passage.clientHeight;
  const land=smooth(p,.725,.805), up=smooth(p,.824,.987);
@@ -452,7 +467,7 @@ function reveal(p){
  const y=h*.5+.276*H*up;
  court.style.transformOrigin='50% 77.6%';
  court.style.transform='translateY('+(-.276*H*(1-up))+'px) scale('+sx+','+sy+')';
- const stone=smooth(p,.588,.771);
+ const stone=spatialRender?smooth(p,.985,1):smooth(p,.588,.771);
  fork.style.opacity=stone;
  fork.inert=p<.96;
  court.style.setProperty('--titles',smooth(p,.944,.994));
@@ -465,6 +480,13 @@ function reveal(p){
  mark.querySelector('.orb').style.transform='scale('+(.08+.92*smooth(p,.518,.582))+')';
  mark.style.opacity=smooth(p,.518,.563)*(1-smooth(p,.908,.986));
  mark.style.transform='scale('+width/size+','+height/size+')';
+ if(spatialRender){
+  const join=smooth(p,.746,.805);
+  const target=tracked||{width:size,height:size,y:h*.5};
+  mark.style.top=h*.46+(target.y-h*.46)*join+'px';
+  mark.style.transform='scale('+(1+(target.width/size-1)*join)+','+(1+(target.height/size-1)*join)+')';
+  mark.style.opacity=smooth(p,.518,.563)*(1-smooth(p,.83,.922));
+ }
  drop.style.filter='blur('+(12-11.7*smooth(p,.702,.759))+'px)';
  drop.style.opacity=.97-.09*land-.35*smooth(p,.81,.915);
  mark.style.setProperty('--ring',land);
@@ -473,7 +495,7 @@ function reveal(p){
 }
 function drawPath(raw){
  // Reserve extra scroll travel for the pause and signature only.
- const d=raw*6.04;
+ const d=spatialRender?(raw<5.16/7.35?raw*7.35:5.16+(raw*7.35-5.16)*.88/2.19):raw*6.04;
  const p=d<.65?d/3.25:d<2.56?.2+(d-.65)*.28/1.91:d<5.16?.48+(d-2.56)*.25/2.6:.73+(d-5.16)*.27/.88;
  const grow=smooth(p,.035,.14);
  if(frostOn){
@@ -489,7 +511,17 @@ function drawPath(raw){
  $('vloom').style.setProperty('--rail',.82*smooth(scrollY/innerHeight,.08,1.2));
  $('vloom').style.transform='scale('+(1+p*.25)+')';
  passage.style.opacity=grow;
- if(grow>0&&p<.771)paintTunnel(p);
+ if(spatialRender){
+  passage.style.opacity=1;
+  spatialCanvas.style.opacity=smooth(p,.075,.231);
+  if(p>.075&&p<1)tracked=spatialRender(p,court.offsetWidth,court.offsetHeight,reading(),frostOn);
+  if(p>=1)spatialCanvas.style.opacity=0;
+  if(p>.35&&p<.602){
+   project();ctx.clearRect(0,0,surface.width,surface.height);
+   if(material)moisture(p,travel(p));
+   condense(p,surface.width,surface.height);
+  }else ctx.clearRect(0,0,passage.width,passage.height);
+ }else if(grow>0&&p<.771)paintTunnel(p);
  reveal(p);
 }
 // Carry the lifted inlay from the projected floor ellipse to the ceiling boss.

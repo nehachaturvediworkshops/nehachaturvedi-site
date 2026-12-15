@@ -1,12 +1,12 @@
 import * as T from './three.js';
-export async function build(canvas){
+export async function build(canvas,hybrid=false){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
  const limited=software&&!location.search.includes('capture');
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.04,80);
  const loader=new T.TextureLoader();
- const [pile,field,court]=await Promise.all(['pile','lichen','courtyard'].map(n=>loader.loadAsync('../'+n+'.webp')));
+ const [pile,field,court]=await Promise.all(['pile','lichen','courtyard'].map(n=>loader.loadAsync(new URL('../'+n+'.webp',import.meta.url).href)));
  pile.wrapS=pile.wrapT=field.wrapS=field.wrapT=T.RepeatWrapping;
  court.wrapS=court.wrapT=T.MirroredRepeatWrapping;court.colorSpace=T.SRGBColorSpace;
  const tau=2*Math.PI,s=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
@@ -51,7 +51,53 @@ export async function build(canvas){
  });
  const map=hall.attributes.uv;
  for(let i=0;i<map.count;i++)map.setXY(i,.5+(map.getX(i)-.5)*40/18,Math.max(-.25,Math.min(1.17,map.getY(i)*2-.6)));
- mesh(hall,new T.MeshBasicMaterial({map:court,side:T.DoubleSide}));
+ const facade=mesh(hall,new T.MeshBasicMaterial({map:court,side:T.DoubleSide}));
+ // Project the artwork back onto the curved wall and paving from the last
+ // camera position. At the handoff its pixels coincide with the clickable court.
+ const floor=-1.65, finish=-22, flowerZ=finish-9*.15/.276;
+ function fitCourt(width,height){
+  const ratio=width/height;
+  const g=surface(128,160,(u,v)=>{
+   const x=(u-.5)*2,y=(v-.5)*2;
+   const back=9-.8*Math.min(1,x*x)*s(-.15,.24,y);
+   const depth=y<-.15?Math.max(2.7,9*.15/-y):back;
+   const extra=Math.max(0,-y-.5);
+   return [x*ratio*depth*1.65/1.35+Math.sign(x)*Math.max(0,Math.abs(x)-.5)*24,
+     extra?floor-2.25*s(.133,.29,extra):y*depth*1.65/1.35,finish-depth+extra*24];
+  });
+  const uv=g.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2-.5,uv.getY(i)<.25?.15*Math.abs(((.25-uv.getY(i))*32+1)%2-1):uv.getY(i)*2-.5);
+  facade.geometry.dispose();facade.geometry=g;
+ }
+ let fitted='';
+ function journey(p,w,h,focus,verse){
+  if(fitted!==w+','+h){fitCourt(w,h);fitted=w+','+h}
+  const lift=s(.817,.987,p),down=s(.566,.729,p),land=s(.713,.79,p);
+  const arrive=s(.517,.791,p),travel=-2.5+18*s(.04,.633,p)-3.3*(1-s(.46,1,aspect))*s(.18,.365,p)*(1-s(.44,.64,p));
+  const depth=travel+(-flowerZ-.05-travel)*arrive;
+  const fov=2*Math.atan(innerHeight/h*1.65/2.7);
+  const tunnelFov=aspect<1?1.56:1.1;
+  const fallFov=aspect<1?1.22:1.04;
+  const angle=T.MathUtils.lerp(T.MathUtils.lerp(tunnelFov,fallFov,down),fov,lift);
+  cam.fov=angle*180/Math.PI;cam.updateProjectionMatrix();
+  cam.position.set(.19*Math.sin(depth*.51)*(1-arrive),2.55*s(.66,.78,p)*(1-lift),T.MathUtils.lerp(-depth,finish,lift));
+  cam.rotation.set(-1.559*down*(1-lift),0,0);
+  cam.updateMatrixWorld();
+  fog.density=.093+.12*s(.155,.26,p)*(1-s(.265,.39,p))+.112*s(.44,.575,p);
+  fog.density*=1-s(.637,.779,p);
+  fog.color.set(0x365039).lerp(new T.Color(0xe2debc),s(.065,.235,p)).lerp(new T.Color(0xb88558),s(.49,.704,p));
+  uniforms.fogK.value=fog.density;uniforms.clock.value=p;
+  screen.visible=cloth.visible=loom.visible=lens.visible=logo.visible=beads.visible=false;
+  tunnel.visible=p<.767;
+  poems.forEach(o=>{o.visible=verse&&p>.263&&p<.502;o.material.opacity=(focus?1:aspect<.8?.96:.65)*s(.263,.353,p)*(1-s(.434,.502,p));o.material.fog=false});
+  renderer.render(scene,cam);
+  if(p<.72)return null;
+  // Track three points on the inlay as the camera tilts up.
+  const project=(x,z)=>new T.Vector3(x,floor,z).project(cam);
+  const c=project(0,flowerZ),right=project(.732*w/h,flowerZ),top=project(0,flowerZ-.87);
+  return {y:(1-c.y)*.5*innerHeight,width:(right.x-c.x)*innerWidth,height:Math.abs(top.y-c.y)*innerHeight};
+ }
+
  const ink=(w,h,lines,font)=>{
  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
  g.fillStyle='#ffe8af';g.textAlign='center';g.font=font;
@@ -60,7 +106,7 @@ export async function build(canvas){
  const verses=[['Two roads diverged','in a yellow wood,','And sorry I could','not travel both'],['And be one traveler,','long I stood','And looked down one','as far as I could']];
  const poems=verses.map((lines,i)=>mesh(surface(64,24,(u,v)=>{
  const a=(i?0:Math.PI)+(i?1:-1)*(v-.5)*.76;
- const p=wall(a,9+(i?1-u:u)*5.2);return [p[0]*.96,p[1]*.96,p[2]]
+ const p=wall(a,(hybrid?12:9)+(i?1-u:u)*5.2);return [p[0]*.96,p[1]*.96,p[2]]
  }),new T.MeshBasicMaterial({map:ink(1024,512,lines,'italic 86px Georgia'),side:T.DoubleSide,transparent:true,depthWrite:false})));
  const screen=mesh(new T.PlaneGeometry(14,8),new T.MeshBasicMaterial({map:pile,transparent:true,depthWrite:false,color:0x42684c,fog:false}));screen.material.depthTest=false;screen.position.z=-1.25;screen.renderOrder=-2;
  const cloth=mesh(new T.PlaneGeometry(3.8,1.8),new T.MeshBasicMaterial({map:ink(1024,512,['So fine, so finely woven,','this cloth.','— Kabir'],'italic 72px Georgia'),transparent:true,depthWrite:false}));
@@ -83,8 +129,9 @@ export async function build(canvas){
  pen.shadowColor='#301808';pen.shadowBlur=16;pen.fillText('studio',207,199);pen.fillText('S',816,199);
  const logo=mesh(new T.PlaneGeometry(2.45,.74),new T.MeshBasicMaterial({map:script,transparent:true,depthWrite:false,fog:false}));
  let aspect;
- function render(t){
+ function render(t,...args){
  if(aspect!==innerWidth/innerHeight){aspect=innerWidth/innerHeight;const width=Math.min(innerWidth*devicePixelRatio,limited?620:1440,(limited?640:1100)*aspect);renderer.setSize(width,width/aspect,false);cam.aspect=aspect;cam.fov=aspect<1?Math.min(95,63+52*(1-aspect)):63;cam.updateProjectionMatrix()}
+ if(hybrid)return journey(t,...args);
  const move=s(.105,1,t),depth=-2.5+26.5*move;
  cam.position.set(.24*Math.sin(depth*.51)*(1-s(.7,.95,t)),.12*Math.sin(t*tau),-depth);
  cam.lookAt(cam.position.x*.46,.06+.66*s(.75,1,t),-depth-5);

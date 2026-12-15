@@ -6,7 +6,7 @@ field.onload=()=>{
  const c=document.createElement('canvas'); c.width=c.height=1024;
  const t=c.getContext('2d');t.drawImage(field,0,0);
  material=t.getImageData(0,0,1024,1024).data;
- drawWalk();
+ if(typeof drawWalk==="function")drawWalk();
 };
 field.src='lichen.webp';
 function project(){
@@ -89,10 +89,84 @@ function svgNode(parent,name,attrs){
 }
 const bend=svgNode(passage.parentNode,'svg',{id:'verseBend','aria-hidden':'true'});
 const frostOn=new URLSearchParams(location.search).get('frost')!=='off';
-const frost=document.createElement('aside');
+// Break two weft threads into stitches. Each stitch has a fixed origin on
+// the loom and a destination sampled from a letter, so reverse scroll retraces it.
+const frost=document.createElement('canvas');
 frost.id='frost';
-frost.innerHTML='<p>Two roads diverged in a yellow wood,<br>And sorry I could not travel both</p><p>And be one traveler, long I stood<br>And looked down one as far as I could</p><small>Robert Frost · The Road Not Taken</small>';
+const lines=['Two roads diverged in a yellow wood,','And sorry I could not travel both','And be one traveler, long I stood','And looked down one as far as I could'];
+frost.setAttribute('role','img');
+frost.setAttribute('aria-label',lines.join(' ')+'. Robert Frost, The Road Not Taken');
 if(frostOn)passage.parentNode.append(frost);
+let inscriptions=[];
+function engrave(W,H){
+ const ratio=Math.min(2,devicePixelRatio);
+ frost.width=W*ratio;frost.height=H*ratio;
+ frost.getContext('2d').scale(ratio,ratio);
+ const narrow=W/H<1.12;
+ const size=Math.min(33,W*(narrow?.049:.024),H*.052);
+ inscriptions=lines.map((words,i)=>{
+  const side=i<2?-1:1;
+  const cx=W*(narrow?(side<0?.435:.565):(side<0?.246:.754));
+  const cy=H*(side<0?(narrow?.2:.275):(narrow?.68:.61))+(i%2)*size*1.55;
+  const tile=document.createElement('canvas');
+  tile.width=Math.ceil(size*19*ratio);tile.height=Math.ceil(size*3*ratio);
+  const ctx=tile.getContext('2d');
+  ctx.scale(ratio,ratio);ctx.font='italic '+size+'px Cardo,Georgia,serif';
+  ctx.fillStyle='#f9e6a5';
+  const width=ctx.measureText(words).width;
+  let x=-width/2;
+  for(const letter of words){
+   const step=ctx.measureText(letter).width;
+   ctx.save();
+   ctx.translate(size*9.5+x,size*1.65+side*(.115*x+x*x/(width*9)));
+   ctx.rotate(side*(.115+x/(width*4.5)));
+   ctx.fillText(letter,0,0);ctx.restore();x+=step;
+  }
+  const dots=[], pixels=ctx.getImageData(0,0,tile.width,tile.height).data;
+  const stride=Math.max(1,Math.round(ratio*size/14));
+  for(let y=0;y<tile.height;y+=stride)for(let x=0;x<tile.width;x+=stride){
+   if(pixels[(y*tile.width+x)*4+3]>85)dots.push([x/ratio-size*9.5,y/ratio-size*1.5]);
+  }
+  return {tile,dots,cx,cy,side,size};
+ });
+}
+function frostThreads(p,W,H){
+ frost.hidden=p<.185||p>.554;
+ if(frost.hidden)return;
+ if(frost.clientWidth!==W||!inscriptions.length)engrave(W,H);
+ const ctx=frost.getContext('2d');
+ ctx.clearRect(0,0,W,H);
+ inscriptions.forEach(({tile,dots,cx,cy,side,size},i)=>{
+  const start=[.186,.205,.267,.288][i];
+  const progress=smooth(p,start,start+.106);
+  const cut=smooth(p,start+.07,start+.115);
+  const fade=1-smooth(p,i<2?.375:.475,i<2?.452:.553);
+  if(!progress||!fade)return;
+  const x=cx+side*(p-.37)*W*.13,y=cy+side*(p-.37)*H*.19;
+  ctx.save();
+  ctx.globalAlpha=fade*cut*.95;
+  ctx.shadowColor='#081805';ctx.shadowBlur=3;ctx.shadowOffsetY=1.6;
+  for(let k=0;k<2;k++)ctx.drawImage(tile,x-size*9.5,y-size*1.5,size*19,size*3);
+  ctx.restore();
+  if(cut<1){
+   ctx.fillStyle='#ffe299';
+   dots.forEach(([dx,dy],k)=>{
+    const q=clamp(progress*1.45-(k%13)*.038);
+    const origin=(k*.618034)%1;
+    const ax=side<0?origin*W/2:W-origin*W/2;
+    const ay=H*(side<0?.34:.625)+side*H*.096*Math.sin(origin*Math.PI);
+    ctx.globalAlpha=fade*(1-cut)*(.35+.65*q);
+    ctx.fillRect(ax+(x+dx-ax)*q,ay+(y+dy-ay)*q,3-1.6*q,1.2);
+   });
+  }
+ });
+ ctx.globalAlpha=smooth(p,.39,.435)*(1-smooth(p,.48,.55));
+ ctx.font='italic '+Math.min(16,W*.034)+'px Georgia,serif';
+ ctx.fillStyle='#e1cc9c';ctx.textAlign='right';ctx.fillText('Robert Frost · The Road Not Taken',W*.93,H*.865);
+ ctx.globalAlpha=1;
+}
+addEventListener('resize',()=>inscriptions=[]);
+addEventListener('load',()=>document.fonts.ready.then(()=>{inscriptions=[];drawWalk()}));
 const strands=wrows.map(row=>({
  row,text:row.querySelector('.txt'),thread:row.querySelector('.weft'),
  path:svgNode(bend,'path',{fill:'none',stroke:'#edc26e','stroke-opacity':'.55'})
@@ -115,44 +189,34 @@ function bendCloth(p){
   const left=mid+edge+reach*((lead?.41:.46)*H-mid-edge);
   const right=mid+edge+reach*((tail?.64:.46)*H-mid-edge);
   path.setAttribute('d','M0 '+left+' Q'+W/2+' '+(mid-edge)+' '+W+' '+right);
-  path.style.opacity=frostOn&&(lead||tail)?1-ramp(p,.33,.47):fade;
+  path.style.opacity=frostOn&&(lead||tail)?1-ramp(p,.19,.32):fade;
  });
- if(!frostOn)return;
- const [left,right,credit]=frost.children;
- left.style.opacity=smooth(p,.255,.317)*(1-smooth(p,.39,.475));
- right.style.opacity=smooth(p,.337,.398)*(1-smooth(p,.476,.55));
- credit.style.opacity=smooth(p,.37,.417)*(1-smooth(p,.48,.545));
- left.style.clipPath='inset(0 '+(100-100*ramp(p,.25,.315))+'% 0 0)';
- right.style.clipPath='inset(0 0 0 '+(100-100*ramp(p,.333,.397))+'%)';
- frost.hidden=p<.25||p>.55;
+ if(frostOn)frostThreads(p,W,H);
 }
 const drop=$('lens'),court=fork.querySelector('.dr2'),mark=$('signature');
 const smooth=(p,a,b)=>{const t=ramp(p,a,b);return t*t*(3-2*t)};
 const water=drop.getContext('2d');
-function texture(url,invert){
+function texture(url){
  const im=new Image(), c=document.createElement('canvas');
  c.width=c.height=512;
  const g=c.getContext('2d');
  im.onload=()=>{
-  if(invert){g.translate(0,512);g.scale(1,-1);g.drawImage(im,256,0,1024,1024,0,0,512,512)}
-  else g.drawImage(im,0,0,512,512);
-  drawWalk();
+  g.translate(0,512);g.scale(1,-1);g.drawImage(im,256,0,1024,1024,0,0,512,512);
+  if(typeof drawWalk==='function')drawWalk();
  };
  im.src=url;
  return c;
 }
-const vault=texture('vault.webp',false), arches=texture('courtyard.webp',true);
+const arches=texture('courtyard.webp');
 function reflect(p){
- const turn=smooth(p,.785,.86), ripple=ramp(p,.72,.88);
+ const ripple=ramp(p,.72,.88);
  water.clearRect(0,0,512,512);
- // Sample horizontal bands to refract both images across the moving wave.
+ // Sample horizontal bands to refract the arches across the moving wave.
  for(let y=0;y<512;y+=2){
   const d=Math.abs(y-256)/256-ripple*1.25;
   const offset=10*Math.sin(d*28)*Math.exp(-d*d*12)*Math.sin(Math.PI*ripple);
   const sy=clamp(y+offset,0,510);
-  water.globalAlpha=1;
-  water.drawImage(vault,0,sy,512,2,0,y,512,2);
-  if(turn){water.globalAlpha=turn;water.drawImage(arches,0,sy,512,2,0,y,512,2)}
+  water.drawImage(arches,0,sy,512,2,0,y,512,2);
  }
  water.globalAlpha=1;
 }
@@ -176,12 +240,13 @@ function reveal(p){
  const width=size+(W*.244*sx-size)*land,height=size+(H*.093*sy-size)*land;
  mark.style.top=(h*.46+(y-h*.46)*land)+'px';
  mark.style.setProperty('--unit',size+'px');
- mark.style.setProperty('--s',smooth(p,.568,.628));
- mark.style.setProperty('--letters',smooth(p,.515,.575)*(1-smooth(p,.651,.704)));
+ mark.style.setProperty('--s',smooth(p,.535,.613));
+ mark.style.setProperty('--draw',1-smooth(p,.536,.618)+smooth(p,.66,.71));
+ mark.style.setProperty('--letters',smooth(p,.601,.628)*(1-smooth(p,.662,.697)));
  mark.style.opacity=smooth(p,.48,.55)*(1-smooth(p,.872,.949));
  mark.style.transform='scale('+width/size+','+height/size+')';
- drop.style.filter='blur('+(15-14.8*smooth(p,.68,.755))+'px)';
- drop.style.opacity=.97-.14*land;
+ drop.style.filter='blur('+(18-17.8*smooth(p,.733,.835))+'px)';
+ drop.style.opacity=.93-.64*land+.57*smooth(p,.75,.846);
  mark.style.setProperty('--ring',ramp(p,.718,.87));
  reflect(p);
 }

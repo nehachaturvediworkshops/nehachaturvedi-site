@@ -26,7 +26,7 @@ function project(){
 // Place beads on the same cylindrical surface as the moss. Each follows
 // a fixed material coordinate as the viewpoint advances through the tunnel.
 function moisture(p,advance){
- const wet=smooth(p,.264,.392)*(1-ramp(p,.645,.742));
+ const wet=smooth(p,.21,.38)*(1-ramp(p,.645,.742));
  if(!wet)return;
  const {width:w,height:h}=surface;
  const aspect=Math.min(2.8,1.8*w/h+.85);
@@ -39,7 +39,7 @@ function moisture(p,advance){
   const r=1/(z*(1+.044*Math.sin(a*5)+.028*Math.cos(a*9)));
   const x=w*(.5+r*Math.cos(a)/aspect),y=h*(.46+r*Math.sin(a)/1.94);
   if(x<0||x>w||y<0||y>h)continue;
-  const size=(.65+4.7*(i%11/10)**4)*r*h/750;
+  const size=(.65+6*(i%11/10)**4)*r*h/750*(.1+.9*smooth(p,.21+.015*(i%9),.48));
   const run=ramp(p,.35+(i%7)*.02,.56);
   ctx.save();
   ctx.translate(x,y+(i%9===0?run*run*size*4:0));
@@ -60,20 +60,20 @@ function paintTunnel(p){
  project();
 
  const wet=smooth(p,.244,.411);
- const pixels=surface.data, advance=travel(p), warmth=smooth(p,.46,.697), glow=1-.84*ramp(p,.4,.56);
+ const pixels=surface.data, advance=travel(p), warmth=smooth(p,.38,.72), glow=1-.84*ramp(p,.4,.56);
  const {width:w,height:h}=surface;
- const crisp=reading(),contrast=crisp?1:.51;
- const first=contrast*smooth(p,.269,.307)*(1-smooth(p,.475,.524));
- const turn=smooth(p,.34,.392), turnRight=smooth(p,.373,.427);
- const second=contrast*smooth(p,.287,.329)*(1-smooth(p,.49,.534));
+ const crisp=reading(),contrast=crisp?1:.36;
+ const first=contrast*smooth(p,.242,.307)*(1-smooth(p,.51,.573));
+ const turn=smooth(p,.369,.405), turnRight=smooth(p,.403,.445);
+ const second=contrast*smooth(p,.259,.329)*(1-smooth(p,.526,.583));
  const verse=frostOn&&(first||second);
  if(verse&&!inscriptions)engrave(w,h);
- const near=(advance-travel(.307+.135*turn))/174,far=(advance-travel(.338+.12*turnRight))/174;
+ const near=(advance-travel(.307+.15*turn))/174,far=(advance-travel(.338+.145*turnRight))/174;
  for(let i=0,j=0;i<angles.length;i++,j+=4){
   const r=radii[i], z=depths[i], u=angles[i];
   const k=4*((u+1024&1023)+1024*(z*174+advance&1023));
   const leaf=material[k],rock=material[k+1],mask=material[k+2]/255;
-  const moss=clamp((mask+.78-p*1.65)*4)*(1-smooth(p,.455,.672));
+  const moss=clamp((mask+.78-p*1.65)*4)*(1-smooth(p,.423,.685));
   const haze=clamp((.49-r+.045*mask)*3.15)**2*glow;
   const light=(.44+.64*clamp(1.4-r)+lighting[i])*(1-haze);
   const water=wet*moss*clamp(mask*1.4);
@@ -108,6 +108,20 @@ function paintTunnel(p){
  }
  ctx.putImageData(surface,0,0);
  moisture(p,advance);
+ // Let small beads meet at the throat of the tunnel before the lens fills.
+ if(p>.34&&p<.56&&!still.matches){
+  ctx.save();
+  for(let i=0;i<31;i++){
+   const a=i*2.39996,seed=(i*.373)%1;
+   const t=smooth(p,.35+seed*.069,.49+seed*.064);
+   const r=Math.min(w,h)*(.09+.2*seed)*(1-t);
+   ctx.globalAlpha=Math.sin(Math.PI*t)*.78;
+   ctx.beginPath();
+   ctx.arc(.5*w+r*Math.cos(a),.46*h+r*Math.sin(a),(.6+2.9*t)*h/720,0,Math.PI*2);
+   ctx.fillStyle='#fffce6';ctx.fill();
+  }
+  ctx.restore();
+ }
 }
 // Keep each Devanagari line intact so the browser can shape conjuncts.
 const ns='http://www.w3.org/2000/svg';
@@ -242,21 +256,42 @@ function unravel(W,H){
  return dots;
 }
 function disperse(p,W,H,t){
- const active=!still.matches&&p>.052&&p<.35;
+ const active=!still.matches&&p>.052&&p<.37;
  fibres.hidden=!active;
  if(!active)return;
  if(!threads)threads=unravel(W,H);
  const g=fibres.getContext('2d');
  g.clearRect(0,0,W,H);g.fillStyle='#ffdf94';
+ // Split both axes of the loom where they were woven, then curl towards the walls.
+ if(p<.32){
+  g.strokeStyle='#ffda83';
+  const n=Math.max(9,Math.round(W/34));
+  function fray(x,y,dx,dy,k,vertical){
+   const seed=Math.abs(Math.sin(k*78.233)*43758.5453)%1,side=x<W/2?-1:1;
+   const q=smooth(p,.054+.076*seed,.232+.079*seed);
+   const arc=Math.sin(q*Math.PI);
+   g.globalAlpha=(vertical?.27:.56)*smooth(p,.052,.095)*(1-q);
+   const X=x+q*((side<0?.14:.86)*W-x)+arc*(seed-.5)*W*.13;
+   const Y=y+q*((.31+.31*seed)*H-y);
+   const u=(dx*(1-q)+side*dy*arc*.65)*(1-q);
+   const v=(dy*(1-q)+dx*arc*(seed-.5))*(1-q);
+   g.beginPath();g.moveTo(X-u,Y-v);g.quadraticCurveTo(X+arc*6,Y+arc*(seed-.5)*28,X+u,Y+v);g.stroke();
+  }
+  for(let i=0;i<n;i++)for(let j=0;j<16;j++)fray((i+.5)*W/n,(j+.5)*H/16,0,H/32,i*41+j,true);
+  strands.forEach(({row},i)=>{
+   const y=row.offsetTop+$('cloth').offsetTop+row.offsetHeight/2;
+   for(let j=0;j<32;j++)fray((j+.5)*W/32,y,W/64,0,i*53+j,false);
+  });
+ }
  for(const {x,y,seed,dest,i,side} of threads){
   const begin=.052+i*.011;
   const q=smooth(p,begin+seed*.036,.266+side*.035+i*.004);
-  const alpha=smooth(p,begin,begin+.04)*(1-smooth(p,.213+side*.04,.307+side*.04));
+  const alpha=smooth(p,begin,begin+.04)*(1-smooth(p,.23+side*.038,.325+side*.04));
   if(!alpha)continue;
   const wave=Math.sin(Math.PI*q);
   const a=W*.5+x*(1-.26*t),b=y+(.46*H-y)*.38*t;
   const px=a+(W*dest[0]-a)*q,py=b+(H*dest[1]-b)*q+wave*H*(seed-.48)*.105;
-  g.globalAlpha=alpha*(.16+.26*seed);
+  g.globalAlpha=alpha*(.19+.27*seed);
   g.fillRect(px,py,.95+wave*1.8,.95);
  }
 }
@@ -270,9 +305,9 @@ const banks=[mist,mist.cloneNode()];
 mist.after(banks[1]);
 let seeded=false;
 function fog(p){
- const dense=smooth(p,.12,.227)*(1-smooth(p,.23,.355));
- const trail=smooth(p,.175,.29)*(1-smooth(p,.335,.525));
- const amount=(dense*.94+trail*.36)*(reading()?.18:1);
+ const dense=smooth(p,.135,.239)*(1-smooth(p,.265,.41));
+ const trail=smooth(p,.175,.29)*(1-smooth(p,.386,.595));
+ const amount=(dense*.94+trail*.4)*(reading()?.18:1);
  if(!seeded&&material){
   banks.forEach((canvas,n)=>{
    const air=canvas.getContext('2d'), img=air.createImageData(300,180);
@@ -296,7 +331,7 @@ function fog(p){
 }
 function bendCloth(p){
  const blend=ramp(p,.024,.082);
- $('warp').style.opacity=1-ramp(p,.04,.18);
+ $('warp').style.opacity=1-smooth(p,.052,.095);
  bend.style.opacity=blend;
  const W=bend.clientWidth,H=bend.clientHeight;
  const t=ramp(p,.04,.29), reach=frostOn?ramp(p,.20,.34):0;
@@ -312,7 +347,7 @@ function bendCloth(p){
   const left=mid+edge+reach*((lead?.41:.46)*H-mid-edge);
   const right=mid+edge+reach*((tail?.64:.46)*H-mid-edge);
   path.setAttribute('d','M0 '+left+' Q'+W/2+' '+(mid-edge)+' '+W+' '+right);
-  path.style.opacity=frostOn&&(lead||tail)?1-ramp(p,.10,.205):fade*(1-smooth(p,.13,.213));
+  path.style.opacity=still.matches?fade:1-smooth(p,.052,.095);
  });
 
 }
@@ -362,30 +397,36 @@ function reflect(p){
  water.globalAlpha=1;
 }
 // Sample the actual lettering so drops start on the strokes and return to the O.
-const beads=[];
-for(const path of mark.querySelectorAll('svg path')){
- const hand=path.closest('.hand'), count=hand?62:44;
- const length=path.getTotalLength();
+// A stroke is written, held, then consumed in the same order by water.
+const strokes=[...mark.querySelectorAll('svg path')].map((path,k)=>{
+ const length=path.getTotalLength(), samples=[];
+ const count=[62,44,38][k];
  for(let i=0;i<count;i++){
-  const point=path.getPointAtLength(length*i/count);
+  const t=i/count,pt=path.getPointAtLength(length*t);
   const dot=document.createElement('i');
   dot.className='seed';
-  dot.style.width=(.018+.024*((i*17)%13)/12)+'em';
+  dot.style.width=(.018+.029*((i*17)%13)/12)+'em';
   mark.append(dot);
-  const x=hand?-2.21+point.x*1.63/220:.46+point.x/100;
-  const y=hand?-.26+point.y*1.63/220:-.52+point.y/100;
-  beads.push({x,y,dot,phase:(i*7%23)/23});
+  const x=k===0?-2.21+pt.x*1.63/220:k===1?pt.x/100:.46+pt.x/100;
+  const y=k===0?-.26+pt.y*1.63/220:k===1?pt.y/100:-.52+pt.y/100;
+  samples.push({x,y,dot,t});
  }
-}
+ return {path,samples};
+});
 function melt(p){
- for(const {x,y,dot,phase} of beads){
-  const t=smooth(p,.65+phase*.027,.727+phase*.015);
-  dot.style.opacity=Math.sin(Math.PI*t)**.55;
-  const arc=t*2.5, spread=Math.sin(t*Math.PI)*(.52+phase*.68);
-  const radius=(1-t)*Math.hypot(x,y)+spread;
-  const theta=Math.atan2(y,x)+arc+phase*spread;
-  dot.style.transform='translate('+radius*Math.cos(theta)+'em,'+radius*Math.sin(theta)+'em)';
- }
+ const write=[.535,.563,.592,.62],erase=[.666,.687,.703,.722];
+ strokes.forEach(({path,samples},k)=>{
+  const drawn=smooth(p,write[k],write[k+1]),lost=smooth(p,erase[k],erase[k+1]);
+  path.style.strokeDashoffset=drawn<1?1-drawn:-lost;
+  path.style.opacity=drawn>0&&lost<1?1:0;
+  for(const {x,y,dot,t} of samples){
+   const q=smooth(lost,t,1+t*.01)*.32+.68*smooth(p,erase[k+1],.744);
+   dot.style.opacity=still.matches?0:smooth(lost,t,t+.04)*(1-smooth(q,.55,.99));
+   const theta=Math.atan2(y,x),r=Math.hypot(x,y);
+   const radius=r+(.46-r)*q;
+   dot.style.transform='translate('+radius*Math.cos(theta)+'em,'+(radius*Math.sin(theta)+.09*Math.sin(Math.PI*q))+'em)';
+  }
+ });
 }
 function reveal(p){
  const w=passage.clientWidth,h=passage.clientHeight;
@@ -407,15 +448,9 @@ function reveal(p){
  const width=size+(W*.244*sx-size)*land,height=size+(H*.093*sy-size)*land;
  mark.style.top=(h*.46+(y-h*.46)*land)+'px';
  mark.style.setProperty('--unit',size+'px');
- const release=smooth(p,.655,.694);
  melt(p);
- mark.style.setProperty('--release',release);
- mark.style.setProperty('--spin',still.matches?'0deg':release*81+'deg');
- mark.style.setProperty('--script',1-smooth(p,.585,.63));
- mark.style.setProperty('--petal',1-smooth(p,.59,.645));
- mark.style.setProperty('--draw',1-smooth(p,.537,.598));
- mark.style.setProperty('--letters',1-release);
- mark.style.opacity=smooth(p,.52,.56)*(1-smooth(p,.872,.949));
+ mark.querySelector('.orb').style.transform='scale('+(.08+.92*smooth(p,.47,.562))+')';
+ mark.style.opacity=smooth(p,.472,.555)*(1-smooth(p,.872,.949));
  mark.style.transform='scale('+width/size+','+height/size+')';
  drop.style.filter='blur('+(12-11.7*smooth(p,.727,.788))+'px)';
  drop.style.opacity=.95-.51*land+.36*smooth(p,.739,.791);
@@ -425,11 +460,11 @@ function reveal(p){
 }
 function drawPath(raw){
  // Reserve extra scroll travel for the pause and signature only.
- const d=raw*4.34;
- const p=d<1.56?d/3.25:d<3.46?.48+(d-1.56)*.25/1.90:.73+(d-3.46)*.27/.88;
+ const d=raw*6.04;
+ const p=d<.65?d/3.25:d<2.56?.2+(d-.65)*.28/1.91:d<5.16?.48+(d-2.56)*.25/2.6:.73+(d-5.16)*.27/.88;
  const grow=ramp(p,.09,.33);
  if(frostOn){
-  const opacity=smooth(p,.253,.301)*(1-smooth(p,.489,.531));
+  const opacity=smooth(p,.269,.325)*(1-smooth(p,.51,.575));
   poet.style.opacity=opacity;
   poet.hidden=opacity===0;
   if(!opacity){hover=pinned=false;poet.setAttribute('aria-pressed','false')}

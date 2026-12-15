@@ -175,6 +175,99 @@ const strands=wrows.map(row=>({
  row,text:row.querySelector('.txt'),thread:row.querySelector('.weft'),
  path:svgNode(bend,'path',{fill:'none',stroke:'#edc26e','stroke-opacity':'.55'})
 }));
+// Sample complete shaped lines, keeping Devanagari ligatures together until
+// the ink breaks up. Each fibre retraces the same route on reverse scroll.
+const fibres=document.createElement('canvas');
+fibres.className='fibres';
+fibres.setAttribute('aria-hidden','true');
+passage.after(fibres);
+let threads;
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function weaveTargets(W,H){
+ const ends=[[],[]];
+ if(!frostOn)return ends;
+ if(!inscriptions)engrave(W,H);
+ const aspect=Math.min(2.8,1.8*W/H+.85),start=2/aspect+.126,span=W<H?1.8:1.48;
+ // Reverse the cylindrical projection used by paintTunnel.
+ for(let side=0;side<2;side++){
+  for(let y=4;y<509;y+=3)for(let x=3;x<1536;x+=5){
+   if(inscriptions[0][((side*512+y)*1536+x)*4+3]<80)continue;
+   const u=(y-256)/(W<H?2.22:2.86);
+   const a=side?u*Math.PI/512:Math.PI-u*Math.PI/512;
+   const q=side?1-x/1536:x/1536;
+   const z=start/(1-q*span/(start+span));
+   const r=1/(z*(1+.044*Math.sin(a*5)+.028*Math.cos(a*9)));
+   ends[side].push([.5+r*Math.cos(a)/aspect,.46+r*Math.sin(a)/1.94]);
+  }
+ }
+ return ends;
+}
+function unravel(W,H){
+ const d=Math.min(devicePixelRatio,2);
+ fibres.width=W*d;fibres.height=H*d;
+ fibres.getContext('2d').scale(d,d);
+ const ends=weaveTargets(W,H);
+ const tile=document.createElement('canvas'),ink=tile.getContext('2d',{willReadFrequently:true});
+ const dots=[];
+ strands.forEach(({row,text},i)=>{
+  for(const el of text.children){
+   const style=getComputedStyle(el),w=el.offsetWidth+6,h=el.offsetHeight+6;
+   tile.width=w;tile.height=h;
+   ink.font=style.fontStyle+' '+style.fontSize+' '+style.fontFamily;
+   ink.textBaseline='middle';ink.textAlign='center';
+   ink.fillText(el.textContent,w/2,h/2);
+   const rgba=ink.getImageData(0,0,w,h).data;
+   for(let j=0;j<w*h;j+=2){
+    if(rgba[4*j+3]<64)continue;
+    const x=j%w-w/2,side=x>0?1:0,seed=(j*.618034+i*.371)%1;
+    const dest=ends[side][Math.floor(seed*ends[side].length)]||[side,.15+seed*.7];
+    const y=row.offsetTop+$('cloth').offsetTop+text.offsetTop+el.offsetTop+Math.floor(j/w)-3;
+    dots.push({x,y,seed,dest,i,side});
+   }
+  }
+ });
+ return dots;
+}
+function disperse(p,W,H,t){
+ const active=!still.matches&&p>.052&&p<.35;
+ fibres.hidden=!active;
+ if(!active)return;
+ if(!threads)threads=unravel(W,H);
+ const g=fibres.getContext('2d');
+ g.clearRect(0,0,W,H);g.fillStyle='#ffdf94';
+ for(const {x,y,seed,dest,i,side} of threads){
+  const begin=.052+i*.011;
+  const q=smooth(p,begin+seed*.036,.266+side*.035+i*.004);
+  const alpha=smooth(p,begin,begin+.04)*(1-smooth(p,.213+side*.04,.307+side*.04));
+  if(!alpha)continue;
+  const wave=Math.sin(Math.PI*q);
+  const a=W*.5+x*(1-.26*t),b=y+(.46*H-y)*.38*t;
+  const px=a+(W*dest[0]-a)*q,py=b+(H*dest[1]-b)*q+wave*H*(seed-.48)*.105;
+  g.globalAlpha=alpha*(.34+.46*seed);
+  g.fillRect(px,py,1.1+wave*2.6,1.05);
+ }
+}
+addEventListener('resize',()=>threads=null);
+document.fonts.ready.then(()=>threads=null);
+const mist=document.createElement('canvas');
+mist.className='vapour';mist.width=300;mist.height=180;
+mist.setAttribute('aria-hidden','true');passage.after(mist);
+const air=mist.getContext('2d');
+function fog(p){
+ const amount=smooth(p,.12,.24)*(1-smooth(p,.29,.479));
+ mist.style.opacity=amount*.35;
+ if(!amount||!material)return;
+ const img=air.createImageData(300,180);
+ for(let y=0;y<180;y++)for(let x=0;x<300;x++){
+  const i=(y*300+x)*4;
+  const v=(y+Math.floor(240*p))*3;
+  const a=material[4*((v%1024)*1024+((x*3+Math.floor(346*p))%1024))+2];
+  const b=material[4*(((v*2)%1024)*1024+((x+511-Math.floor(p*240))%1024))+2];
+  img.data[i]=245;img.data[i+1]=237;img.data[i+2]=207;
+  img.data[i+3]=(a*.58+b*.42)*smooth(y+250*p,100,195);
+ }
+ air.putImageData(img,0,0);
+}
 function bendCloth(p){
  const blend=ramp(p,.024,.082);
  $('warp').style.opacity=1-ramp(p,.03,.24);
@@ -187,7 +280,7 @@ function bendCloth(p){
   const mid=y+(H*.46-y)*t*.38;
   const fade=1-ramp(p,.106+i*.019,.193+i*.019);
   thread.style.opacity=1-blend;
-  text.style.opacity=fade;
+  text.style.opacity=still.matches?fade:1-smooth(p,.052+i*.011,.098+i*.011);
   text.style.transform='translateY('+(mid-y)+'px) scale('+(1-.26*t)+')';
   const lead=i===1,tail=i===4;
   const left=mid+edge+reach*((lead?.41:.46)*H-mid-edge);
@@ -307,40 +400,51 @@ function drawPath(raw){
  const grow=ramp(p,.09,.33);
  if(frostOn)poet.style.opacity=smooth(p,.20,.264)*(1-smooth(p,.427,.51));
  bendCloth(p);
+ disperse(p,bend.clientWidth,bend.clientHeight,ramp(p,.04,.29));
+ fog(p);
  $('vloom').style.opacity=.12+.88*ramp(scrollY/innerHeight,.4,2.13);
  $('vloom').style.transform='scale('+(1+p*.65)+')';
  passage.style.opacity=grow;
  if(grow>0&&p<.765)paintTunnel(p);
  reveal(p);
 }
-// Keep the clicked door registered to the courtyard until the hall fills the view.
+// The background dissolves around a cutout of the exact door clicked.
+// The moving cutout ends at the first card's measured size and rotation.
 function enterCollection(fromCourt=false){
- if(!fromCourt||matchMedia('(prefers-reduced-motion: reduce)').matches){
-  go('coll');return;
- }
- const rect=court.getBoundingClientRect(), x=rect.left+rect.width*.387,y=rect.top+rect.height*.492;
+ if(!fromCourt||still.matches||dealt){go('coll');return}
+ const bounds=court.getBoundingClientRect();
  const veil=document.createElement('div');
  veil.className='threshold';
- const plane=document.createElement('div');
- plane.style.cssText='position:absolute;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;transform-origin:38.7% 49.2%;background:url(courtyard.webp) center/100% 100%';
- plane.innerHTML='<div class="archway"><div class="beyond"></div><i></i><i></i></div>';
- veil.append(plane);document.body.append(veil);
- const leaves=plane.querySelectorAll('i');
- for(const [i,leaf] of leaves.entries()){
-  leaf.style.backgroundSize=rect.width+'px '+rect.height+'px';
-  leaf.style.backgroundPosition=(-rect.width*(.322+i*.065))+'px '+(-rect.height*.34)+'px';
-  leaf.animate([{transform:'rotateY(0)'},{transform:'rotateY('+(i?95:-95)+'deg)'}],
-    {duration:1040,delay:250,fill:'both',easing:'ease-in-out'});
- }
- const dx=innerWidth/2-x,dy=innerHeight/2-y;
- const zoom=Math.max(innerWidth/(rect.width*.124),innerHeight/(rect.height*.23));
- plane.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale(2.15)',offset:.56},
-  {transform:'translate('+dx+'px,'+dy+'px) scale('+zoom+')'}],
-  {duration:1570,easing:'cubic-bezier(.34,0,.56,1)',fill:'forwards'});
+ veil.innerHTML='<div class="facade"></div><div class="traveller"><div class="portal"></div></div>';
+ const [plane,door]=veil.children;
+ Object.assign(plane.style,{left:bounds.left+'px',top:bounds.top+'px',width:bounds.width+'px',height:bounds.height+'px'});
+ document.body.append(veil);
  go('coll');
- const finished=veil.animate([{opacity:1},{opacity:0}],{delay:1080,duration:760,easing:'ease-in-out',fill:'forwards'});
+ stack(); // Measure after layout, before the mutation observer runs.
+ const front=grid.firstElementChild, face=front.querySelector('.frame');
+ const dest=face.getBoundingClientRect();
+ const scale=new DOMMatrix(getComputedStyle(front).transform);
+ const k=Math.hypot(scale.a,scale.b),rotation=Math.atan2(scale.b,scale.a);
+ const w=bounds.width*.13,h=bounds.height*.3;
+ const x=bounds.left+bounds.width*.387,y=bounds.top+bounds.height*.49;
+ Object.assign(door.style,{width:w+'px',height:h+'px',left:x-w/2+'px',top:y-h/2+'px'});
+ const end='translate('+(dest.left+dest.width/2-x)+'px,'+(dest.top+dest.height/2-y)+'px) rotate('+rotation+'rad) scale('+face.offsetWidth*k/w+','+face.offsetHeight*k/h+')';
+ const timing={duration:2100,fill:'both'};
+ const approach='scale(1.64)';
+ plane.style.transformOrigin='38.7% 49%';
+ plane.animate([{transform:'none'},{transform:approach}],{duration:890,easing:'ease-in-out',fill:'forwards'});
+ plane.animate([{opacity:1,'--clear':'130%'},{opacity:1,'--clear':'118%',offset:.13},{opacity:0,'--clear':'0%',offset:.62},{opacity:0,'--clear':'0%'}],timing);
+ door.animate([{transform:'none',offset:0,easing:'ease-in-out'},{transform:approach,offset:890/2100,easing:'cubic-bezier(.45,0,.18,1)'},{transform:end,offset:.79},{transform:end}],timing);
+ for(const [i,card] of [...grid.children].entries()){
+  const delay=i?1040+(21-i)*32:1510;
+  card.animate([{opacity:0,translate:i?'0 30px':'0 0'},{opacity:1,translate:'0 0'}],{delay,duration:420,fill:'backwards',easing:'ease-out'});
+ }
+ for(const label of document.querySelectorAll('.coll-h,.tapdeck')){
+  label.animate([{opacity:0},{opacity:1}],{delay:1600,duration:500,fill:'backwards'});
+ }
+ const done=door.animate([{opacity:1,offset:0},{opacity:1,offset:.8},{opacity:0}],timing);
  const clear=()=>veil.remove();
- finished.finished.then(clear,clear);
+ done.finished.then(clear,clear);
 }
 function liftCeiling(){
  if(document.body.classList.contains('coll')){

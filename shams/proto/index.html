@@ -461,10 +461,10 @@ P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
  grid.appendChild(b)});
 
 let dealt=false;
-function stack(){const cx=innerWidth/2,cy=innerHeight*.69;
+function stack(){const cx=innerWidth/2,cy=innerHeight*.59;
  [...grid.querySelectorAll('.card')].forEach((c,i)=>{c.style.transition='none';c.style.transform='none';const r=c.getBoundingClientRect();
-  const scale=Math.min(1,innerHeight*.33/r.height);
-  const dx=cx-(r.left+r.width/2)+(i-10)*1.25*scale,dy=cy-(r.top+r.height/2)-scale*(c.querySelector(".frame").offsetHeight-r.height/2+16)+(i-10)*1.6*scale;const rot=(i-10)*.86;
+  const scale=Math.min(1,innerHeight*.42/r.height);
+  const dx=cx-(r.left+r.width/2)+(i-10)*1.25*scale,dy=cy-(r.top+r.height/2)+scale*(r.height-c.querySelector(".frame").offsetHeight)/2+(i-10)*1.6*scale;const rot=(i-10)*.86;
   c.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${scale})`;c.style.zIndex=50-i})}
 function deal(){if(dealt)return;dealt=true;document.body.classList.add('spread');$('tapdeck').style.opacity=0;document.body.classList.remove('lock');
  [...grid.querySelectorAll('.card')].forEach((c,i)=>{setTimeout(()=>{c.style.transition='';c.style.transform='';setTimeout(()=>c.style.zIndex='',900)},i*55)});

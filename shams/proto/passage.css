@@ -1,4 +1,4 @@
-.walk{height:610svh}
+.walk{height:719svh}
 #vloom,#passage,#fork{position:absolute;inset:0;width:100%;height:100%}
 #vloom{background:radial-gradient(ellipse,transparent,#041c16ad),url(pile.webp) center/cover}
 #passage{pointer-events:none}
@@ -22,15 +22,13 @@ body.atroads .room::before{display:none}
 #signature{position:absolute;pointer-events:none;opacity:0}
 .orb:after{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 29% 21%,#fff 0 3%,#fff8 5%,transparent 15%),radial-gradient(circle at 54% 68%,transparent 40%,#effbff55 75%,#fff9 94%);box-shadow:inset 0 -.06em .08em #ffecac99,0 .05em .14em #0009}
 #signature{top:46%;left:50%;font:var(--unit) Cardo,Georgia,serif;color:#ffebbc;text-shadow:0 2px 12px #130e01;z-index:1}
-#signature span{position:absolute;top:0;line-height:1;opacity:var(--letters)}
-#signature span:first-child{right:.96em;transform:translateY(-52%);font-size:.6em;letter-spacing:.02em}
 .orb{position:absolute;top:-.5em;left:-.5em;width:1em;height:1em;border-radius:50%;box-shadow:0 0 .1em #ffda7b33}
 .orb:after{content:'';inset:0;border:1px solid #ffe8bb55}
 #lens{display:block;width:100%;height:100%}
 .dr2 .road b{opacity:var(--titles,0)}
 .orb{overflow:hidden}
 #signature{z-index:3}
-#lens{mask-image:radial-gradient(ellipse,black 39%,transparent 70%)}
+#lens{mask-image:radial-gradient(ellipse,black 56%,transparent 71%)}
 .orb{border-radius:49% 51% 48% 52% / 52% 47% 53% 48%}
 .orb:after{box-shadow:inset 0 -.03em .06em #ffeec755}
 .orb:before{content:'';position:absolute;z-index:1;inset:0;border-radius:50%;background:conic-gradient(#ffe089,#ff957d,#a8beff,#87f7dd,#ffe089);mask-image:radial-gradient(closest-side,transparent 84%,#0006 96%,transparent);mix-blend-mode:screen;opacity:calc(1 - var(--wash)*.94)}
@@ -49,7 +47,6 @@ body.coll:not(.wallish) #s4 :is(.coll-h,.tapdeck,.nm,.pr,.foot){color:#ffeac7;te
 #s4 .grid:not(.dealt) .card:last-child .frame{filter:drop-shadow(6px 12px 10px #200903ad)}
 
 .silk{position:absolute;width:1em;left:.46em;top:-.52em;fill:none;stroke:#ffeab2;stroke-width:2.7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:var(--draw);filter:drop-shadow(0 1px 2px #4b2009)}
-#signature span:first-child{font-size:.43em;right:1.4em;letter-spacing:.06em;font-style:italic}
 body.coll #wall .ss{background:radial-gradient(ellipse at 23% 12%,#ffedc580,transparent 63%),linear-gradient(116deg,transparent 36%,#ffefc639 43%,transparent 56%),url(sandstone.webp) center/cover,#b96e50;background-blend-mode:normal,normal,soft-light,normal}
 body.coll:not(.wallish) #s4 :is(.coll-h,.tapdeck,.nm,.pr,.foot){color:#39190f;text-shadow:0 1px 4px #f9d3a9aa}
 #wall:after{content:"";position:absolute;inset:0 0 auto;height:68svh;background:url(hall.webp) center top / 100% 100% no-repeat;mask-image:linear-gradient(black 46%,transparent);opacity:0;transform:translateY(-50%);transition:transform 2s cubic-bezier(.25,.6,.23,1),opacity 1.8s}
@@ -62,9 +59,11 @@ body.coll.spread #wall:after{opacity:.48;transform:translateY(-33%)}
 body.coll.spread #wall{--lift:0px}
 body.coll.spread #wall:after{translate:0 var(--lift)}
 body.coll.spread #s4 .coll-h{color:#fff5cb;text-shadow:0 1px 5px #310f02,0 0 10px #200}
-@media(prefers-reduced-motion:no-preference){
- ::view-transition-old(root){animation:through .86s ease-in both}
- ::view-transition-new(root){animation:enter .98s ease-out both}
- @keyframes through{to{opacity:0;transform:scale(1.18);filter:brightness(1.38)}}
- @keyframes enter{from{opacity:0;filter:brightness(1.55)}to{opacity:1;filter:none}}
-}
+.threshold{position:fixed;inset:0;overflow:hidden;z-index:9999;background:#3b180b}
+.archway{position:absolute;left:32.2%;top:34%;width:13%;height:30%;perspective:45vw;clip-path:polygon(0 100%,0 38%,3% 25%,12% 16%,50% 0,88% 16%,97% 25%,100% 38%,100% 100%)}
+.beyond{position:absolute;inset:0;background:linear-gradient(0deg,#eb9754,#fff3b922 70%),url(hall.webp) center/cover;box-shadow:inset 0 0 3vw #281004}
+.archway i{position:absolute;inset:0 50% 0 0;transform-origin:left;background-image:url(courtyard.webp);backface-visibility:hidden}
+.archway i+i{inset:0 0 0 50%;transform-origin:right}
+.hand,.silk{position:absolute;fill:none;stroke:#fff0c8;stroke-linecap:round;stroke-dasharray:1;opacity:var(--letters);filter:drop-shadow(0 1px 3px #290d02)}
+.hand{width:1.63em;right:.58em;top:-.26em;stroke-width:3.8;stroke-dashoffset:var(--script);transform:translateX(calc(-1 * var(--drift))) rotate(calc(var(--release)*-24deg))}
+.silk{transform:translateX(var(--drift)) rotate(calc(var(--release)*25deg))}

@@ -62,8 +62,8 @@ function paintTunnel(p){
  const wet=ramp(p,.29,.41);
  const pixels=surface.data, advance=travel(p), warmth=ramp(p,.54,.647), glow=1-.84*ramp(p,.4,.56);
  const {width:w,height:h}=surface;
- const first=smooth(p,.242,.313)*(1-smooth(p,.375,.44));
- const second=smooth(p,.32,.39)*(1-smooth(p,.465,.526));
+ const first=smooth(p,.242,.313)*(1-smooth(p,.412,.486));
+ const second=smooth(p,.31,.375)*(1-smooth(p,.488,.544));
  const verse=frostOn&&(first||second);
  if(verse&&!inscriptions)engrave(w,h);
  const near=(advance-travel(.345))/174,far=(advance-travel(.425))/174;
@@ -81,15 +81,18 @@ function paintTunnel(p){
   pixels[j+1]=l+s*(1-warmth*.25)+haze*215+flash;
   pixels[j+2]=l*.34+s*(.93-warmth*.58)+haze*138+flash;
   if(verse&&r>.29){
-   const left=i/w<h*.46,visible=left?first:second;
-   const projection=z/(z+(left?near:far));
-   const x=Math.floor(w*.5+(i%w-w*.5)*projection);
-   const y=Math.floor(h*.46+(Math.floor(i/w)-h*.46)*projection);
-   if(visible&&x>1&&x<w-2&&y>1&&y<h-2){
-    const a=(w*y+x)*4+3;
+   const left=u<256||u>768,visible=left?first:second;
+   const angle=left?(u>768?1024-u:-u):u-512;
+   const depth=z+(left?near:far);
+   const start=2/Math.min(2.8,1.8*w/h+.85)+.126, span=w<h?1.8:1.48;
+   const along=(1-start/Math.max(.1,depth))*(start+span)/span;
+   const x=Math.floor(1536*(left?along:1-along));
+   const y=Math.floor((left?256:768)+angle*(w<h?2.22:2.86));
+   if(visible&&x>2&&x<1535&&Math.abs(angle*(w<h?2.22:2.86))<253){
+    const a=(1536*y+x)*4+3;
     const ink=inscriptions[a]/255;
-    const lip=inscriptions[a-4*w-4]/255;
-    const relief=visible*clamp((r-.29)*6)*(1-haze);
+    const lip=inscriptions[a-4*1536*3-8]/255;
+    const relief=visible*clamp((r-.29)*6)*(1-haze*.68);
     const gleam=ink*relief*(.73+.22*mask+.07*rock/100);
     const base=(1-gleam)*(1-.84*lip*relief);
     pixels[j]=pixels[j]*base+gleam*249;
@@ -124,37 +127,33 @@ function travel(p){
  return 1220*Math.min(p,.235)+175*clamp(p-.235,0,.285)+
   1050*clamp(p-.52,0,.095)+235*Math.max(0,p-.615);
 }
+// Each row wraps around a small angular band of the cylinder. The horizontal
+// coordinate is distance down the passage, shared with the lichen texture.
 function engrave(w,h){
  const sheet=document.createElement('canvas');
- sheet.width=w;sheet.height=h;
- const pen=sheet.getContext('2d'), narrow=w/h<1.12;
- const size=Math.min(w*(narrow?.049:.023),h*.052);
- pen.fillStyle='#fff';
- pen.font='italic '+size+'px Cardo,Georgia,serif';
- function carve(str,cx,cy,length,side){
-  const width=pen.measureText(str).width;
-  let x=-width/2;
-  for(const ch of str){
-   const step=pen.measureText(ch).width;
-   const u=(x+step/2)/width,scale=1+side*u*.53;
+ sheet.width=1536;sheet.height=1024;
+ const pen=sheet.getContext('2d');
+ pen.fillStyle='white';pen.textAlign='center';
+ const narrow=w<h;
+ const phrases=narrow?
+ [['Two roads','diverged in a','yellow wood,','And sorry I','could not','travel both'],
+ ['And be one','traveler, long','I stood','And looked','down one as','far as I could']]:
+ [['Two roads diverged','in a yellow wood,','And sorry I could','not travel both'],
+ ['And be one traveler,','long I stood','And looked down one','as far as I could']];
+ phrases.forEach((wall,side)=>{
+  const gap=narrow?61:70;
+  wall.forEach((line,j)=>{
+   pen.font='italic '+(narrow?55:61)+'px Cardo,Georgia,serif';
    pen.save();
-   pen.translate(cx+length*(u+.265*side*(u*u-.25)),cy+size*(u*.92-side*u*u*1.9));
-   pen.rotate(Math.atan(size*(.92-side*u*3.8)/(length*scale)));
-   pen.scale(length/width*scale,scale);
-   pen.fillText(ch,-step/2,0);
+   pen.translate(768,side*512+268+(j-(wall.length-1)*.5)*gap);
+   pen.scale((line.length<10?965:1250)/pen.measureText(line).width,1);
+   pen.fillText(line,0,0);
    pen.restore();
-   x+=step;
-  }
- }
- lines.forEach((str,i)=>{
-  const side=i<2?-1:1;
-  const cx=w*(.5+side*(narrow?.064:.254));
-  const cy=h*(i<2?(narrow?.179:.27):(narrow?.703:.632));
-  carve(str,cx,cy+(i%2)*size*1.49,w*(narrow?.70:.37)*(i===0||i===3?1:.86),side);
+  });
  });
- pen.font='italic '+size*.65+'px Georgia,serif';
- carve('Robert Frost · The Road Not Taken',w*(narrow?.68:.785),h*.845,w*(narrow?.45:.23),1);
- inscriptions=pen.getImageData(0,0,w,h).data;
+ pen.font='italic 34px Georgia,serif';
+ pen.save();pen.translate(768,996);pen.scale(3,1);pen.fillText('Robert Frost',0,0);pen.restore();
+ inscriptions=pen.getImageData(0,0,1536,1024).data;
 }
 document.fonts.ready.then(()=>{inscriptions=null;if(typeof drawWalk==='function')drawWalk()});
 const strands=wrows.map(row=>({
@@ -191,7 +190,7 @@ function texture(url){
  c.width=c.height=512;
  const g=c.getContext('2d');
  im.onload=()=>{
-  g.translate(0,512);g.scale(1,-1);g.drawImage(im,436,336,458,338,0,0,512,512);
+  g.translate(0,512);g.scale(1,-1);g.drawImage(im,467,297,340,258,0,0,512,512);
   if(typeof drawWalk==='function')drawWalk();
  };
  im.src=url;
@@ -206,8 +205,8 @@ function reflect(p){
   const d=Math.abs(y-256)/256-ripple*1.25;
   const offset=22*Math.sin(d*28)*Math.exp(-d*d*12)*Math.sin(Math.PI*ripple);
   const sy=clamp(y+offset,0,510);
-  const wave=16*Math.sin(y*.055+p*62)+7*Math.cos(y*.147-p*50);
-  water.globalAlpha=.62+.32*Math.sin(y*.034+p*37);
+  const wave=9*Math.sin(y*.045+p*62)+3*Math.cos(y*.107-p*50);
+  water.globalAlpha=.82+.17*Math.sin(y*.034+p*37);
   water.drawImage(arches,36+wave,sy,440,2,0,y,512,2);
  }
  // Broken specular arcs travel outward over the submerged petals.
@@ -230,7 +229,7 @@ function reflect(p){
 }
 function reveal(p){
  const w=passage.clientWidth,h=passage.clientHeight;
- const land=smooth(p,.695,.795), up=smooth(p,.824,.987);
+ const land=smooth(p,.725,.805), up=smooth(p,.824,.987);
  const W=court.offsetWidth,H=court.offsetHeight;
  // The flower is centred at (766,794) in the 1536 x 1024 courtyard.
  const target=Math.min(w*.68,h*.53);
@@ -248,18 +247,24 @@ function reveal(p){
  const width=size+(W*.244*sx-size)*land,height=size+(H*.093*sy-size)*land;
  mark.style.top=(h*.46+(y-h*.46)*land)+'px';
  mark.style.setProperty('--unit',size+'px');
- mark.style.setProperty('--s',smooth(p,.535,.613));
- mark.style.setProperty('--draw',1-smooth(p,.495,.565)+smooth(p,.697,.741));
- mark.style.setProperty('--letters',smooth(p,.548,.588)*(1-smooth(p,.694,.732)));
- mark.style.opacity=smooth(p,.48,.55)*(1-smooth(p,.872,.949));
+ const release=smooth(p,.661,.728);
+ mark.style.setProperty('--release',release);
+ mark.style.setProperty('--script',1-smooth(p,.585,.63));
+ mark.style.setProperty('--drift',release*Math.min(w*.35,330)+'px');
+ mark.style.setProperty('--draw',1-smooth(p,.537,.598));
+ mark.style.setProperty('--letters',1-release);
+ mark.style.opacity=smooth(p,.52,.56)*(1-smooth(p,.872,.949));
  mark.style.transform='scale('+width/size+','+height/size+')';
- drop.style.filter='blur('+(12-11*smooth(p,.743,.803))+'px)';
- drop.style.opacity=.83-.46*land+.43*smooth(p,.763,.84);
+ drop.style.filter='blur('+(12-11.7*smooth(p,.727,.788))+'px)';
+ drop.style.opacity=.95-.51*land+.36*smooth(p,.739,.791);
  mark.style.setProperty('--ring',land);
  mark.style.setProperty('--wash',smooth(p,.697,.79));
  reflect(p);
 }
-function drawPath(p){
+function drawPath(raw){
+ // Reserve extra scroll travel for the pause and signature only.
+ const d=raw*4.34;
+ const p=d<1.56?d/3.25:d<3.46?.48+(d-1.56)*.25/1.90:.73+(d-3.46)*.27/.88;
  const grow=ramp(p,.09,.33);
  bendCloth(p);
  $('vloom').style.opacity=.12+.88*ramp(scrollY/innerHeight,.4,2.13);
@@ -268,12 +273,34 @@ function drawPath(p){
  if(grow>0&&p<.765)paintTunnel(p);
  reveal(p);
 }
-function enterCollection(){
- if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  document.startViewTransition(()=>{
-   go('coll');
-  });
- }else go('coll');
+// Keep the clicked door registered to the courtyard until the hall fills the view.
+function enterCollection(fromCourt=false){
+ if(!fromCourt||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  go('coll');return;
+ }
+ const rect=court.getBoundingClientRect(), x=rect.left+rect.width*.387,y=rect.top+rect.height*.492;
+ const veil=document.createElement('div');
+ veil.className='threshold';
+ const plane=document.createElement('div');
+ plane.style.cssText='position:absolute;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;transform-origin:38.7% 49.2%;background:url(courtyard.webp) center/100% 100%';
+ plane.innerHTML='<div class="archway"><div class="beyond"></div><i></i><i></i></div>';
+ veil.append(plane);document.body.append(veil);
+ const leaves=plane.querySelectorAll('i');
+ for(const [i,leaf] of leaves.entries()){
+  leaf.style.backgroundSize=rect.width+'px '+rect.height+'px';
+  leaf.style.backgroundPosition=(-rect.width*(.322+i*.065))+'px '+(-rect.height*.34)+'px';
+  leaf.animate([{transform:'rotateY(0)'},{transform:'rotateY('+(i?95:-95)+'deg)'}],
+    {duration:1040,delay:250,fill:'both',easing:'ease-in-out'});
+ }
+ const dx=innerWidth/2-x,dy=innerHeight/2-y;
+ const zoom=Math.max(innerWidth/(rect.width*.124),innerHeight/(rect.height*.23));
+ plane.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale(2.15)',offset:.56},
+  {transform:'translate('+dx+'px,'+dy+'px) scale('+zoom+')'}],
+  {duration:1570,easing:'cubic-bezier(.34,0,.56,1)',fill:'forwards'});
+ go('coll');
+ const finished=veil.animate([{opacity:1},{opacity:0}],{delay:1080,duration:760,easing:'ease-in-out',fill:'forwards'});
+ const clear=()=>veil.remove();
+ finished.finished.then(clear,clear);
 }
 function liftCeiling(){
  if(document.body.classList.contains('coll')){
@@ -283,7 +310,7 @@ function liftCeiling(){
 addEventListener('scroll',liftCeiling,{passive:true});
 fork.onclick=e=>{
  const door=e.target.closest('[data-go]');
- if(door?.dataset.go==='coll')enterCollection();
+ if(door?.dataset.go==='coll')enterCollection(true);
  else if(door)go(door.dataset.go);
 };
-$('otherRoad').onclick=enterCollection;
+$('otherRoad').onclick=()=>enterCollection();

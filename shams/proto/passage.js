@@ -327,10 +327,12 @@ function disperse(p,W,H,t){
    for(let j=0;j<32;j++)fray((j+.5)*W/32,y,W/64,0,i*53+j,false);
   });
  }
+ const intensity=river?smooth(p,-.115,.165):1;
  for(const {x,y,seed,dest,i,side} of threads){
   const begin=releaseAt(i);
-  if(petals&&(seed*41.17)%1>.38)continue;
-  let q=smooth(p,begin+seed*.036,.282+side*.024+i*.003);
+
+  if(petals&&(seed*41.17)%1>.05+.33*intensity)continue;
+  let q=smooth(p,begin+seed*(river?.075:.036),.282+side*.024+i*.003);
   if(soft&&i<3)q*=.24+.76*smooth(p,.015,.225);
   const alpha=smooth(p,begin,begin+.04)*(1-smooth(p,.285+side*.022,.34+side*.026));
   if(!alpha)continue;
@@ -341,7 +343,7 @@ function disperse(p,W,H,t){
   const edge=.016+.14*drift;
   const px=a+(W*dest[0]-a)*q+spread*(W*(side?1-edge:edge)-W*dest[0])*(.52+.48*wave);
   const py=b+(H*dest[1]-b)*q+wave*H*((petals?drift:seed)-.48)*(petals?.25:.105)+spread*(y-H*.46)*.29;
-  g.globalAlpha=alpha*(.24+.28*seed)*(petals?.68+.45*smooth(p,.01,.155):1);
+  g.globalAlpha=alpha*(.4+.6*intensity)*(.24+.28*seed)*(petals?.68+.45*smooth(p,.01,.155):1);
   // The fragments lengthen and curl like the weft, then close into letter strokes.
   const loosen=soft&&i<3?Math.sin(Math.PI*smooth(p,begin,.155)):0;
   if(loosen&&(petals?seed>.98:seed>.977)){
@@ -361,6 +363,7 @@ addEventListener('resize',()=>threads=null);
 document.fonts.ready.then(()=>threads=null);
 const drifting=petals&&new URLSearchParams(location.search).has('mist');
 const inlay=drifting&&new URLSearchParams(location.search).has('inlay');
+const river=inlay&&new URLSearchParams(location.search).has('ripple');
 const mist=document.createElement('canvas');
 mist.className='vapour';mist.width=300;mist.height=180;
 mist.setAttribute('aria-hidden','true');passage.after(mist);
@@ -405,7 +408,7 @@ function bendCloth(p){
   const mid=y+(H*.46-y)*t*.38;
   const fade=1-ramp(p,.106+i*.019,.193+i*.019);
   thread.style.opacity=1-blend;
-  text.style.opacity=still.matches?fade:1-smooth(threadTime(p),releaseAt(i),releaseAt(i)+(soft&&i<3?.084:.046));
+  text.style.opacity=still.matches?fade:1-smooth(threadTime(p),releaseAt(i),releaseAt(i)+(river?.133-i*.01:soft&&i<3?.084:.046));
   text.style.transform='translateY('+(mid-y)+'px) scale('+(1-.26*t)+')';
   const lead=i===1,tail=i===4;
   const left=mid+edge+reach*((lead?.41:.46)*H-mid-edge);
@@ -500,6 +503,30 @@ function melt(p){
  const orbit=k=>k===1||k===2||(soft&&k===3);
  strokes.forEach(({path,samples},k)=>{
   const drawn=inlay&&orbit(k)?smooth(p,[0,.606,.576,.611][k],[0,.654,.61,.654][k]):petals&&orbit(k)?smooth(p,[0,.605,.586,.609][k],[0,.655,.609,.655][k]):soft?smooth(p,[.571,.606,.579,.61,.571][k],[.607,.664,.643,.657,.611][k]):orbit(k)?smooth(p,.609,.664):smooth(p,.571,.611);
+  if(river&&spatialRender){
+   const release=smooth(p,orbit(k)?.655:.619,orbit(k)?.725:.696);
+   // Pull each word along its own arc without lifting the pen from the S.
+   path.style.strokeDashoffset=drawn<1?1-drawn:0;
+   path.style.opacity=drawn?(orbit(k)?.76*(1-release):1-release*.55):0;
+   if(!orbit(k)){
+    const edge=release*146-23;
+    path.ownerSVGElement.style.maskImage='linear-gradient('+(k===0?'to right':'to left')+', transparent '+(edge-21)+'%, black '+(edge+21)+'%)';
+   }
+   if(k===4)path.style.strokeWidth='2.05';
+   if(!release||release===1){
+    for(const {dot} of samples)dot.style.opacity=0;
+    return;
+   }
+   for(const {x,y,dot,t} of samples){
+    const order=k===0?(x+2.21)/1.63:1-(x-.46);
+    const u=smooth(release,order*.57,.57+.42*order);
+    const angle=(k===0?Math.PI:0)+u*Math.PI;
+    const dx=.47*Math.cos(angle),dy=.47*Math.sin(angle);
+    dot.style.opacity=orbit(k)?0:.72*Math.sin(Math.PI*u);
+    dot.style.transform='translate('+(x+(dx-x)*u)+'em,'+(y+(dy-y)*u)+'em)';
+   }
+   return;
+  }
   if(inlay){
    const fade=smooth(p,orbit(k)?.743:.712,orbit(k)?.805:.813);
    path.style.strokeDashoffset=1-drawn;
@@ -532,12 +559,72 @@ const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
   drawWalk();
  }).catch(err=>console.warn('Using the original passage',err));
+}
+// Each filament spirals in from its own half of the lens. The paving
+// and the miniature both sample the same carved rosette.
+const carving=new Image();
+if(river)carving.src='courtyard.webp';
+function weaveDew(p,size,h){
+ const contact=.78,fall=smooth(p,.724,contact),spread=smooth(p,contact,.811);
+ const target=tracked||{width:size,height:size,y:h*.5};
+ const settle=smooth(p,.757,contact);
+ const y=h*.46-size*.44*Math.sin(fall*Math.PI);
+ mark.style.top=(y+(target.y-y)*settle)+'px';
+ const widen=1-.1*fall-.075*Math.sin(fall*Math.PI);
+ const length=1-.1*fall+.15*Math.sin(fall*Math.PI);
+ mark.style.transform='scale('+(widen+(target.width/size-widen)*spread)+','+(length+(target.height/size-length)*spread)+')';
+ mark.style.opacity=smooth(p,.518,.563)*(1-smooth(p,.788,.811));
+ mark.style.setProperty('--ring',spread);
+ mark.style.setProperty('--wash',smooth(p,.72,.80));
+ mark.style.setProperty('--contact',smooth(p,.764,.78)*(1-spread));
+ drop.style.opacity=1;
+ drop.style.filter='none';
+ water.clearRect(0,0,512,512);
+ if(p<.614||p>.81)return;
+ water.save();water.translate(256,256);
+ const form=smooth(p,.644,.738);
+ water.rotate(.34*(1-form));
+ if(carving.naturalWidth&&form){
+  water.globalAlpha=.52*form;
+  water.drawImage(carving,576,741,380,106,-220,-220,440,440);
+ }
+ water.lineCap='round';water.lineJoin='round';
+ water.shadowColor='#fff5c2';water.shadowBlur=4;
+ for(let half=0;half<2;half++){
+  const q=smooth(p,.614,.738);
+  const head=Math.PI*half;
+  const r=236-157*q;
+  water.strokeStyle='#fff4c6';water.lineWidth=4;
+  water.globalAlpha=.86*Math.sin(Math.PI*q);
+  water.beginPath();
+  for(let j=0;j<=90;j++){
+   const u=j/90,angle=head+Math.PI*q*(1+u);
+   const radius=238+(r-238)*u;
+   water.lineTo(radius*Math.cos(angle),radius*Math.sin(angle));
+  }
+  water.stroke();
+  for(let petal=0;petal<6;petal++){
+   const t=smooth(p,.63+petal*.012,.675+petal*.013);
+   if(!t)continue;
+   const angle=head+(petal+.5)*Math.PI/6;
+   water.beginPath();
+   for(let j=0;j<=56;j++){
+    const v=t*j/56;
+    const a=angle+.198*Math.sin(v*2*Math.PI);
+    const radius=57+115*Math.sin(v*Math.PI)**1.52;
+    water.lineTo(radius*Math.cos(a),radius*Math.sin(a));
+   }
+   water.globalAlpha=(.68+.18*Math.cos(angle))*(1-.47*form);
+   water.stroke();
+  }
+ }
+ water.restore();
 }
 function reveal(p){
  if(soft&&p<.773){landed=false;recoil?.cancel()}
@@ -575,6 +662,7 @@ function reveal(p){
  drop.style.opacity=.97-.09*land-.35*smooth(p,.81,.915);
  mark.style.setProperty('--ring',land);
  mark.style.setProperty('--wash',smooth(p,.761,.86));
+ if(river&&spatialRender){weaveDew(p,size,h);return}
  if(soft&&spatialRender){
   // A pinned contact point, a short compression, then damped capillary recoil.
   const contact=inlay?.78:.79,fall=smooth(p,inlay?.722:.736,contact);

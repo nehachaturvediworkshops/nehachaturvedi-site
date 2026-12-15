@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false){
+export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -53,11 +53,11 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
  for(let i=0;i<map.count;i++)map.setXY(i,.5+(map.getX(i)-.5)*40/18,Math.max(-.25,Math.min(1.17,map.getY(i)*2-.6)));
  const facade=mesh(hall,new T.MeshBasicMaterial({map:court,side:T.DoubleSide}));
  // Project neighbouring paving across the flower until the drop meets it.
- const bloom={value:0};
+ const bloom={value:0},waveTime={value:0};
  if(stitched){
   facade.material.onBeforeCompile=shader=>{
-   shader.uniforms.bloom=bloom;
-   shader.fragmentShader='uniform float bloom;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   shader.uniforms.bloom=bloom;shader.uniforms.waveTime=waveTime;
+   shader.fragmentShader='uniform float bloom,waveTime;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
     vec2 offset=(vMapUv-vec2(.499,.224))/vec2(.125,.059);
     float radius=length(offset);
     vec4 carved=texture2D(map,vMapUv);
@@ -72,6 +72,25 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
     vec4 paving=texture2D(map,vMapUv+vec2(.254,0.));
     float hide=(1.-smoothstep(.99,1.23,radius))*smoothstep(bloom-.15,bloom+.1,radius);
     diffuseColor*=mix(carved,paving,hide);
+    ${river?`
+    // A travelling wave on the paving. Only the wake behind it reflects the doors.
+    if(waveTime>.783 && waveTime<.946 && radius<2.55){
+      float travel=(waveTime-.783)*23.;
+      float front=radius-travel;
+      float wake=(1.-smoothstep(-.1,.08,front))*(1.-smoothstep(1.64,2.55,radius));
+      float rings=sin(18.*front)*exp(-abs(front)*1.9);
+      float glint=pow(max(0.,cos(18.*front)),9.)*exp(-abs(front)*1.9);
+      float clear=1.-smoothstep(.876,.946,waveTime);
+      float reflection=smoothstep(.814,.858,waveTime)*clear*wake;
+      if(reflection>0.){
+       vec2 uv=vec2(.50,.50)+offset*vec2(.114,-.144);
+       uv+=vec2(.011,.023)*sin(offset.y*26.+travel*5.)+.036*rings*offset;
+       vec3 doors=texture2D(map,uv).rgb;
+       diffuseColor.rgb=mix(diffuseColor.rgb,doors,reflection*(.59+.12*sin(42.*offset.y+travel)));
+      }
+      diffuseColor.rgb+=clear*wake*(.19*glint+.035*rings)*vec3(1.,.82,.52);
+    }
+    `:''}
    `);
   };
  }
@@ -95,7 +114,8 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
  let fitted='';
  function journey(p,w,h,focus,verse){
   if(fitted!==w+','+h){fitCourt(w,h);fitted=w+','+h}
-  bloom.value=inlay?-.12+1.57*s(.777,.827,p):-.12+1.57*s(petals?.752:soft?.781:.779,petals?.793:soft?.811:.836,p);
+  waveTime.value=p;
+  bloom.value=river?-.12+1.57*s(.78,.814,p):inlay?-.12+1.57*s(.777,.827,p):-.12+1.57*s(petals?.752:soft?.781:.779,petals?.793:soft?.811:.836,p);
   const lift=s(inlay?.869:stitched?.847:.817,.987,p),down=s(.566,.729,p),land=s(.713,.79,p);
   const arrive=s(.517,inlay?.779:.791,p),travel=-2.5+18*s(.04,.633,p)-3.3*(1-s(.46,1,aspect))*s(.18,.365,p)*(1-s(.44,.64,p));
   const depth=travel+(-flowerZ-.05-travel)*arrive;

@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false){
+export async function build(canvas,hybrid=false,stitched=false){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -52,6 +52,21 @@ export async function build(canvas,hybrid=false){
  const map=hall.attributes.uv;
  for(let i=0;i<map.count;i++)map.setXY(i,.5+(map.getX(i)-.5)*40/18,Math.max(-.25,Math.min(1.17,map.getY(i)*2-.6)));
  const facade=mesh(hall,new T.MeshBasicMaterial({map:court,side:T.DoubleSide}));
+ // Project neighbouring paving across the flower until the drop meets it.
+ const bloom={value:0};
+ if(stitched){
+  facade.material.onBeforeCompile=shader=>{
+   shader.uniforms.bloom=bloom;
+   shader.fragmentShader='uniform float bloom;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    vec2 offset=(vMapUv-vec2(.499,.224))/vec2(.125,.059);
+    float radius=length(offset);
+    vec4 carved=texture2D(map,vMapUv);
+    vec4 paving=texture2D(map,vMapUv+vec2(.254,0.));
+    float hide=(1.-smoothstep(.99,1.23,radius))*smoothstep(bloom-.15,bloom+.1,radius);
+    diffuseColor*=mix(carved,paving,hide);
+   `);
+  };
+ }
  // Project the artwork back onto the curved wall and paving from the last
  // camera position. At the handoff its pixels coincide with the clickable court.
  const floor=-1.65, finish=-22, flowerZ=finish-9*.15/.276;
@@ -72,7 +87,8 @@ export async function build(canvas,hybrid=false){
  let fitted='';
  function journey(p,w,h,focus,verse){
   if(fitted!==w+','+h){fitCourt(w,h);fitted=w+','+h}
-  const lift=s(.817,.987,p),down=s(.566,.729,p),land=s(.713,.79,p);
+  bloom.value=-.12+1.57*s(.779,.836,p);
+  const lift=s(stitched?.847:.817,.987,p),down=s(.566,.729,p),land=s(.713,.79,p);
   const arrive=s(.517,.791,p),travel=-2.5+18*s(.04,.633,p)-3.3*(1-s(.46,1,aspect))*s(.18,.365,p)*(1-s(.44,.64,p));
   const depth=travel+(-flowerZ-.05-travel)*arrive;
   const fov=2*Math.atan(innerHeight/h*1.65/2.7);

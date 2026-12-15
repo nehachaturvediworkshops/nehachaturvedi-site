@@ -220,6 +220,27 @@ fibres.setAttribute('aria-hidden','true');
 passage.after(fibres);
 let threads;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
+const stitched=new URLSearchParams(location.search).has('stitch')&&!still.matches;
+if(stitched){
+ document.body.classList.add('stitched');
+ const trace=svgNode($('gate'),'svg',{viewBox:'0 0 420 516',class:'tracing','aria-hidden':'true'});
+ // Two pencil lines work up from the jambs. The vine branches follow the pen.
+ for(const side of [0,1]){
+  const half=svgNode(trace,'g',{transform:side?'translate(420 0) scale(-1 1)':''});
+  const pen=(d,start,duration,weight=1.05)=>svgNode(half,'path',{d,pathLength:1,'stroke-width':weight,style:'--start:'+(start+.105*side)+'s;--duration:'+duration+'s'});
+  pen('M78 515 Q77 383 78 245 C78 148 133 88 210 55',0,1.47,1.55);
+  pen('M82 515 L82 243 Q82 118 210 59',.16,1.51,.65);
+  const stem=pen('M40 515 C44 445 38 350 41 252 C42 146 80 50 210 12',.17,1.76,1.55);
+  const length=stem.getTotalLength();
+  for(let j=0;j<19;j++){
+   const t=.034+j*.051,pt=stem.getPointAtLength(length*t),next=stem.getPointAtLength(length*t+1);
+   const angle=Math.atan2(next.y-pt.y,next.x-pt.x)*180/Math.PI+(j%2?42:-42);
+   const start=.24+1.69*(.5-Math.asin(1-2*t)/Math.PI);
+   const leaf=pen('M0 0 Q10 -11 27 0 Q14 10 0 0 M1 0 L19 -.6',start,.33,.86);
+   leaf.setAttribute('transform','translate('+pt.x+' '+pt.y+') rotate('+angle+')');
+  }
+ }
+}
 function weaveTargets(W,H){
  const ends=[[],[]];
  if(!frostOn)return ends;
@@ -381,7 +402,7 @@ function texture(url){
 }
 const arches=texture('courtyard.webp');
 function reflect(p){
- const ripple=ramp(p,.72,.88);
+ const ripple=stitched?ramp(p,.78,.902):ramp(p,.72,.88);
  water.clearRect(0,0,512,512);
  // Sample horizontal bands to refract the arches across the moving wave.
  for(let y=0;y<512;y+=2){
@@ -449,7 +470,7 @@ const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
@@ -481,9 +502,9 @@ function reveal(p){
  mark.style.opacity=smooth(p,.518,.563)*(1-smooth(p,.908,.986));
  mark.style.transform='scale('+width/size+','+height/size+')';
  if(spatialRender){
-  const join=smooth(p,.746,.805);
+  const join=stitched?smooth(p,.78,.832):smooth(p,.746,.805);
   const target=tracked||{width:size,height:size,y:h*.5};
-  mark.style.top=h*.46+(target.y-h*.46)*join+'px';
+  mark.style.top=h*.46+(target.y-h*.46)*(stitched?smooth(p,.765,.79):join)+'px';
   mark.style.transform='scale('+(1+(target.width/size-1)*join)+','+(1+(target.height/size-1)*join)+')';
   mark.style.opacity=smooth(p,.518,.563)*(1-smooth(p,.83,.922));
  }
@@ -491,6 +512,12 @@ function reveal(p){
  drop.style.opacity=.97-.09*land-.35*smooth(p,.81,.915);
  mark.style.setProperty('--ring',land);
  mark.style.setProperty('--wash',smooth(p,.761,.86));
+ if(stitched){
+  const echo=smooth(p,.743,.796);
+  drop.style.opacity=echo*(.91-.55*smooth(p,.799,.844));
+  drop.style.filter='blur('+(4-3.75*echo)+'px)';
+  mark.style.setProperty('--ring',smooth(p,.78,.838));
+ }
  reflect(p);
 }
 function drawPath(raw){

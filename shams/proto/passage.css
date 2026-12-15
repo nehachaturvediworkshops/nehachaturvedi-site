@@ -101,3 +101,25 @@ body.rising #wall:after{animation:daybreak 2.5s ease both}
 
 /* Shadowed grain along the outer rails of the loom. */
 #vloom:before{content:"";position:absolute;inset:0;opacity:var(--rail,0);background:repeating-linear-gradient(91deg,#270f0966 0px,transparent 2px,#93613d33 5px,transparent 9px),linear-gradient(90deg,#321a11,#875831 3%,#31190e 6%,transparent 10% 90%,#31190e 94%,#875831 97%,#321a11);mask-image:linear-gradient(90deg,black 3%,transparent 10% 90%,black 97%)}
+
+/* A diagonal ply catches light along the woven lines. */
+@supports (background-clip:text) {
+ .stitched .wrow .txt>span{
+   background:repeating-linear-gradient(119deg,#fff5cd 0 .9px,#d8ad60 1.5px,#ffefbc 2.4px,#ac813e 3.1px,#fff0be 4px);
+   background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+   text-shadow:none;filter:drop-shadow(.4px 1px .45px #422608) drop-shadow(0 2px 2px #041711);
+   -webkit-text-stroke:.16px #ffe8a688;
+ }
+ .stitched .wrow .txt .en{opacity:.89}
+}
+.stitched .orb{backdrop-filter:contrast(1.17) brightness(1.08);background:radial-gradient(ellipse at 33% 24%,#fff8 0,transparent 12%,#ffffff06 43%,#32160938 73%,#fff6cf70 89%,transparent)}
+.stitched .orb:after{box-shadow:inset 0 -.055em .08em #fff6ca99,inset 0 .045em .075em #37190855}
+.stitched .gate .tracing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;fill:none;stroke:#ffd987;stroke-linecap:round;stroke-linejoin:round}
+.stitched .gate .tracing path{stroke-dasharray:1;stroke-dashoffset:1;animation:inscribe var(--duration) var(--start) ease-in-out forwards}
+.stitched .gate .tracing{animation:retire .68s 2.35s forwards}
+.stitched .gate .vine{animation:embroidery 2.1s .81s cubic-bezier(.35,.07,.38,1) both}
+.stitched .gate.open .vine{animation:none}
+.stitched .gate.open .tracing{display:none}
+@keyframes inscribe{to{stroke-dashoffset:0}}
+@keyframes retire{to{opacity:0}}
+@keyframes embroidery{from{clip-path:inset(100% 0 0);opacity:.15}to{clip-path:inset(0);opacity:1}}

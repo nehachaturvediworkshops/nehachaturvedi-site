@@ -62,11 +62,12 @@ function paintTunnel(p){
  const wet=ramp(p,.29,.41);
  const pixels=surface.data, advance=travel(p), warmth=ramp(p,.54,.647), glow=1-.84*ramp(p,.4,.56);
  const {width:w,height:h}=surface;
- const first=smooth(p,.242,.313)*(1-smooth(p,.412,.486));
- const second=smooth(p,.31,.375)*(1-smooth(p,.488,.544));
+ const first=.72*smooth(p,.219,.284)*(1-smooth(p,.475,.524));
+ const turn=smooth(p,.34,.392), turnRight=smooth(p,.373,.427);
+ const second=.72*smooth(p,.263,.313)*(1-smooth(p,.49,.534));
  const verse=frostOn&&(first||second);
  if(verse&&!inscriptions)engrave(w,h);
- const near=(advance-travel(.345))/174,far=(advance-travel(.425))/174;
+ const near=(advance-travel(.307+.135*turn))/174,far=(advance-travel(.338+.12*turnRight))/174;
  for(let i=0,j=0;i<angles.length;i++,j+=4){
   const r=radii[i], z=depths[i], u=angles[i];
   const k=4*((u+1024&1023)+1024*(z*174+advance&1023));
@@ -90,9 +91,11 @@ function paintTunnel(p){
    const y=Math.floor((left?256:768)+angle*(w<h?2.22:2.86));
    if(visible&&x>2&&x<1535&&Math.abs(angle*(w<h?2.22:2.86))<253){
     const a=(1536*y+x)*4+3;
-    const ink=inscriptions[a]/255;
-    const lip=inscriptions[a-4*1536*3-8]/255;
-    const relief=visible*clamp((r-.29)*6)*(1-haze*.68);
+    const t=left?turn:turnRight;
+    const strokes=inscriptions[t<.5?0:1];
+    const ink=strokes[a]/255;
+    const lip=strokes[a-4*1536*3-8]/255;
+    const relief=visible*Math.abs(2*t-1)*clamp((r-.29)*6)*(1-haze*.68);
     const gleam=ink*relief*(.73+.22*mask+.07*rock/100);
     const base=(1-gleam)*(1-.84*lip*relief);
     pixels[j]=pixels[j]*base+gleam*249;
@@ -117,43 +120,55 @@ const bend=svgNode(passage.parentNode,'svg',{id:'verseBend','aria-hidden':'true'
 const frostOn=new URLSearchParams(location.search).get('frost')!=='off';
 // The lettering lives in the tunnel material. Bake the strokes at a reference
 // viewpoint, then recover that point for each ray using the moss's depth.
-const lines=['Two roads diverged in a yellow wood,','And sorry I could not travel both','And be one traveler, long I stood','And looked down one as far as I could'];
+const stanzas=[
+ ['Two roads diverged in a yellow wood,','And sorry I could not travel both','And be one traveler, long I stood','And looked down one as far as I could','To where it bent in the undergrowth;'],
+ ['Then took the other, as just as fair,','And having perhaps the better claim,','Because it was grassy and wanted wear;','Though as for that the passing there','Had worn them really about the same,']
+];
+const poet=document.createElement('div');
 if(frostOn){
+ poet.id='poet';
+ poet.innerHTML='<em>The Road Not Taken</em> · Robert Frost';
+ passage.parentNode.append(poet);
  passage.setAttribute('role','img');
- passage.setAttribute('aria-label',lines.join(' ')+'. Robert Frost, The Road Not Taken');
+ passage.setAttribute('aria-label',stanzas.flat().join(' '));
 }
 let inscriptions;
 function travel(p){
  return 1220*Math.min(p,.235)+175*clamp(p-.235,0,.285)+
   1050*clamp(p-.52,0,.095)+235*Math.max(0,p-.615);
 }
-// Each row wraps around a small angular band of the cylinder. The horizontal
-// coordinate is distance down the passage, shared with the lichen texture.
 function engrave(w,h){
- const sheet=document.createElement('canvas');
- sheet.width=1536;sheet.height=1024;
- const pen=sheet.getContext('2d');
- pen.fillStyle='white';pen.textAlign='center';
- const narrow=w<h;
- const phrases=narrow?
- [['Two roads','diverged in a','yellow wood,','And sorry I','could not','travel both'],
- ['And be one','traveler, long','I stood','And looked','down one as','far as I could']]:
- [['Two roads diverged','in a yellow wood,','And sorry I could','not travel both'],
- ['And be one traveler,','long I stood','And looked down one','as far as I could']];
- phrases.forEach((wall,side)=>{
-  const gap=narrow?61:70;
-  wall.forEach((line,j)=>{
-   pen.font='italic '+(narrow?55:61)+'px Cardo,Georgia,serif';
-   pen.save();
-   pen.translate(768,side*512+268+(j-(wall.length-1)*.5)*gap);
-   pen.scale((line.length<10?965:1250)/pen.measureText(line).width,1);
-   pen.fillText(line,0,0);
-   pen.restore();
+ inscriptions=stanzas.map(stanza=>{
+  const sheet=document.createElement('canvas');
+  sheet.width=1536;sheet.height=1024;
+  const pen=sheet.getContext('2d');
+  pen.fillStyle='white';pen.textAlign='center';
+  const narrow=w<h;
+  const split=line=>{
+   const words=line.split(' '), n=narrow?3:2;
+   if(line==='And be one traveler, long I stood')return narrow?['And be one','traveler, long','I stood']:['And be one traveler,','long I stood'];
+   const cuts=[];
+   for(let i=1;i<n;i++){
+    const target=line.length*i/n;
+    let k=1;
+    while(k<words.length-1&&words.slice(0,k).join(' ').length<target-2)k++;
+    cuts.push(k);
+   }
+   return [...cuts,words.length].map((k,j)=>words.slice(j?cuts[j-1]:0,k).join(' ')).filter(Boolean);
+  };
+  [stanza.slice(0,2),stanza.slice(2)].forEach((part,side)=>{
+   const rows=part.flatMap(split),gap=Math.min(75,460/rows.length);
+   rows.forEach((line,j)=>{
+    pen.font='italic '+gap*.84+'px Cardo,Georgia,serif';
+    pen.save();
+    pen.translate(768,side*512+256+gap*(.31+j-(rows.length-1)*.5));
+    pen.scale(Math.min(4,1270/pen.measureText(line).width),1);
+    pen.fillText(line,0,0);
+    pen.restore();
+   });
   });
+  return pen.getImageData(0,0,1536,1024).data;
  });
- pen.font='italic 34px Georgia,serif';
- pen.save();pen.translate(768,996);pen.scale(3,1);pen.fillText('Robert Frost',0,0);pen.restore();
- inscriptions=pen.getImageData(0,0,1536,1024).data;
 }
 document.fonts.ready.then(()=>{inscriptions=null;if(typeof drawWalk==='function')drawWalk()});
 const strands=wrows.map(row=>({
@@ -227,6 +242,29 @@ function reflect(p){
  water.restore();
  water.globalAlpha=1;
 }
+// Sample the actual lettering so drops start on the strokes and return to the O.
+const beads=[];
+for(const path of mark.querySelectorAll('svg path')){
+ const hand=path.closest('.hand'), count=hand?62:44;
+ const length=path.getTotalLength();
+ for(let i=0;i<count;i++){
+  const point=path.getPointAtLength(length*i/count);
+  const dot=document.createElement('i');
+  dot.className='seed';
+  dot.style.width=(.018+.024*((i*17)%13)/12)+'em';
+  mark.append(dot);
+  const x=hand?-2.21+point.x*1.63/220:.46+point.x/100;
+  const y=hand?-.26+point.y*1.63/220:-.52+point.y/100;
+  beads.push({x,y,dot,phase:(i*7%23)/23});
+ }
+}
+function melt(p){
+ for(const {x,y,dot,phase} of beads){
+  const t=smooth(p,.65+phase*.027,.727+phase*.015);
+  dot.style.opacity=Math.sin(Math.PI*t)**.55;
+  dot.style.transform='translate('+(x*(1-t))+'em,'+(y*(1-t)+(.12+phase*.26)*Math.sin(t*Math.PI))+'em)';
+ }
+}
 function reveal(p){
  const w=passage.clientWidth,h=passage.clientHeight;
  const land=smooth(p,.725,.805), up=smooth(p,.824,.987);
@@ -247,10 +285,11 @@ function reveal(p){
  const width=size+(W*.244*sx-size)*land,height=size+(H*.093*sy-size)*land;
  mark.style.top=(h*.46+(y-h*.46)*land)+'px';
  mark.style.setProperty('--unit',size+'px');
- const release=smooth(p,.661,.728);
+ const release=smooth(p,.655,.694);
+ melt(p);
  mark.style.setProperty('--release',release);
  mark.style.setProperty('--script',1-smooth(p,.585,.63));
- mark.style.setProperty('--drift',release*Math.min(w*.35,330)+'px');
+ mark.style.setProperty('--petal',1-smooth(p,.59,.645));
  mark.style.setProperty('--draw',1-smooth(p,.537,.598));
  mark.style.setProperty('--letters',1-release);
  mark.style.opacity=smooth(p,.52,.56)*(1-smooth(p,.872,.949));
@@ -266,6 +305,7 @@ function drawPath(raw){
  const d=raw*4.34;
  const p=d<1.56?d/3.25:d<3.46?.48+(d-1.56)*.25/1.90:.73+(d-3.46)*.27/.88;
  const grow=ramp(p,.09,.33);
+ if(frostOn)poet.style.opacity=smooth(p,.20,.264)*(1-smooth(p,.427,.51));
  bendCloth(p);
  $('vloom').style.opacity=.12+.88*ramp(scrollY/innerHeight,.4,2.13);
  $('vloom').style.transform='scale('+(1+p*.65)+')';

@@ -360,6 +360,7 @@ function disperse(p,W,H,t){
 addEventListener('resize',()=>threads=null);
 document.fonts.ready.then(()=>threads=null);
 const drifting=petals&&new URLSearchParams(location.search).has('mist');
+const inlay=drifting&&new URLSearchParams(location.search).has('inlay');
 const mist=document.createElement('canvas');
 mist.className='vapour';mist.width=300;mist.height=180;
 mist.setAttribute('aria-hidden','true');passage.after(mist);
@@ -422,7 +423,8 @@ function texture(url){
  c.width=c.height=512;
  const g=c.getContext('2d');
  im.onload=()=>{
-  g.translate(0,512);g.scale(1,-1);g.drawImage(im,467,297,340,258,0,0,512,512);
+  g.translate(0,512);g.scale(1,-1);if(inlay)g.drawImage(im,455,306,222,204,0,0,512,512);
+  else g.drawImage(im,467,297,340,258,0,0,512,512);
   if(typeof drawWalk==='function')drawWalk();
  };
  im.src=url;
@@ -473,6 +475,10 @@ if(soft){
   upper.setAttribute('d','M50 0 A50 50 0 0 1 44.3 23');
   outline.lastElementChild.setAttribute('d','M44.3 23 A50 50 0 0 1 -50 0');
  }
+ if(inlay){
+  // Follow the loop straight through its crossing, with no pen lift.
+  mark.querySelector('.silk path').setAttribute('d','M4 52 C10 38 17 32 26 34 C45 39 66 35 78 19 C50 3 19 13 26 34 C32 50 78 43 76 72 C74 99 32 102 15 83 Q5 70 -1.7 75');
+ }
  mark.querySelector('.silk').style.overflow='visible';
 }
 const strokes=[...mark.querySelectorAll('svg path')].map((path,k)=>{
@@ -493,7 +499,20 @@ const strokes=[...mark.querySelectorAll('svg path')].map((path,k)=>{
 function melt(p){
  const orbit=k=>k===1||k===2||(soft&&k===3);
  strokes.forEach(({path,samples},k)=>{
-  const drawn=petals&&orbit(k)?smooth(p,[0,.605,.586,.609][k],[0,.655,.609,.655][k]):soft?smooth(p,[.571,.606,.579,.61,.571][k],[.607,.664,.643,.657,.611][k]):orbit(k)?smooth(p,.609,.664):smooth(p,.571,.611);
+  const drawn=inlay&&orbit(k)?smooth(p,[0,.606,.576,.611][k],[0,.654,.61,.654][k]):petals&&orbit(k)?smooth(p,[0,.605,.586,.609][k],[0,.655,.609,.655][k]):soft?smooth(p,[.571,.606,.579,.61,.571][k],[.607,.664,.643,.657,.611][k]):orbit(k)?smooth(p,.609,.664):smooth(p,.571,.611);
+  if(inlay){
+   const fade=smooth(p,orbit(k)?.743:.712,orbit(k)?.805:.813);
+   path.style.strokeDashoffset=1-drawn;
+   path.style.opacity=drawn?(1-fade)*(orbit(k)?.7:1):0;
+   if(k===4)path.style.strokeWidth='2.05';
+   for(const {x,y,dot,t} of samples){
+    const q=smooth(p,.72+.038*t,.811+.012*t);
+    dot.style.opacity=.46*Math.sin(q*Math.PI)*(orbit(k)?.45:1);
+    const r=Math.hypot(x,y),distance=1+(.39/r-1)*q*q;
+    dot.style.transform='translate('+x*distance+'em,'+(y*distance+.06*Math.sin(q*Math.PI))+'em)';
+   }
+   return;
+  }
   const lost=orbit(k)?smooth(p,.681,.726):smooth(p,.664,.701);
   path.style.strokeDashoffset=drawn<1?1-drawn:-lost;
   path.style.opacity=drawn>0&&lost<1?(soft&&orbit(k)?.74:1):0;
@@ -513,7 +532,7 @@ const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
@@ -558,7 +577,7 @@ function reveal(p){
  mark.style.setProperty('--wash',smooth(p,.761,.86));
  if(soft&&spatialRender){
   // A pinned contact point, a short compression, then damped capillary recoil.
-  const contact=.79,fall=smooth(p,.736,contact);
+  const contact=inlay?.78:.79,fall=smooth(p,inlay?.722:.736,contact);
   if(!landed&&p>=contact){
    landed=true;
    if(p<.854&&!still.matches){
@@ -569,8 +588,8 @@ function reveal(p){
     ],{duration:590,easing:'ease-out'});
    }
   }
-  const settle=smooth(p,contact,.829),tilt=smooth(p,.844,.929);
-  const sizeFactor=1-.21*fall-.11*settle;
+  const settle=smooth(p,contact,.829),tilt=smooth(p,inlay?.873:.844,.929);
+  const sizeFactor=inlay?1-.12*fall-.04*settle:1-.21*fall-.11*settle;
   const stretch=Math.sin(fall*Math.PI)*.105;
   const sx=sizeFactor*(1-stretch*.52+.085*settle);
   const sy=sizeFactor*(1+stretch-.13*settle)*(1-.58*tilt);
@@ -582,8 +601,8 @@ function reveal(p){
   mark.style.setProperty('--contact',smooth(p,.775,.792)*(1-tilt));
  }
  if(stitched){
-  const echo=smooth(p,.743,.796);
-  drop.style.opacity=soft?echo*(.73-.45*smooth(p,.792,.833)):echo*(.91-.55*smooth(p,.799,.844));
+  const echo=inlay?smooth(p,.823,.852):smooth(p,.743,.796);
+  drop.style.opacity=inlay?echo*.84:soft?echo*(.73-.45*smooth(p,.792,.833)):echo*(.91-.55*smooth(p,.799,.844));
   drop.style.filter='blur('+(4-3.75*echo)+'px)';
   mark.style.setProperty('--ring',soft?.26*land:smooth(p,.78,.838));
  }
@@ -655,7 +674,7 @@ function drawPath(raw){
    if(material)moisture(p,travel(p));
    condense(p,surface.width,surface.height);
   }else ctx.clearRect(0,0,passage.width,passage.height);
-  if(petals)embroider(p,passage.clientWidth,passage.clientHeight);
+  if(petals&&!inlay)embroider(p,passage.clientWidth,passage.clientHeight);
  }else if(grow>0&&p<.771)paintTunnel(p);
  reveal(p);
 }

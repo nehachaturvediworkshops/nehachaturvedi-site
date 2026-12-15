@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false){
+export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -61,6 +61,14 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
     vec2 offset=(vMapUv-vec2(.499,.224))/vec2(.125,.059);
     float radius=length(offset);
     vec4 carved=texture2D(map,vMapUv);
+    ${inlay?`
+      // Expand the real carving from the contact point, preserving the outer paving.
+      float scale=.24+.76*smoothstep(-.12,1.34,bloom);
+      if(radius<scale*1.22){
+       vec2 source=vec2(.499,.224)+offset*vec2(.125,.059)/scale;
+       carved=mix(carved,texture2D(map,source),1.-smoothstep(.94,1.22,radius/scale));
+      }
+    `:''}
     vec4 paving=texture2D(map,vMapUv+vec2(.254,0.));
     float hide=(1.-smoothstep(.99,1.23,radius))*smoothstep(bloom-.15,bloom+.1,radius);
     diffuseColor*=mix(carved,paving,hide);
@@ -87,9 +95,9 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
  let fitted='';
  function journey(p,w,h,focus,verse){
   if(fitted!==w+','+h){fitCourt(w,h);fitted=w+','+h}
-  bloom.value=-.12+1.57*s(petals?.752:soft?.781:.779,petals?.793:soft?.811:.836,p);
-  const lift=s(stitched?.847:.817,.987,p),down=s(.566,.729,p),land=s(.713,.79,p);
-  const arrive=s(.517,.791,p),travel=-2.5+18*s(.04,.633,p)-3.3*(1-s(.46,1,aspect))*s(.18,.365,p)*(1-s(.44,.64,p));
+  bloom.value=inlay?-.12+1.57*s(.777,.827,p):-.12+1.57*s(petals?.752:soft?.781:.779,petals?.793:soft?.811:.836,p);
+  const lift=s(inlay?.869:stitched?.847:.817,.987,p),down=s(.566,.729,p),land=s(.713,.79,p);
+  const arrive=s(.517,inlay?.779:.791,p),travel=-2.5+18*s(.04,.633,p)-3.3*(1-s(.46,1,aspect))*s(.18,.365,p)*(1-s(.44,.64,p));
   const depth=travel+(-flowerZ-.05-travel)*arrive;
   const fov=2*Math.atan(innerHeight/h*1.65/2.7);
   const tunnelFov=aspect<1?1.56:1.1;

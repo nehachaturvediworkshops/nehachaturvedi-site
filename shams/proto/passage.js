@@ -359,6 +359,7 @@ function disperse(p,W,H,t){
 }
 addEventListener('resize',()=>threads=null);
 document.fonts.ready.then(()=>threads=null);
+const drifting=petals&&new URLSearchParams(location.search).has('mist');
 const mist=document.createElement('canvas');
 mist.className='vapour';mist.width=300;mist.height=180;
 mist.setAttribute('aria-hidden','true');passage.after(mist);
@@ -369,7 +370,7 @@ let seeded=false;
 function fog(p){
  const dense=smooth(p,.135,.239)*(1-smooth(p,.237,.385));
  const trail=smooth(p,.175,.29)*(1-smooth(p,.386,.595));
- const amount=(spatialRender?dense*.39+trail*.25+.23*smooth(p,.48,.565)*(1-smooth(p,.608,.71)):dense*.94+trail*.32)*(reading()?.18:1);
+ const amount=(spatialRender?dense*(drifting?.61:.39)+trail*(drifting?.33:.25)+.23*smooth(p,.48,.565)*(1-smooth(p,.608,.71)):dense*.94+trail*.32)*(reading()?.18:1);
  if(!seeded&&material){
   banks.forEach((canvas,n)=>{
    const air=canvas.getContext('2d'), img=air.createImageData(300,180);
@@ -378,7 +379,7 @@ function fog(p){
     const a=material[4*((y*4+n*201)*1024+x*3)+2];
     const b=material[4*((y*2+300)*1024+x+411)+2];
     img.data[i]=238;img.data[i+1]=232;img.data[i+2]=211;
-    img.data[i+3]=Math.min(244,55+.56*a+.28*b);
+    img.data[i+3]=drifting?Math.min(248,Math.max(0,1.12*a+.53*b-67)):Math.min(244,55+.56*a+.28*b);
    }
    air.putImageData(img,0,0);
   });
@@ -512,7 +513,7 @@ const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});

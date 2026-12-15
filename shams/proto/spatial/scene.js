@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false){
+export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -101,7 +101,7 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
   cam.updateMatrixWorld();
   fog.density=.093+.12*s(.155,.26,p)*(1-s(.265,.39,p))+.112*s(.44,.575,p);
   fog.density*=1-s(.637,.779,p);
-  fog.color.set(0x365039).lerp(new T.Color(0xe2debc),s(.065,.235,p)).lerp(new T.Color(0xb88558),s(.49,.704,p));
+  fog.color.set(0x365039).lerp(new T.Color(drifting?0x9eaa91:0xe2debc),s(.065,.235,p)).lerp(new T.Color(0xb88558),s(.49,.704,p));
   uniforms.fogK.value=fog.density;uniforms.clock.value=p;
   screen.visible=cloth.visible=loom.visible=lens.visible=logo.visible=beads.visible=false;
   tunnel.visible=p<.767;

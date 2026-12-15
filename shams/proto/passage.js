@@ -88,40 +88,43 @@ function svgNode(parent,name,attrs){
  return el;
 }
 const bend=svgNode(passage.parentNode,'svg',{id:'verseBend','aria-hidden':'true'});
-const strands=wrows.map((row,i)=>{
- const group=svgNode(bend,'g',{});
- const path=svgNode(group,'path',{id:'line'+i,fill:'none',stroke:'#edc26e','stroke-opacity':'.45'});
- const words=[...row.querySelectorAll('.hi,.en')].map((source,j)=>{
-  const text=svgNode(group,'text',{'text-anchor':'middle',fill:j?'#f2d597':'#fff4d3'});
-  const run=svgNode(text,'textPath',{href:'#line'+i,startOffset:'50%'});
-  run.textContent=source.textContent;
-  return {source,text};
- });
- return {row,path,group,words};
-});
+const frostOn=new URLSearchParams(location.search).get('frost')!=='off';
+const frost=document.createElement('aside');
+frost.id='frost';
+frost.innerHTML='<p>Two roads diverged in a yellow wood,<br>And sorry I could not travel both</p><p>And be one traveler, long I stood<br>And looked down one as far as I could</p><small>Robert Frost · The Road Not Taken</small>';
+if(frostOn)passage.parentNode.append(frost);
+const strands=wrows.map(row=>({
+ row,text:row.querySelector('.txt'),thread:row.querySelector('.weft'),
+ path:svgNode(bend,'path',{fill:'none',stroke:'#edc26e','stroke-opacity':'.55'})
+}));
 function bendCloth(p){
  const blend=ramp(p,.024,.082);
- if(p>.31)bend.style.visibility="hidden";else bend.style.visibility="visible";
- $('cloth').style.opacity=1-blend;
  $('warp').style.opacity=1-ramp(p,.03,.24);
  bend.style.opacity=blend;
- if(!blend||p>.31)return;
  const W=bend.clientWidth,H=bend.clientHeight;
- const t=ramp(p,.04,.29);
- strands.forEach(({row,path,group,words},i)=>{
+ const t=ramp(p,.04,.29), reach=frostOn?ramp(p,.20,.34):0;
+ strands.forEach(({row,path,text,thread},i)=>{
   const y=row.offsetTop+$('cloth').offsetTop+row.offsetHeight/2;
   const edge=(y-H*.46)*t*.91;
   const mid=y+(H*.46-y)*t*.38;
-  path.setAttribute('d','M0 '+(mid+edge)+' Q'+W/2+' '+(mid-edge)+' '+W+' '+(mid+edge));
-  group.style.opacity=1-ramp(p,.106+i*.019,.193+i*.019);
-  words.forEach(({source,text},j)=>{
-   const font=getComputedStyle(source);
-   text.style.fontFamily=font.fontFamily;
-   text.style.fontStyle=font.fontStyle;
-   text.style.fontSize=parseFloat(font.fontSize)*(1-.32*t)+'px';
-   text.setAttribute('dy',j?'1.15em':'-.15em');
-  });
+  const fade=1-ramp(p,.106+i*.019,.193+i*.019);
+  thread.style.opacity=1-blend;
+  text.style.opacity=fade;
+  text.style.transform='translateY('+(mid-y)+'px) scale('+(1-.26*t)+')';
+  const lead=i===1,tail=i===4;
+  const left=mid+edge+reach*((lead?.41:.46)*H-mid-edge);
+  const right=mid+edge+reach*((tail?.64:.46)*H-mid-edge);
+  path.setAttribute('d','M0 '+left+' Q'+W/2+' '+(mid-edge)+' '+W+' '+right);
+  path.style.opacity=frostOn&&(lead||tail)?1-ramp(p,.33,.47):fade;
  });
+ if(!frostOn)return;
+ const [left,right,credit]=frost.children;
+ left.style.opacity=smooth(p,.255,.317)*(1-smooth(p,.39,.475));
+ right.style.opacity=smooth(p,.337,.398)*(1-smooth(p,.476,.55));
+ credit.style.opacity=smooth(p,.37,.417)*(1-smooth(p,.48,.545));
+ left.style.clipPath='inset(0 '+(100-100*ramp(p,.25,.315))+'% 0 0)';
+ right.style.clipPath='inset(0 0 0 '+(100-100*ramp(p,.333,.397))+'%)';
+ frost.hidden=p<.25||p>.55;
 }
 const drop=$('lens'),court=fork.querySelector('.dr2'),mark=$('signature');
 const smooth=(p,a,b)=>{const t=ramp(p,a,b);return t*t*(3-2*t)};

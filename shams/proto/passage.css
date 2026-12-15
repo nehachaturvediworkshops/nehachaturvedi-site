@@ -34,3 +34,8 @@ body.atroads .room::before{display:none}
 #signature{z-index:3}
 .orb:before{content:'';position:absolute;z-index:1;inset:0;border-radius:50%;background:conic-gradient(#ffe089,#ff957d,#a8beff,#87f7dd,#ffe089);mask-image:radial-gradient(closest-side,transparent 70%,#0008 94%,transparent);mix-blend-mode:screen}
 .orb:after{transform:scale(calc(.35 + var(--ring)*.96));opacity:calc(1 - var(--ring)*.8)}
+#frost{position:absolute;inset:0;pointer-events:none;z-index:1;color:#fff4cf;font:italic clamp(20px,2.2vw,36px)/1.42 Cardo,Georgia,serif;text-shadow:0 1px 3px black,0 0 12px #081500}
+#frost p{position:absolute;top:27%;left:3%;width:44%;margin:0;text-align:left;text-wrap:balance;padding:1em;background:radial-gradient(ellipse,#051506bf,transparent 73%);transform:rotate(-4deg)}
+#frost p+p{left:auto;right:3%;top:52%;text-align:right;transform:rotate(4deg)}
+#frost small{position:absolute;bottom:10%;right:7%;font:12px 'DM Sans',sans-serif;letter-spacing:.08em}
+@media(max-width:760px){#frost p{width:87%;top:18%;padding:.6em}#frost p+p{top:55%}}

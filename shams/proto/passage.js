@@ -222,6 +222,7 @@ let threads;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const stitched=new URLSearchParams(location.search).has('stitch')&&!still.matches;
 const soft=stitched&&new URLSearchParams(location.search).has('soft');
+const petals=soft&&new URLSearchParams(location.search).has('petals');
 if(soft)document.body.classList.add('soft');
 if(stitched){
  document.body.classList.add('stitched');
@@ -313,8 +314,9 @@ function disperse(p,W,H,t){
    const q=smooth(p,.054+.076*seed,.232+.079*seed);
    const arc=Math.sin(q*Math.PI);
    g.globalAlpha=(vertical?.27:.56)*smooth(p,.052,.095)*(1-q);
-   const X=x+q*((side<0?.14:.86)*W-x)+arc*(seed-.5)*W*.13;
-   const Y=y+q*((.31+.31*seed)*H-y);
+   const edge=petals?.012+.19*seed: .14;
+   const X=x+q*((side<0?edge:1-edge)*W-x)+arc*(seed-.5)*W*.13;
+   const Y=y+q*((petals?.09+.82*seed:.31+.31*seed)*H-y);
    const u=(dx*(1-q)+side*dy*arc*.65)*(1-q);
    const v=(dy*(1-q)+dx*arc*(seed-.5))*(1-q);
    g.beginPath();g.moveTo(X-u,Y-v);g.quadraticCurveTo(X+arc*6,Y+arc*(seed-.5)*28,X+u,Y+v);g.stroke();
@@ -327,17 +329,22 @@ function disperse(p,W,H,t){
  }
  for(const {x,y,seed,dest,i,side} of threads){
   const begin=releaseAt(i);
+  if(petals&&(seed*41.17)%1>.38)continue;
   let q=smooth(p,begin+seed*.036,.282+side*.024+i*.003);
   if(soft&&i<3)q*=.24+.76*smooth(p,.015,.225);
   const alpha=smooth(p,begin,begin+.04)*(1-smooth(p,.285+side*.022,.34+side*.026));
   if(!alpha)continue;
   const wave=Math.sin(Math.PI*q);
   const a=W*.5+x*(1-.26*t),b=y+(.46*H-y)*.38*t;
-  const px=a+(W*dest[0]-a)*q,py=b+(H*dest[1]-b)*q+wave*H*(seed-.48)*.105;
-  g.globalAlpha=alpha*(.24+.28*seed);
+  const spread=petals?smooth(p,begin,.20):0;
+  const drift=(seed*17.73+i*.23)%1;
+  const edge=.016+.14*drift;
+  const px=a+(W*dest[0]-a)*q+spread*(W*(side?1-edge:edge)-W*dest[0])*(.52+.48*wave);
+  const py=b+(H*dest[1]-b)*q+wave*H*((petals?drift:seed)-.48)*(petals?.25:.105)+spread*(y-H*.46)*.29;
+  g.globalAlpha=alpha*(.24+.28*seed)*(petals?.68+.45*smooth(p,.01,.155):1);
   // The fragments lengthen and curl like the weft, then close into letter strokes.
   const loosen=soft&&i<3?Math.sin(Math.PI*smooth(p,begin,.155)):0;
-  if(loosen&&seed>.977){
+  if(loosen&&(petals?seed>.98:seed>.977)){
    const sign=side?1:-1;
    g.globalAlpha*=.81;
    g.beginPath();g.moveTo(px,py);
@@ -460,6 +467,11 @@ if(soft){
  upper.setAttribute('d','M48 0 A48 48 0 1 0 -48 0');
  svgNode(outline,'path',{pathLength:1,d:'M42 23 A48 48 0 0 1 -48 0'});
  mark.querySelector('.silk path').setAttribute('d','M2 52 C12 24 42 -2 78 19 C67 34 44 39 24 32 C25 5 61 7 78 19 M24 32 C25 52 79 43 76 72 C73 99 32 102 15 83 Q3 68 -4 75');
+ if(petals){
+  outline.firstElementChild.setAttribute('d','M-60 4 Q-50 3 -50 0 A50 50 0 0 1 50 0');
+  upper.setAttribute('d','M50 0 A50 50 0 0 1 44.3 23');
+  outline.lastElementChild.setAttribute('d','M44.3 23 A50 50 0 0 1 -50 0');
+ }
  mark.querySelector('.silk').style.overflow='visible';
 }
 const strokes=[...mark.querySelectorAll('svg path')].map((path,k)=>{
@@ -480,7 +492,7 @@ const strokes=[...mark.querySelectorAll('svg path')].map((path,k)=>{
 function melt(p){
  const orbit=k=>k===1||k===2||(soft&&k===3);
  strokes.forEach(({path,samples},k)=>{
-  const drawn=soft?smooth(p,[.571,.606,.579,.61,.571][k],[.607,.664,.643,.657,.611][k]):orbit(k)?smooth(p,.609,.664):smooth(p,.571,.611);
+  const drawn=petals&&orbit(k)?smooth(p,[0,.605,.586,.609][k],[0,.655,.609,.655][k]):soft?smooth(p,[.571,.606,.579,.61,.571][k],[.607,.664,.643,.657,.611][k]):orbit(k)?smooth(p,.609,.664):smooth(p,.571,.611);
   const lost=orbit(k)?smooth(p,.681,.726):smooth(p,.664,.701);
   path.style.strokeDashoffset=drawn<1?1-drawn:-lost;
   path.style.opacity=drawn>0&&lost<1?(soft&&orbit(k)?.74:1):0;
@@ -488,7 +500,7 @@ function melt(p){
   if(!lost||p>=.755){for(const {dot} of samples)dot.style.opacity=0;return}
   for(const {x,y,dot,t} of samples){
    const q=smooth(lost,t,1+t*.01)*.32+.68*smooth(p,orbit(k)?.726:.701,.755);
-   dot.style.opacity=still.matches?0:smooth(lost,t,t+.04)*(1-smooth(q,.55,.99));
+   dot.style.opacity=still.matches?0:smooth(lost,t,t+.04)*(1-smooth(q,.55,.99))*(petals&&!orbit(k)?.18:1);
    const theta=Math.atan2(y,x),r=Math.hypot(x,y);
    const radius=r+(.39-r)*q;
    dot.style.transform='translate('+radius*Math.cos(theta)+'em,'+(radius*Math.sin(theta)+.09*Math.sin(Math.PI*q))+'em)';
@@ -500,7 +512,7 @@ const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
@@ -576,13 +588,51 @@ function reveal(p){
  }
  reflect(p);
 }
+// Unpick the two words in short lengths. Each length bends into one petal
+// and follows the projected stone as the camera settles overhead.
+function embroider(p,w,h){
+ if(p<=.664||p>=.813)return;
+ const unit=Math.min(108,w*.14,h*.13);
+ const pin=tracked?smooth(p,.754,.783):0;
+ const centre=.46*h-.43*unit*Math.sin(Math.PI*smooth(p,.736,.79));
+ const cy=centre+pin*((tracked?.y??centre)-centre);
+ const rx=unit*1.18+pin*((tracked?.width??0)*.50-unit*1.18);
+ const ry=unit*1.18+pin*((tracked?.height??0)*.50-unit*1.18);
+ ctx.save();ctx.scale(passage.width/w,passage.height/h);
+ ctx.strokeStyle='#ffe3a6';ctx.lineWidth=1.25;ctx.lineCap='round';
+ ctx.shadowColor='#6e310f';ctx.shadowBlur=2;
+ for(const k of [0,4]){
+  const pts=strokes[k].samples;
+  for(let j=0;j<8;j++){
+   const start=.664+.037*(j+.5)/8;
+   const q=smooth(p,start,.749+.018*(j/8));
+   if(!q)continue;
+   const a=(k===0?1:0)*Math.PI+(j-3.5)*Math.PI/8*(k===0?-1:1);
+   const bend=Math.sin(q*Math.PI);
+   ctx.globalAlpha=(.78-.18*bend)*smooth(p,start,start+.008)*(1-smooth(p,.766,.813));
+   ctx.beginPath();
+   for(let m=0;m<=32;m++){
+    const t=m/32,idx=(j+t)/8*(pts.length-1),n=Math.floor(idx);
+    const u=pts[n],v=pts[Math.min(n+1,pts.length-1)];
+    const x=(u.x+(v.x-u.x)*(idx-n))*unit,y=(u.y+(v.y-u.y)*(idx-n))*unit;
+    const angle=a+.145*Math.sin(2*Math.PI*t);
+    const radius=.26+.74*Math.sin(Math.PI*t)**1.5;
+    const X=w*.5+x*(1-q)+q*rx*radius*Math.cos(angle);
+    const Y=.46*h+(1-q)*y+q*(cy-.46*h+ry*radius*Math.sin(angle))+bend*unit*.37*Math.sin(a+t*.8);
+    ctx.lineTo(X,Y);
+   }
+   ctx.stroke();
+  }
+ }
+ ctx.restore();
+}
 function drawPath(raw){
  // Reserve extra scroll travel for the pause and signature only.
  const d=spatialRender?(raw<5.16/7.35?raw*7.35:5.16+(raw*7.35-5.16)*.88/2.19):raw*6.04;
  const p=d<.65?d/3.25:d<2.56?.2+(d-.65)*.28/1.91:d<5.16?.48+(d-2.56)*.25/2.6:.73+(d-5.16)*.27/.88;
  const grow=smooth(p,.035,.14);
  if(frostOn){
-  const opacity=smooth(p,.269,.325)*(1-smooth(p,.455,.502));
+  const opacity=(petals?smooth(p,.36,.398):smooth(p,.269,.325))*(1-smooth(p,.455,.502));
   poet.style.opacity=opacity;
   poet.hidden=opacity===0;
   if(!opacity){hover=pinned=false;poet.setAttribute('aria-pressed','false')}
@@ -604,6 +654,7 @@ function drawPath(raw){
    if(material)moisture(p,travel(p));
    condense(p,surface.width,surface.height);
   }else ctx.clearRect(0,0,passage.width,passage.height);
+  if(petals)embroider(p,passage.clientWidth,passage.clientHeight);
  }else if(grow>0&&p<.771)paintTunnel(p);
  reveal(p);
 }

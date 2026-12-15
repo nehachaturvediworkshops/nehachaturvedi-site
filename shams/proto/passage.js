@@ -221,18 +221,21 @@ passage.after(fibres);
 let threads;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const stitched=new URLSearchParams(location.search).has('stitch')&&!still.matches;
+const soft=stitched&&new URLSearchParams(location.search).has('soft');
+if(soft)document.body.classList.add('soft');
 if(stitched){
  document.body.classList.add('stitched');
  const trace=svgNode($('gate'),'svg',{viewBox:'0 0 420 516',class:'tracing','aria-hidden':'true'});
  // Two pencil lines work up from the jambs. The vine branches follow the pen.
  for(const side of [0,1]){
   const half=svgNode(trace,'g',{transform:side?'translate(420 0) scale(-1 1)':''});
-  const pen=(d,start,duration,weight=1.05)=>svgNode(half,'path',{d,pathLength:1,'stroke-width':weight,style:'--start:'+(start+.105*side)+'s;--duration:'+duration+'s'});
+  const pen=(d,start,duration,weight=1.05)=>svgNode(half,'path',{d,pathLength:1,'stroke-width':weight,style:'--start:'+((start+.105*side)*(soft?1.64:1))+'s;--duration:'+(duration*(soft?1.64:1))+'s'});
   pen('M78 515 Q77 383 78 245 C78 148 133 88 210 55',0,1.47,1.55);
-  pen('M82 515 L82 243 Q82 118 210 59',.16,1.51,.65);
+  if(!soft)pen('M82 515 L82 243 Q82 118 210 59',.16,1.51,.65);
   const stem=pen('M40 515 C44 445 38 350 41 252 C42 146 80 50 210 12',.17,1.76,1.55);
   const length=stem.getTotalLength();
   for(let j=0;j<19;j++){
+   if(soft&&j%3!==1)continue;
    const t=.034+j*.051,pt=stem.getPointAtLength(length*t),next=stem.getPointAtLength(length*t+1);
    const angle=Math.atan2(next.y-pt.y,next.x-pt.x)*180/Math.PI+(j%2?42:-42);
    const start=.24+1.69*(.5-Math.asin(1-2*t)/Math.PI);
@@ -286,8 +289,16 @@ function unravel(W,H){
  });
  return dots;
 }
+// Let the upper couplet loosen as the shuttle reaches the last rows.
+function threadTime(p){
+ return soft&&p===0?Math.min(0,(scrollY/innerHeight-1.85)*.23):p;
+}
+function releaseAt(i){
+ return soft&&i<3?[-.126,-.072,-.018][i]:.052+i*.011;
+}
 function disperse(p,W,H,t){
- const active=!still.matches&&p>.052&&p<.37;
+ p=threadTime(p);
+ const active=!still.matches&&p>releaseAt(0)&&p<.37;
  fibres.hidden=!active;
  if(!active)return;
  if(!threads)threads=unravel(W,H);
@@ -315,8 +326,9 @@ function disperse(p,W,H,t){
   });
  }
  for(const {x,y,seed,dest,i,side} of threads){
-  const begin=.052+i*.011;
-  const q=smooth(p,begin+seed*.036,.282+side*.024+i*.003);
+  const begin=releaseAt(i);
+  let q=smooth(p,begin+seed*.036,.282+side*.024+i*.003);
+  if(soft&&i<3)q*=.24+.76*smooth(p,.015,.225);
   const alpha=smooth(p,begin,begin+.04)*(1-smooth(p,.285+side*.022,.34+side*.026));
   if(!alpha)continue;
   const wave=Math.sin(Math.PI*q);
@@ -324,7 +336,15 @@ function disperse(p,W,H,t){
   const px=a+(W*dest[0]-a)*q,py=b+(H*dest[1]-b)*q+wave*H*(seed-.48)*.105;
   g.globalAlpha=alpha*(.24+.28*seed);
   // The fragments lengthen and curl like the weft, then close into letter strokes.
-  const tail=wave*(1+seed*6);
+  const loosen=soft&&i<3?Math.sin(Math.PI*smooth(p,begin,.155)):0;
+  if(loosen&&seed>.977){
+   const sign=side?1:-1;
+   g.globalAlpha*=.81;
+   g.beginPath();g.moveTo(px,py);
+   g.bezierCurveTo(px+sign*13*loosen,py-7*loosen,px+sign*17*loosen,py+14*loosen,px+sign*32*loosen,py+Math.sin(seed*730)*8*loosen);
+   g.stroke();continue;
+  }
+  const tail=wave*(1+seed*6+loosen*8);
   g.strokeStyle=q<.65?'#ffdf94':'#f6e9c7';
   g.beginPath();g.moveTo(px,py);
   g.quadraticCurveTo(px+tail*.5,py+wave*(seed-.5)*6,px+(side?1:-1)*(.9+tail),py+tail*(seed-.5));g.stroke();
@@ -376,7 +396,7 @@ function bendCloth(p){
   const mid=y+(H*.46-y)*t*.38;
   const fade=1-ramp(p,.106+i*.019,.193+i*.019);
   thread.style.opacity=1-blend;
-  text.style.opacity=still.matches?fade:1-smooth(p,.052+i*.011,.098+i*.011);
+  text.style.opacity=still.matches?fade:1-smooth(threadTime(p),releaseAt(i),releaseAt(i)+(soft&&i<3?.084:.046));
   text.style.transform='translateY('+(mid-y)+'px) scale('+(1-.26*t)+')';
   const lead=i===1,tail=i===4;
   const left=mid+edge+reach*((lead?.41:.46)*H-mid-edge);
@@ -402,7 +422,7 @@ function texture(url){
 }
 const arches=texture('courtyard.webp');
 function reflect(p){
- const ripple=stitched?ramp(p,.78,.902):ramp(p,.72,.88);
+ const ripple=soft?ramp(p,.79,.87):stitched?ramp(p,.78,.902):ramp(p,.72,.88);
  water.clearRect(0,0,512,512);
  // Sample horizontal bands to refract the arches across the moving wave.
  for(let y=0;y<512;y+=2){
@@ -433,28 +453,38 @@ function reflect(p){
 }
 // Sample the actual lettering so drops start on the strokes and return to the O.
 // A stroke is written, held, then consumed in the same order by water.
+if(soft){
+ // Two tails share the circumference. A single tapered loop forms the petal.
+ const outline=mark.querySelector('.outline');
+ const upper=outline.lastElementChild;
+ upper.setAttribute('d','M48 0 A48 48 0 1 0 -48 0');
+ svgNode(outline,'path',{pathLength:1,d:'M42 23 A48 48 0 0 1 -48 0'});
+ mark.querySelector('.silk path').setAttribute('d','M2 52 C12 24 42 -2 78 19 C67 34 44 39 24 32 C25 5 61 7 78 19 M24 32 C25 52 79 43 76 72 C73 99 32 102 15 83 Q3 68 -4 75');
+ mark.querySelector('.silk').style.overflow='visible';
+}
 const strokes=[...mark.querySelectorAll('svg path')].map((path,k)=>{
  const length=path.getTotalLength(), samples=[];
- const count=[62,48,48,42][k];
+ const count=(soft?[62,48,24,22,52]:[62,48,48,42])[k];
  for(let i=0;i<count;i++){
   const t=i/count,pt=path.getPointAtLength(length*t);
   const dot=document.createElement('i');
   dot.className='seed';
   dot.style.width=(.018+.029*((i*17)%13)/12)+'em';
   mark.append(dot);
-  const x=k===0?-2.21+pt.x*1.63/220:k<3?pt.x/100:.46+pt.x/100;
-  const y=k===0?-.26+pt.y*1.63/220:k<3?pt.y/100:-.52+pt.y/100;
+  const x=k===0?-2.21+pt.x*1.63/220:k<(soft?4:3)?pt.x/100:.46+pt.x/100;
+  const y=k===0?-.26+pt.y*1.63/220:k<(soft?4:3)?pt.y/100:-.52+pt.y/100;
   samples.push({x,y,dot,t});
  }
  return {path,samples};
 });
 function melt(p){
- const orbit=k=>k===1||k===2;
+ const orbit=k=>k===1||k===2||(soft&&k===3);
  strokes.forEach(({path,samples},k)=>{
-  const drawn=orbit(k)?smooth(p,.609,.664):smooth(p,.571,.611);
+  const drawn=soft?smooth(p,[.571,.606,.579,.61,.571][k],[.607,.664,.643,.657,.611][k]):orbit(k)?smooth(p,.609,.664):smooth(p,.571,.611);
   const lost=orbit(k)?smooth(p,.681,.726):smooth(p,.664,.701);
   path.style.strokeDashoffset=drawn<1?1-drawn:-lost;
-  path.style.opacity=drawn>0&&lost<1?1:0;
+  path.style.opacity=drawn>0&&lost<1?(soft&&orbit(k)?.74:1):0;
+  if(soft&&k===4)path.style.strokeWidth='2.05';
   if(!lost||p>=.755){for(const {dot} of samples)dot.style.opacity=0;return}
   for(const {x,y,dot,t} of samples){
    const q=smooth(lost,t,1+t*.01)*.32+.68*smooth(p,orbit(k)?.726:.701,.755);
@@ -465,12 +495,12 @@ function melt(p){
   }
  });
 }
-let spatialRender,tracked;
+let spatialRender,tracked,recoil,landed=false;
 const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
@@ -478,6 +508,7 @@ if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  }).catch(err=>console.warn('Using the original passage',err));
 }
 function reveal(p){
+ if(soft&&p<.773){landed=false;recoil?.cancel()}
  const w=passage.clientWidth,h=passage.clientHeight;
  const land=smooth(p,.725,.805), up=smooth(p,.824,.987);
  const W=court.offsetWidth,H=court.offsetHeight;
@@ -512,11 +543,36 @@ function reveal(p){
  drop.style.opacity=.97-.09*land-.35*smooth(p,.81,.915);
  mark.style.setProperty('--ring',land);
  mark.style.setProperty('--wash',smooth(p,.761,.86));
+ if(soft&&spatialRender){
+  // A pinned contact point, a short compression, then damped capillary recoil.
+  const contact=.79,fall=smooth(p,.736,contact);
+  if(!landed&&p>=contact){
+   landed=true;
+   if(p<.854&&!still.matches){
+    recoil=mark.querySelector('.orb').animate([
+     {transform:'scale(.96,1.06)'},{transform:'scale(1.18,.76)',offset:.15},
+     {transform:'scale(.94,1.08)',offset:.37},{transform:'scale(1.045,.95)',offset:.59},
+     {transform:'scale(.99,1.015)',offset:.8},{transform:'scale(1)'}
+    ],{duration:590,easing:'ease-out'});
+   }
+  }
+  const settle=smooth(p,contact,.829),tilt=smooth(p,.844,.929);
+  const sizeFactor=1-.21*fall-.11*settle;
+  const stretch=Math.sin(fall*Math.PI)*.105;
+  const sx=sizeFactor*(1-stretch*.52+.085*settle);
+  const sy=sizeFactor*(1+stretch-.13*settle)*(1-.58*tilt);
+  const y=tracked?tracked.y:h*.5;
+  const floatY=h*.46-Math.sin(Math.PI*fall)*size*.43;
+  mark.style.top=(floatY+(y-floatY)*fall*fall+size*(sizeFactor-sy)*.38)+'px';
+  mark.style.transform='scale('+sx+','+sy+')';
+  mark.style.opacity=smooth(p,.518,.563)*(1-smooth(p,.868,.948));
+  mark.style.setProperty('--contact',smooth(p,.775,.792)*(1-tilt));
+ }
  if(stitched){
   const echo=smooth(p,.743,.796);
-  drop.style.opacity=echo*(.91-.55*smooth(p,.799,.844));
+  drop.style.opacity=soft?echo*(.73-.45*smooth(p,.792,.833)):echo*(.91-.55*smooth(p,.799,.844));
   drop.style.filter='blur('+(4-3.75*echo)+'px)';
-  mark.style.setProperty('--ring',smooth(p,.78,.838));
+  mark.style.setProperty('--ring',soft?.26*land:smooth(p,.78,.838));
  }
  reflect(p);
 }

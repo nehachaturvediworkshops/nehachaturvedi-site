@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false){
+export async function build(canvas,hybrid=false,stitched=false,soft=false){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -87,7 +87,7 @@ export async function build(canvas,hybrid=false,stitched=false){
  let fitted='';
  function journey(p,w,h,focus,verse){
   if(fitted!==w+','+h){fitCourt(w,h);fitted=w+','+h}
-  bloom.value=-.12+1.57*s(.779,.836,p);
+  bloom.value=-.12+1.57*s(soft?.781:.779,soft?.811:.836,p);
   const lift=s(stitched?.847:.817,.987,p),down=s(.566,.729,p),land=s(.713,.79,p);
   const arrive=s(.517,.791,p),travel=-2.5+18*s(.04,.633,p)-3.3*(1-s(.46,1,aspect))*s(.18,.365,p)*(1-s(.44,.64,p));
   const depth=travel+(-flowerZ-.05-travel)*arrive;

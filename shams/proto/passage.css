@@ -123,3 +123,11 @@ body.rising #wall:after{animation:daybreak 2.5s ease both}
 @keyframes inscribe{to{stroke-dashoffset:0}}
 @keyframes retire{to{opacity:0}}
 @keyframes embroidery{from{clip-path:inset(100% 0 0);opacity:.15}to{clip-path:inset(0);opacity:1}}
+.soft .gate .tracing{animation:retire .95s 3.3s forwards}
+.soft .gate .vine{animation:embroidery 2.45s 1.95s cubic-bezier(.35,.07,.38,1) both}
+.soft .gate.open .vine{animation:none}
+.soft .gate .tracing g{opacity:.84}
+.soft .gate:not(.open) .knob{animation-delay:3.5s}
+.soft .orb{box-shadow:inset .03em -.035em .1em #ffedbe75,0 .08em .11em rgba(43,12,1,calc(.51 * var(--contact,0)))}
+.soft .orb:after{background:radial-gradient(ellipse at 32% 21%,#fff 0 2%,#fff9 5%,transparent 13%),radial-gradient(ellipse at 42% 85%,#fff5b886,transparent 25%);border-color:#ffeac746}
+.soft .orb{transform-origin:50% 85%}

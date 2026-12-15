@@ -19,9 +19,8 @@
 #verseBend{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 3px #041209)}
 #fork{z-index:2}
 body.atroads .room::before{display:none}
-#signature,#mist{position:absolute;pointer-events:none;opacity:0}
-#mist{inset:0;overflow:hidden}
-#mist i,.orb:after{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 29% 21%,#fff 0 3%,#fff8 5%,transparent 15%),radial-gradient(circle at 54% 68%,transparent 40%,#effbff55 75%,#fff9 94%);box-shadow:inset 0 -.06em .08em #ffecac99,0 .05em .14em #0009}
+#signature{position:absolute;pointer-events:none;opacity:0}
+.orb:after{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 29% 21%,#fff 0 3%,#fff8 5%,transparent 15%),radial-gradient(circle at 54% 68%,transparent 40%,#effbff55 75%,#fff9 94%);box-shadow:inset 0 -.06em .08em #ffecac99,0 .05em .14em #0009}
 #signature{top:46%;left:50%;font:var(--unit) Cardo,Georgia,serif;color:#ffebbc;text-shadow:0 2px 12px #130e01;z-index:1}
 #signature span{position:absolute;top:0;line-height:1;opacity:var(--letters)}
 #signature span:first-child{right:.96em;transform:translateY(-52%);font-size:.6em;letter-spacing:.02em}
@@ -30,3 +29,5 @@ body.atroads .room::before{display:none}
 .orb:after{content:'';inset:0;border:1px solid #ffe8bba6}
 #lens{display:block;width:100%;height:100%}
 .dr2 .road b{opacity:var(--titles,0)}
+.orb{overflow:hidden}
+#signature span:last-child{opacity:calc(var(--letters)*var(--s));clip-path:inset(0 0 calc(100% - var(--s)*100%) 0)}

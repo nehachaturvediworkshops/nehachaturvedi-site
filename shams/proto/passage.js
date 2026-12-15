@@ -13,7 +13,7 @@ function project(){
  const ratio=passage.clientWidth/passage.clientHeight;
  const w=Math.round(Math.min(1050,850*ratio)),h=Math.round(w/ratio);
  if(surface&&w===surface.width&&h===surface.height)return;
- passage.width=w; passage.height=h;
+ blocks=null; passage.width=w; passage.height=h;
  surface=ctx.createImageData(w,h);
  angles=new Float32Array(w*h); depths=new Float32Array(w*h); radii=new Float32Array(w*h); lighting=new Float32Array(w*h);
  for(let i=0;i<w*h;i++){
@@ -23,24 +23,84 @@ function project(){
   angles[i]=(a+Math.PI)*1024/(2*Math.PI); depths[i]=1/Math.max(.13,r); radii[i]=r; lighting[i]=.19*Math.sin(a);
  }
 }
+// Project the joints onto a concave wall. Keep the grain shared with the rock.
+let blocks;
+function cutStone(w,h){
+ blocks=new Float32Array(w*h*2);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x, a=(x/w-.5)*2;
+  const curve=1-Math.min(.30,.22*w/h)*a*a;
+  const sample=4*((y%1024)*1024+x%1024);
+  const grain=material[sample+1];
+  const v=(y/h-.49)*curve*7.4+4.1+(grain-81)*.00028;
+  const row=Math.floor(v);
+  const u=(a-.106*a*a*a)*w/h*1.48+(row%2)*.48+.08*Math.sin(row*13)+grain*.00009;
+  const dx=u-Math.round(u),dy=v-Math.round(v);
+  const edge=Math.abs(dx*2.5)<Math.abs(dy)?dx*2.5:dy;
+  blocks[2*i]=Math.abs(edge);
+  blocks[2*i+1]=(.9+.09*Math.sin(row*11+Math.floor(u)*42)+grain*.0016+material[sample]*.0011-.11)
+   *(1-.42*a*a-.15*a)*(edge>0&&edge<.043?1.28:1);
+ }
+}
+// Place beads on the same cylindrical surface as the moss. Each follows
+// a fixed material coordinate as the viewpoint advances through the tunnel.
+function moisture(p,advance){
+ const wet=ramp(p,.29,.42)*(1-ramp(p,.53,.65));
+ if(!wet)return;
+ const {width:w,height:h}=surface;
+ const aspect=Math.min(2.8,1.8*w/h+.85);
+ ctx.save();
+ for(let i=1;i<=840;i++){
+  const theta=i*2.399963, u=Math.floor((theta/(2*Math.PI)%1)*1024);
+  const v=(i*373)%1024, z=((v-advance+1024)%1024)/174;
+  if(z<.6||z>3.4||material[4*(1024*v+u)+2]<110)continue;
+  const a=theta-Math.PI;
+  const r=1/(z*(1+.044*Math.sin(a*5)+.028*Math.cos(a*9)));
+  const x=w*(.5+r*Math.cos(a)/aspect),y=h*(.46+r*Math.sin(a)/1.94);
+  if(x<0||x>w||y<0||y>h)continue;
+  const size=(.65+4.7*(i%11/10)**4)*r*h/750;
+  const run=ramp(p,.35+(i%7)*.02,.56);
+  ctx.save();
+  ctx.translate(x,y+(i%9===0?run*run*size*4:0));
+  ctx.rotate(.45*Math.sin(i));ctx.scale(size,size*(1.06+.26*Math.cos(i)));
+  ctx.globalAlpha=wet*ramp(r,.3,.52)*(.52+.42*Math.sin(i+z*5)**2);
+  if(size>1.6){
+   const sheen=ctx.createRadialGradient(.15,.48,.03,0,0,1.1);
+   sheen.addColorStop(0,'#daffb5');sheen.addColorStop(.45,'#5b923a98');sheen.addColorStop(.84,'#061d12c9');sheen.addColorStop(1,'#efffff66');
+   ctx.fillStyle=sheen;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='#fcffef';ctx.beginPath();ctx.arc(-.31,-.5,size>1.6?.24:.55,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }
+ ctx.restore();
+}
 function paintTunnel(p){
  if(!material)return;
  project();
- const pixels=surface.data, advance=1220*p, warmth=ramp(p,.58,.82), glow=1-.84*ramp(p,.4,.56);
+ if(blocks?.length!==surface.width*surface.height*2)cutStone(surface.width,surface.height);
+ const wet=ramp(p,.29,.41);
+ const pixels=surface.data, advance=1220*Math.min(p,.6)+230*Math.max(0,p-.6), warmth=ramp(p,.54,.647), glow=1-.84*ramp(p,.4,.56);
  for(let i=0,j=0;i<angles.length;i++,j+=4){
   const r=radii[i], z=depths[i], u=angles[i];
   const k=4*((u+1024&1023)+1024*(z*174+advance&1023));
   const leaf=material[k],rock=material[k+1],mask=material[k+2]/255;
-  const moss=clamp((mask+.78-p*1.65)*4);
+  const moss=clamp((mask+.78-p*1.65)*4)*(1-ramp(p,.49,.64));
   const haze=clamp((.49-r+.045*mask)*3.15)**2*glow;
   const light=(.44+.64*clamp(1.4-r)+lighting[i])*(1-haze);
-  const l=leaf*moss*light,s=rock*(1-moss)*light;
-  pixels[j]=l*.69+s*(1+warmth*.6)+haze*255;
-  pixels[j+1]=l+s*(1-warmth*.19)+haze*215;
-  pixels[j+2]=l*.33+s*(.93-warmth*.42)+haze*138;
+  const water=wet*moss*clamp(mask*1.4);
+  const flash=water*clamp((leaf-135)/63)**3*90;
+  const l=leaf*moss*light*(1-.33*water),s=rock*(1-moss)*light;
+  const hewn=clamp((p-.586+.048*r+.045*(mask-.5))*7.8);
+  const seam=clamp((.019-blocks[2*i])*90)*hewn;
+  const stone=(126+(rock*.22+leaf*.05+mask*14-29)*(1-.86*hewn))*blocks[2*i+1]*(1-.8*seam);
+  const base=1-hewn;
+  pixels[j]=(l*.66+s*(1+warmth*.7)+haze*255+flash)*base+stone*1.24*hewn;
+  pixels[j+1]=(l+s*(1-warmth*.21)+haze*215+flash)*base+stone*.53*hewn;
+  pixels[j+2]=(l*.34+s*(.93-warmth*.44)+haze*138+flash)*base+stone*.32*hewn;
   pixels[j+3]=255;
  }
  ctx.putImageData(surface,0,0);
+ moisture(p,advance);
 }
 // Keep each Devanagari line intact so the browser can shape conjuncts.
 const ns='http://www.w3.org/2000/svg';
@@ -98,33 +158,30 @@ vista.onload=()=>{
   const x=(i%n-256)/256,y=((i>>9)-256)/256,r=x*x+y*y;
   if(r>=1) continue;
   const z=Math.sqrt(1-r), factor=255/(.58+.87*z);
-  const idx=4*(Math.floor(384-x*factor)+768*Math.floor(256-y*factor));
+  const idx=4*(Math.floor(384+x*factor)+768*Math.floor(256-y*factor));
   for(let c=0;c<3;c++)image.data[i*4+c]=map[idx+c]*(.48+.46*z)+95*(1-z)**3;
   image.data[i*4+3]=255;
  }
  dest.putImageData(image,0,0);
 };
 vista.src='courtyard.webp';
-Array.from({length:28},(_,i)=>{
- const bead=document.createElement('i'), a=i*2.4, radius=24+i%6*5;
- bead.style.cssText='left:'+(50+Math.cos(a)*radius)+'%;top:'+(46+Math.sin(a)*radius)+'%;width:'+(3+i*7%13)+'px';
- $('mist').append(bead);
- return bead;
-});
 function reveal(p){
- const mark=ramp(p,.48,.57), dive=ramp(p,.68,.91), dissolve=ramp(p,.745,.86);
+ const mark=ramp(p,.50,.59), dive=ramp(p,.68,.91), dissolve=ramp(p,.756,.836);
  const w=passage.clientWidth,h=passage.clientHeight;
  const size=Math.min(110,w*.145,h*.13);
  const radius=size/2+(Math.hypot(w*.5,h*.54)-size/2)*dive**2;
- $('mist').style.opacity=ramp(p,.39,.53)*(1-ramp(p,.64,.81));
- $('mist').style.transform='scale('+(1+.32*ramp(p,.39,.81))+')';
+ drop.style.filter='blur('+(16-10*ramp(p,.59,.74))+'px)';
+ $('signature').style.setProperty('--s',ramp(p,.603,.677));
  $('signature').style.setProperty('--unit',size+'px');
- $('signature').style.opacity=mark*(1-ramp(p,.86,.88));
+ $('signature').style.opacity=mark*(1-ramp(p,.80,.875));
  $('signature').style.transform='scale('+(radius*2/size)+')';
- $('signature').style.setProperty('--letters',1-ramp(p,.685,.75));
+ $('signature').style.setProperty('--letters',ramp(p,.54,.615)*(1-ramp(p,.69,.76)));
  fork.style.opacity=dissolve;
  courtyard.style.setProperty('--titles',ramp(p,.9,.96));
- fork.style.clipPath=dive===1?'none':'circle('+radius+'px at 50% 46%)';
+ const feather=radius*(.12+.52*dive);
+ const mask=dive===1?'none':'radial-gradient(circle at 50% 46%, black '+(radius-feather+feather*dive)+'px,transparent '+(radius+feather)+'px)';
+ fork.style.maskImage=mask;
+ fork.style.webkitMaskImage=mask;
  courtyard.style.transform='scale('+(1+.1*ramp(p,.91,1))+')';
  fork.inert=dive<.98;
 }

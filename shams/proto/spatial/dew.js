@@ -1,0 +1,98 @@
+import * as T from './three.js';
+
+// Refract the frame just drawn, so the droplet samples the moving tunnel
+// and then the paving without exposing the doors ahead of the ripple.
+export function makeDew(renderer,cam,inlayCanvas){
+ const scene=new T.Scene(), group=new T.Group();
+ scene.add(group);
+ const u={view:{value:null},flower:{value:new T.CanvasTexture(inlayCanvas)},size:{value:new T.Vector2()},
+  time:{value:0},petal:{value:0},alpha:{value:0},impact:{value:0}};
+ const body=new T.Mesh(new T.SphereGeometry(1,80,48),new T.ShaderMaterial({
+  uniforms:u,transparent:true,depthWrite:true,
+  vertexShader:`
+   varying vec3 n,eye,local;
+   uniform float time,impact;
+   void main(){
+    vec3 p=position;
+    float ripple=.022*sin(p.x*5.+time)*sin(p.y*4.-time*.75);
+    p*=1.+ripple;
+    p.xz*=1.-.055*p.y;
+    p.z=max(p.z,-1.+impact*.62);
+    local=position;
+    vec4 v=modelViewMatrix*vec4(p,1.);
+    eye=normalize(-v.xyz);
+    n=normalize(normalMatrix*(normal+.028*sin(p.yzx*5.+time)));
+    gl_Position=projectionMatrix*v;
+   }`,
+  fragmentShader:`
+   uniform sampler2D view,flower;
+   uniform vec2 size;
+   uniform float time,petal,alpha,impact;
+   varying vec3 n,eye,local;
+   void main(){
+    vec3 N=normalize(n),E=normalize(eye);
+    vec2 uv=gl_FragCoord.xy/size;
+    float edge=1.-clamp(dot(N,E),0.,1.);
+    vec3 ray=refract(-E,N,1./1.333);
+    vec2 bend=(ray.xy+E.xy)*vec2(size.y/size.x,1.)*(.58-.3*impact);
+    vec3 water=texture2D(view,clamp(uv+bend,.002,.998)).rgb;
+    vec3 sky=texture2D(view,clamp(uv+reflect(-E,N).xy*.23,.002,.998)).rgb;
+    water=mix(water,sky,.08+.65*pow(edge,2.));
+    vec2 q=local.xy*(.91+.28*edge)+.055*sin(local.yx*4.+time);
+    vec4 engraving=texture2D(flower,.5+.5*q);
+    water=mix(water,engraving.rgb,engraving.a*petal*(1.-smoothstep(.52,.93,length(q))));
+    vec3 L=normalize(vec3(-.38+.18*sin(time),.53,.8));
+    float glint=pow(max(0.,dot(N,L)),110.);
+    float caustic=pow(max(0.,dot(N,normalize(vec3(.35,-.8,.52)))),18.);
+    water+=vec3(1.,.97,.81)*(glint*.94+caustic*.33+.42*pow(edge,3.));
+    water*=1.-.23*sin(edge*3.14);
+    gl_FragColor=vec4(water,alpha);
+   }`
+ }));
+ group.add(body);
+ const threads=[0,1].map(i=>{
+  const points=[];
+  for(let k=0;k<=120;k++){
+   const f=k/120,a=(i?-.48:Math.PI)+f*Math.PI*2*(i?-1:1);
+   const z=.42*Math.sin(2*a)+.28,r=Math.sqrt(1-z*z)*1.025;
+   points.push(new T.Vector3(r*Math.cos(a),r*Math.sin(a),z));
+  }
+  const g=new T.TubeGeometry(new T.CatmullRomCurve3(points),120,.023,6,false);
+  const strand=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffefbd,transparent:true}));
+  strand.renderOrder=2;group.add(strand);return strand;
+ });
+ const s=T.MathUtils.smoothstep,origin=new T.Vector2();
+ return (p,t,floor,z)=>{
+  if(!(p>.518&&p<.815))return;
+  const size=renderer.getDrawingBufferSize(u.size.value);
+  const frame=u.view.value;
+  if(!frame||frame.image.width!==size.x||frame.image.height!==size.y){
+   frame?.dispose();u.view.value=new T.FramebufferTexture(size.x,size.y);
+  }
+  renderer.copyFramebufferToTexture(origin,u.view.value);
+  const fall=s(p,.647,.78),spread=s(p,.78,.814),arrival=s(p,.739,.78);
+  const unit=Math.min(108,innerWidth*.14,innerHeight*.13);
+  const depth=T.MathUtils.lerp(1.55,cam.position.y-floor,fall);
+  const span=2*depth*Math.tan(cam.fov*Math.PI/360);
+  const radius=span*unit*.5/innerHeight*(.08+.92*s(p,.518,.582))*(1-.1*fall);
+  const pos=new T.Vector3(0,(.091-.086*fall*fall)*span,-depth).applyMatrix4(cam.matrixWorld);
+  const rise=radius*(1-spread);
+  pos.lerp(new T.Vector3(0,floor+rise,z),arrival);
+  group.position.copy(pos);group.quaternion.copy(cam.quaternion);
+  const stretch=.12*Math.sin(fall*Math.PI);
+  group.scale.set(radius*(1-.6*stretch+spread*1.7),radius*(1+stretch+spread*1.7),Math.max(.001,rise));
+  u.time.value=(t-.518)*32;
+  u.alpha.value=s(p,.518,.562)*(1-s(p,.782,.811));
+  u.flower.value.needsUpdate=true;
+  u.petal.value=s(t,.619,.682);
+  u.impact.value=spread;
+  threads.forEach((strand,i)=>{
+   const start=s(t,.645,.715),end=s(t,.607+i*.004,.685);
+   strand.geometry.setDrawRange(Math.floor(120*start)*36,Math.max(0,Math.floor(120*end)-Math.floor(120*start))*36);
+   strand.material.opacity=.87*(1-s(t,.67,.71));
+  });
+  renderer.autoClear=false;
+  renderer.render(scene,cam);
+  renderer.autoClear=true;
+ };
+}

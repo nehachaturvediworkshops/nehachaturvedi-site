@@ -411,6 +411,7 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTime
 
 const room=$('room');
 function go(st,push=true){
+ if(cur==='coll'&&st!=='coll')resetDeck();
  document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on','arrive'));room.classList.remove('on','leave');
  $('gate').classList.remove('open');$('s1').classList.remove('travel');
  document.body.classList.toggle('lock',st==='door'||(st==='coll'&&!dealt));document.body.classList.toggle('coll',st==='coll');document.body.classList.toggle('atroads',st==='roads');
@@ -460,15 +461,25 @@ P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
  b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><span class="hang"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy"></span>${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="links1"><span class="more">More ›</span><span class="shut">Close</span></span>':''}</span>${MODE[p[0]]?stage2(p,i):''}${DOOR[p[0]]?'<span class="jl"></span>':''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
  grid.appendChild(b)});
 
-let dealt=false;
+let dealt=false,dealRun=0;
+function resetDeck(){
+ ++dealRun;dealt=false;
+ closeSheet();shutAll(null);
+ grid.classList.remove('dealt');
+ document.body.classList.remove('spread','wallish');
+ document.body.style.setProperty('--p',0);
+ $('tapdeck').style.opacity='';
+ $('wall').style.removeProperty('--lift');
+ for(const c of grid.children)c.classList.remove('lit','kin','swing','opened','seen');
+}
 function stack(){const cx=innerWidth/2,cy=innerHeight*.59;
  [...grid.querySelectorAll('.card')].forEach((c,i)=>{c.style.transition='none';c.style.transform='none';const r=c.getBoundingClientRect();
   const scale=Math.min(1,innerHeight*.42/r.height);
   const dx=cx-(r.left+r.width/2)+(i-10)*1.25*scale,dy=cy-(r.top+r.height/2)+scale*(r.height-c.querySelector(".frame").offsetHeight)/2+(i-10)*1.6*scale;const rot=(i-10)*.86;
   c.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${scale})`;c.style.zIndex=50-i})}
-function deal(){if(dealt)return;dealt=true;document.body.classList.add('spread');$('tapdeck').style.opacity=0;document.body.classList.remove('lock');
- [...grid.querySelectorAll('.card')].forEach((c,i)=>{setTimeout(()=>{c.style.transition='';c.style.transform='';setTimeout(()=>c.style.zIndex='',900)},i*55)});
- setTimeout(()=>grid.classList.add('dealt'),300)}
+function deal(){if(dealt)return;dealt=true;const run=++dealRun;document.body.classList.add('spread');$('tapdeck').style.opacity=0;document.body.classList.remove('lock');
+ [...grid.querySelectorAll('.card')].forEach((c,i)=>{setTimeout(()=>{if(run!==dealRun)return;c.style.transition='';c.style.transform='';setTimeout(()=>{if(run===dealRun)c.style.zIndex=''},900)},i*55)});
+ setTimeout(()=>{if(run===dealRun)grid.classList.add('dealt')},300)}
 const obs=new MutationObserver(()=>{if($('s4').classList.contains('on')&&!dealt){document.body.classList.add('lock');stack()}});
 obs.observe($('s4'),{attributes:true});
 
@@ -488,7 +499,7 @@ grid.onclick=e=>{const c=e.target.closest('.card');if(!c)return;if(!dealt){deal(
   if(!c.classList.contains('st2')){grow(c);c.classList.add('st2','seen')}else if(!t.closest('.qty,.add2,.links')){c.classList.remove('st2');shrink(c)}
   return}
  c.classList.add(OPEN[Math.floor(Math.random()*OPEN.length)]);
- setTimeout(()=>openPiece(i),750)};
+ setTimeout(()=>{if(cur==='coll'&&dealt)openPiece(i)},750)};
 function expand(c,i){const p=P[i];let q=1;
  let xb=c.querySelector('.xb');if(!xb){xb=document.createElement('span');xb.className='xb';c.appendChild(xb)}
  xb.innerHTML=`<span><img class="ph" src="img/${p[3]}" alt="${p[0]} in use"><img class="cutsm" src="img/c-${slug(p[0])}.webp" alt=""></span><span><h3>${p[0]}</h3><div class="ds">${p[1]}</div><div class="vs">${VERSE[p[0]]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span class="qn">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill add">Add to bag</button></span><button class="close" aria-label="Close">×</button>`;

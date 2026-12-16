@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false){
+export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false,inlayCanvas=null){
  const renderer=new T.WebGLRenderer({canvas,alpha:vault,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -111,8 +111,9 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2-.5,uv.getY(i)<.25?.15*Math.abs(((.25-uv.getY(i))*32+1)%2-1):uv.getY(i)*2-.5);
   facade.geometry.dispose();facade.geometry=g;
  }
+ const dew=inlayCanvas?(await import('./dew.js')).makeDew(renderer,cam,inlayCanvas):null;
  let fitted='';
- function journey(p,w,h,focus,verse){
+ function journey(p,w,h,focus,verse,letterTime){
   if(fitted!==w+','+h){fitCourt(w,h);fitted=w+','+h}
   waveTime.value=p;
   bloom.value=river?-.12+1.57*s(.78,.814,p):inlay?-.12+1.57*s(.777,.827,p):-.12+1.57*s(petals?.752:soft?.781:.779,petals?.793:soft?.811:.836,p);
@@ -135,6 +136,7 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
   tunnel.visible=p<.767;
   poems.forEach(o=>{o.visible=verse&&p>.263&&p<.502;o.material.opacity=(focus?1:aspect<.8?.96:.65)*s(.263,.353,p)*(1-s(.434,.502,p));o.material.fog=false});
   renderer.render(scene,cam);
+  dew?.(p,letterTime,floor,flowerZ);
   if(p<.72)return null;
   // Track three points on the inlay as the camera tilts up.
   const project=(x,z)=>new T.Vector3(x,floor,z).project(cam);

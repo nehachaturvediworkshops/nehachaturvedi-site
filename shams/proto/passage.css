@@ -179,3 +179,12 @@ html:has(#read-frost[open]),body:has(#read-frost[open]){overflow:hidden}
 #read-frost p{margin:.72em 0}
 #read-frost button{margin:0 auto;font:14px 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:.3em;padding:10px}
 #read-frost{overflow-x:hidden}
+/* Keep the tunnel and moving mist visible between and around the lines. */
+#read-frost.within{background:radial-gradient(ellipse closest-side,#0b180f96,transparent 95%);color:#fff4cf;text-shadow:0 1px 3px #090d04,0 0 7px #091107,0 0 15px #081005}
+#read-frost.within article{font-size:clamp(16px,min(4.65vw,2.7dvh),25px);padding:1em .5em}
+#read-frost.within :is(h2,small){position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#read-frost.within p{margin:.92em 0}
+#read-frost.within button{color:#fff0c0;text-shadow:inherit;font:inherit;font-size:.9em;text-decoration:none}
+#read-frost.within button em{text-decoration:underline;text-underline-offset:.24em}
+body:has(.within[open]) :is(#poet,#home,#backb){visibility:hidden}
+body:has(#read-frost.within[open]){overflow:visible}

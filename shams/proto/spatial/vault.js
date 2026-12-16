@@ -93,7 +93,7 @@ export function prepareVault(renderer,stone,loader){
    }`
  }));
  surround.renderOrder=-1;surround.frustumCulled=false;scene.add(surround);
- return function project(p,b,fold=false,quiet=false,bloom=null,transfer=false){
+ return function project(p,b,fold=false,quiet=false,bloom=null,transfer=false,living=false){
   const w=innerWidth,h=innerHeight;
   const W=w<=h?Math.max(w,h*.52*1.5):w,H=h*(w<=h?.52:.68);
   const open=smooth(p,.035,.445),rise=smooth(p,.245,.71);
@@ -126,7 +126,7 @@ export function prepareVault(renderer,stone,loader){
    const ry=T.MathUtils.lerp(T.MathUtils.lerp(.053*b.height,width*.82,lift),.265*H,roll);
    u.centre.value.set(0,1-2*Y/h);
    u.radii.value.set(2*rx/w*(1+.23*reach),2*ry/h*(1+.14*reach));
-   u.phase.value=transfer?smooth(p,.371,.562):waiting?smooth(bloom,.04,.695):smooth(p,.226,.668);
+   u.phase.value=living?smooth(p,.414,.665):transfer?smooth(p,.371,.562):waiting?smooth(bloom,.04,.695):smooth(p,.226,.668);
    u.curve.value=.56*reach+.64*u.bowl.value;
   }
   renderer.render(scene,cam);

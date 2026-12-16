@@ -376,7 +376,8 @@ let seeded=false;
 function fog(p){
  const dense=smooth(p,.135,.239)*(1-smooth(p,.237,.385));
  const trail=smooth(p,.175,.29)*(1-smooth(p,.386,.595));
- const amount=(spatialRender?dense*(drifting?.61:.39)+trail*(drifting?.33:.25)+.23*smooth(p,.48,.565)*(1-smooth(p,.608,.71)):dense*.94+trail*.32)*(pinned?.62:reading()?.18:1);
+ const veil=falling?.29*smooth(p,.59,.643)*(1-smooth(p,.652,.704)):0;
+ const amount=veil+(spatialRender?dense*(drifting?.61:.39)+trail*(drifting?.33:.25)+.23*smooth(p,.48,.565)*(1-smooth(p,.608,.71)):dense*.94+trail*.32)*(pinned?.62:reading()?.18:1);
  if(!seeded&&material){
   banks.forEach((canvas,n)=>{
    const air=canvas.getContext('2d'), img=air.createImageData(300,180);
@@ -596,7 +597,7 @@ const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid,falling)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
@@ -935,6 +936,7 @@ function drawPath(raw){
   }
   if(p>.075&&p<1)tracked=spatialRender(floorTime(p),court.offsetWidth,court.offsetHeight,reading(),frostOn&&!(living&&pinned),p);
   if(p>=1)spatialCanvas.style.opacity=0;
+  if(falling&&(p<=.075||p>=1))spatialRender.stopWater?.();
   if(p>.35&&p<.602){
    project();ctx.clearRect(0,0,surface.width,surface.height);
    if(material)moisture(p,travel(p));
@@ -981,6 +983,7 @@ const quiet=folding&&new URLSearchParams(location.search).has('quiet');
 const living=quiet&&new URLSearchParams(location.search).has("living");
 const pauseFlower=!living&&quiet&&new URLSearchParams(location.search).has('bloom');
 const liquid=living&&new URLSearchParams(location.search).has("current");
+const falling=liquid&&new URLSearchParams(location.search).has("fall");
 const transfer=living||pauseFlower&&new URLSearchParams(location.search).has('flow');
 function lowerDeck(veil,door,end,fade){
  const w=innerWidth,h=innerHeight;
@@ -1028,6 +1031,7 @@ function lowerDeck(veil,door,end,fade){
  }
 }
 function unfoldVault(veil,plane,door,bounds,end){
+ spatialRender.stopWater?.();
  if(!spatialCanvas.style.opacity||spatialCanvas.width===300)spatialRender(1,bounds.width,bounds.height,false,false);
  const duration=living?7900:transfer?6600:pauseFlower?5100:quiet?7900:folding?6400:5650,timing={duration,fill:'both'};
  document.body.classList.add('unfolding');

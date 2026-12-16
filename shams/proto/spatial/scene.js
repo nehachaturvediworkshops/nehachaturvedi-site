@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false,inlayCanvas=null,liquid=false){
+export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false,inlayCanvas=null,liquid=false,falling=false){
  const renderer=new T.WebGLRenderer({canvas,alpha:vault,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -111,25 +111,27 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2-.5,uv.getY(i)<.25?.15*Math.abs(((.25-uv.getY(i))*32+1)%2-1):uv.getY(i)*2-.5);
   facade.geometry.dispose();facade.geometry=g;
  }
- const dew=inlayCanvas?(await import('./dew.js')).makeDew(renderer,cam,inlayCanvas,liquid):null;
+ const dew=inlayCanvas?(await import('./dew.js')).makeDew(renderer,cam,inlayCanvas,liquid,falling):null;
  let fitted='';
  function journey(p,w,h,focus,verse,letterTime){
   if(fitted!==w+','+h){fitCourt(w,h);fitted=w+','+h}
   waveTime.value=p;
   bloom.value=river?-.12+1.57*s(.78,.814,p):inlay?-.12+1.57*s(.777,.827,p):-.12+1.57*s(petals?.752:soft?.781:.779,petals?.793:soft?.811:.836,p);
-  const lift=s(inlay?.869:stitched?.847:.817,.987,p),down=s(.566,.729,p),land=s(.713,.79,p);
-  const arrive=s(.517,inlay?.779:.791,p),travel=-2.5+18*s(.04,.633,p)-3.3*(1-s(.46,1,aspect))*s(.18,.365,p)*(1-s(.44,.64,p));
+  const lift=s(inlay?.869:stitched?.847:.817,.987,p),down=falling?s(.578,.743,p):s(.566,.729,p),land=s(.713,.79,p);
+  const arrive=s(.517,falling?.677:inlay?.779:.791,p),travel=-2.5+18*s(.04,.633,p)-3.3*(1-s(.46,1,aspect))*s(.18,.365,p)*(1-s(.44,.64,p));
   const depth=travel+(-flowerZ-.05-travel)*arrive;
   const fov=2*Math.atan(innerHeight/h*1.65/2.7);
   const tunnelFov=aspect<1?1.56:1.1;
   const fallFov=aspect<1?1.22:1.04;
   const angle=T.MathUtils.lerp(T.MathUtils.lerp(tunnelFov,fallFov,down),fov,lift);
   cam.fov=angle*180/Math.PI;cam.updateProjectionMatrix();
-  cam.position.set(.19*Math.sin(depth*.51)*(1-arrive),2.55*s(.66,.78,p)*(1-lift),T.MathUtils.lerp(-depth,finish,lift));
+  cam.position.set(.19*Math.sin(depth*.51)*(1-arrive),2.55*s(falling?.584:.66,falling?.685:.78,p)*(1-lift),T.MathUtils.lerp(-depth,finish,lift));
   cam.rotation.set(-1.559*down*(1-lift),0,0);
   cam.updateMatrixWorld();
   fog.density=.093+.12*s(.155,.26,p)*(1-s(.265,.39,p))+.112*s(.44,.575,p);
   fog.density*=1-s(.637,.779,p);
+  // Finish travel in the mist. The remaining movement is the downward tilt.
+  if(falling)fog.density+=.33*s(.54,.618,p)*(1-s(.626,.772,p));
   fog.color.set(0x365039).lerp(new T.Color(drifting?0x9eaa91:0xe2debc),s(.065,.235,p)).lerp(new T.Color(0xb88558),s(.49,.704,p));
   uniforms.fogK.value=fog.density;uniforms.clock.value=p;
   screen.visible=cloth.visible=loom.visible=lens.visible=logo.visible=beads.visible=false;
@@ -213,5 +215,6 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
   const {prepareVault}=await import('./vault.js');
   render.vault=prepareVault(renderer,court,loader);
  }
+ if(dew)render.stopWater=dew.stop;
  return render
 }

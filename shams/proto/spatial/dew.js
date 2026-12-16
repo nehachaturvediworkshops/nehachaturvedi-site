@@ -2,21 +2,23 @@ import * as T from './three.js';
 
 // Refract the frame just drawn, so the droplet samples the moving tunnel
 // and then the paving without exposing the doors ahead of the ripple.
-export function makeDew(renderer,cam,inlayCanvas,liquid=false){
+export function makeDew(renderer,cam,inlayCanvas,liquid=false,falling=false){
  const scene=new T.Scene(), group=new T.Group();
  scene.add(group);
  const u={view:{value:null},flower:{value:new T.CanvasTexture(inlayCanvas)},size:{value:new T.Vector2()},
-  time:{value:0},petal:{value:0},alpha:{value:0},impact:{value:0}};
+  motion:{value:0},time:{value:0},petal:{value:0},alpha:{value:0},impact:{value:0}};
  const body=new T.Mesh(new T.SphereGeometry(1,80,48),new T.ShaderMaterial({
   uniforms:u,transparent:true,depthWrite:true,
   vertexShader:`
    varying vec3 n,eye,local;
-   uniform float time,impact;
+   uniform float time,impact,motion;
    void main(){
     vec3 p=position;
     float ripple=.022*sin(p.x*5.+time)*sin(p.y*4.-time*.75);
-    p*=1.+ripple;
-    p.xz*=1.-.055*p.y;
+    p*=1.+ripple*(1.-motion*.68);
+    float pulse=.017*sin(time*1.65)*motion;
+    p*=vec3(1.+pulse,1.-2.*pulse,1.+pulse);
+    p.xz*=1.-.055*p.y*(1.-motion);
     p.z=max(p.z,-1.+impact*.62);
     local=position;
     vec4 v=modelViewMatrix*vec4(p,1.);
@@ -62,12 +64,23 @@ export function makeDew(renderer,cam,inlayCanvas,liquid=false){
   strand.renderOrder=2;group.add(strand);return strand;
  });
  const s=T.MathUtils.smoothstep,origin=new T.Vector2();
- return (p,t,floor,z)=>{
+ // Restore the cached view on idle frames so only the water is redrawn.
+ const plate=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  uniforms:u,depthTest:false,depthWrite:false,
+  vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:'varying vec2 st;uniform sampler2D view;void main(){gl_FragColor=texture2D(view,st);}'
+ }));
+ plate.frustumCulled=false;plate.renderOrder=-2;
+ if(falling)scene.add(plate);
+ let frame=0,previous=0;
+ function stop(){cancelAnimationFrame(frame);frame=0}
+ function draw(p,t,floor,z){
+  stop();
   if(!(p>.518&&p<.815))return;
   const size=renderer.getDrawingBufferSize(u.size.value);
-  const frame=u.view.value;
-  if(!frame||frame.image.width!==size.x||frame.image.height!==size.y){
-   frame?.dispose();u.view.value=new T.FramebufferTexture(size.x,size.y);
+  const texture=u.view.value;
+  if(!texture||texture.image.width!==size.x||texture.image.height!==size.y){
+   texture?.dispose();u.view.value=new T.FramebufferTexture(size.x,size.y);
   }
   renderer.copyFramebufferToTexture(origin,u.view.value);
   const fall=s(p,.647,.78),spread=s(p,.78,.814),arrival=s(p,.739,.78);
@@ -79,9 +92,21 @@ export function makeDew(renderer,cam,inlayCanvas,liquid=false){
   const rise=radius*(1-spread);
   pos.lerp(new T.Vector3(0,floor+rise,z),arrival);
   group.position.copy(pos);group.quaternion.copy(cam.quaternion);
-  const stretch=.12*Math.sin(fall*Math.PI);
+  const stretch=(falling?.065:.12)*Math.sin(fall*Math.PI);
   group.scale.set(radius*(1-.6*stretch+spread*1.7),radius*(1+stretch+spread*1.7),Math.max(.001,rise));
-  u.time.value=(t-.518)*32;
+  const suspended=falling?1-s(p,.714,.78):0;
+  u.motion.value=suspended;
+  const phase=(t-.518)*32;
+  function animate(now){
+   if(!renderer.domElement.closest('.stage')||!renderer.domElement.getClientRects().length||renderer.getContext().isContextLost())return;
+   if(now-previous>=32){
+    previous=now;
+    u.time.value=phase+suspended*(1.55*Math.sin(now*.0012)+.48*Math.sin(now*.00215));
+    renderer.render(scene,cam);
+   }
+   frame=requestAnimationFrame(animate);
+  }
+  u.time.value=phase;
   u.alpha.value=s(p,.518,.562)*(1-s(p,.782,.811));
   u.flower.value.needsUpdate=true;
   u.petal.value=liquid?1:s(t,.619,.682);
@@ -91,8 +116,15 @@ export function makeDew(renderer,cam,inlayCanvas,liquid=false){
    strand.geometry.setDrawRange(Math.floor(120*start)*36,Math.max(0,Math.floor(120*end)-Math.floor(120*start))*36);
    strand.material.opacity=.87*(1-s(t,.67,.71));
   });
+  if(suspended>0){
+   previous=-Infinity;
+   animate(performance.now());
+   return;
+  }
   renderer.autoClear=false;
   renderer.render(scene,cam);
   renderer.autoClear=true;
- };
+ }
+ draw.stop=stop;
+ return draw;
 }

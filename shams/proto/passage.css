@@ -163,3 +163,8 @@ body.resting-deck #tapdeck{cursor:pointer}
 .await-tap .traveller{pointer-events:auto;cursor:pointer;touch-action:manipulation}
 .await-tap .traveller:focus-visible{outline:2px solid #ffe7b1;outline-offset:5px}
 body.coll.resting-deck:not(.spread) #s4 .coll-h{bottom:41svh}
+body.coll.unfolding:has(.flower-pause) #wall:after{animation:none;opacity:0;transform:none;transition:none}
+body.coll.unfolding:has(.flower-pause.blooming) #wall:after{animation:flowerHall 2.35s both}
+@keyframes flowerHall{0%,38%{opacity:0}76%,100%{opacity:.62}}
+body.coll.resting-deck:has(.flower-pause) #s4 .coll-h{visibility:hidden}
+body.resting-deck:has(.flower-pause.blooming) #tapdeck{opacity:0;pointer-events:none}

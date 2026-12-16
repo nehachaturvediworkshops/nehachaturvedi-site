@@ -621,7 +621,16 @@ function turnWater(p){
  mark.style.setProperty('--turn-light',motion);
  mark.style.setProperty('--turn-angle',(-106*(1-smooth(p,.568,.78)))+'deg');
 }
+// Let the camera reach the inlay while the words are still unspooling.
+function floorTime(p){
+ if(!pauseFlower||p<=.55||p>=.869)return p;
+ if(p<.67)return p+.11*smooth(p,.55,.67);
+ if(p<.755)return .78+(p-.67)*.034/.085;
+ return .814+(p-.755)*.055/.114;
+}
 function weaveDew(p,size,h){
+ const lettering=p;
+ p=floorTime(p);
  if(turning)turnWater(p);
  const contact=.78,fall=smooth(p,turning?.686:.724,contact),spread=smooth(p,contact,.811);
  const target=tracked||{width:size,height:size,y:h*.5};
@@ -641,7 +650,7 @@ function weaveDew(p,size,h){
  if(p<.614||p>.81)return;
  water.save();water.translate(256,256);
  const form=smooth(p,.644,.738);
- if(turning)traceCarving(p);
+ if(turning)traceCarving(lettering);
  else water.rotate(.34*(1-form));
  if(!turning&&carving.naturalWidth&&form){
   water.globalAlpha=.52*form;
@@ -650,7 +659,7 @@ function weaveDew(p,size,h){
  water.lineCap='round';water.lineJoin='round';
  water.shadowColor='#fff5c2';water.shadowBlur=4;
  for(let half=0;half<2;half++){
-  const q=smooth(p,.614,.738);
+  const q=smooth(lettering,.614,.738);
   const head=Math.PI*half;
   const r=236-157*q;
   water.strokeStyle='#fff4c6';water.lineWidth=4;
@@ -812,7 +821,7 @@ function drawPath(raw){
  if(spatialRender){
   passage.style.opacity=1;
   spatialCanvas.style.opacity=smooth(p,.075,.231);
-  if(p>.075&&p<1)tracked=spatialRender(p,court.offsetWidth,court.offsetHeight,reading(),frostOn);
+  if(p>.075&&p<1)tracked=spatialRender(floorTime(p),court.offsetWidth,court.offsetHeight,reading(),frostOn);
   if(p>=1)spatialCanvas.style.opacity=0;
   if(p>.35&&p<.602){
    project();ctx.clearRect(0,0,surface.width,surface.height);
@@ -857,6 +866,7 @@ function liftFlower(veil,bounds){
 // before the vault recedes and the other cards collect behind the door.
 const folding=turning&&new URLSearchParams(location.search).has('fold');
 const quiet=folding&&new URLSearchParams(location.search).has('quiet');
+const pauseFlower=quiet&&new URLSearchParams(location.search).has('bloom');
 function lowerDeck(veil,door,end,fade){
  const w=innerWidth,h=innerHeight;
  const r=door.getBoundingClientRect();
@@ -869,7 +879,8 @@ function lowerDeck(veil,door,end,fade){
  Object.assign(shade.style,{width:r.width*size*1.52+'px',height:r.height*size*.52+'px'});
  veil.insertBefore(shade,door);
  fade(shade,quiet?[{opacity:0},{opacity:0,offset:.26},{opacity:.9,offset:.50},{opacity:.9}]:[{opacity:0},{opacity:0,offset:.26},{opacity:1,offset:.5},{opacity:.9,offset:.58},{opacity:0,offset:.80},{opacity:0}]);
- fade(door,[
+ fade(door,pauseFlower?[{transform:pose(0,0,0,0,1),easing:"cubic-bezier(.32,0,.23,1)"},
+  {transform:rest,offset:.50},{transform:rest}]:[
   {transform:pose(0,0,0,0,1),offset:0},{transform:pose(0,0,0,0,1),offset:.06,easing:'ease-in'},
   {transform:pose(-w*.04,dy*.53,31,-9,.93),offset:.285,easing:'cubic-bezier(.32,.72,.68,1)'},
   {transform:rest,offset:.50},{transform:rest,offset:.585,easing:'cubic-bezier(.4,0,.15,1)'},
@@ -891,13 +902,14 @@ function lowerDeck(veil,door,end,fade){
 }
 function unfoldVault(veil,plane,door,bounds,end){
  if(!spatialCanvas.style.opacity||spatialCanvas.width===300)spatialRender(1,bounds.width,bounds.height,false,false);
- const duration=quiet?7900:folding?6400:5650,timing={duration,fill:'both'};
+ const duration=pauseFlower?5100:quiet?7900:folding?6400:5650,timing={duration,fill:'both'};
  document.body.classList.add('unfolding');
  veil.classList.add('unfold');
+ if(pauseFlower)veil.classList.add('flower-pause');
  veil.insertBefore(spatialCanvas,door);
  const fade=(el,keys)=>el.animate(keys,timing);
  if(folding)veil.classList.add('fold');
- const ceiling=fade(spatialCanvas,folding?[{opacity:1},{opacity:1,offset:.626},{opacity:0,offset:.788},{opacity:0}]:[{opacity:0},{opacity:1,offset:.07},{opacity:1,offset:.57},{opacity:0,offset:.738},{opacity:0}]);
+ const ceiling=fade(spatialCanvas,pauseFlower?[{opacity:1},{opacity:1}]:folding?[{opacity:1},{opacity:1,offset:.626},{opacity:0,offset:.788},{opacity:0}]:[{opacity:0},{opacity:1,offset:.07},{opacity:1,offset:.57},{opacity:0,offset:.738},{opacity:0}]);
  if(folding){
   plane.style.opacity=0;
   lowerDeck(veil,door,end,fade);
@@ -920,14 +932,25 @@ function unfoldVault(veil,plane,door,bounds,end){
  }
  for(const label of document.querySelectorAll('.coll-h,.tapdeck,.foot'))
   label.animate([{opacity:0},{opacity:1}],{delay:duration-610,duration:610,fill:'backwards'});
- let frame,closed=false,lifting=false;
+ let frame,closed=false,lifting=false,roofFade;
  const watch=new MutationObserver(()=>{if(cur!=='coll')clear()});
  if(quiet)watch.observe($('s4'),{attributes:true,attributeFilter:['class']});
  function tap(){
   if(closed||lifting||cur!=='coll')return;
   lifting=true;
   door.style.pointerEvents='none';
-  const up={duration:920,easing:'cubic-bezier(.38,0,.2,1)',fill:'forwards'};
+  if(pauseFlower){
+   veil.classList.add('blooming');
+   roofFade=spatialCanvas.animate([{opacity:1},{opacity:1,offset:.59},{opacity:0,offset:.94},{opacity:0}],{duration:2350,fill:'both'});
+   function bloom(){
+    if(closed)return;
+    const t=Math.min(1,(roofFade.currentTime||0)/2350);
+    spatialRender.vault(.64,bounds,true,true,t);
+    if(t<1)frame=requestAnimationFrame(bloom);
+   }
+   bloom();
+  }
+  const up={duration:pauseFlower?2350:920,easing:'cubic-bezier(.38,0,.2,1)',fill:'forwards'};
   const rise=door.animate([{transform:getComputedStyle(door).transform},{transform:end}],up);
   veil.querySelector('.deck-shadow').animate([{opacity:.9},{opacity:0}],up);
   for(const [i,leaf] of [...door.children].entries()){
@@ -941,8 +964,9 @@ function unfoldVault(veil,plane,door,bounds,end){
  function waitForTap(){
   if(closed)return;
   veil.classList.add('await-tap');
-  spatialCanvas.style.opacity=0;passage.before(spatialCanvas);
-  ceiling.cancel();plane.remove();
+  if(pauseFlower)spatialRender.vault(.64,bounds,true,true,0);
+  else{spatialCanvas.style.opacity=0;passage.before(spatialCanvas);ceiling.cancel()}
+  plane.remove();
   door.setAttribute('role','button');door.setAttribute('aria-label','Open the collection deck');
   door.tabIndex=0;door.onclick=tap;
   door.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}};
@@ -958,12 +982,18 @@ function unfoldVault(veil,plane,door,bounds,end){
    document.body.classList.remove('resting-deck');grid.inert=false;
   }
   spatialCanvas.style.opacity=0;passage.before(spatialCanvas);
+  roofFade?.cancel();
   ceiling.cancel();veil.remove();document.body.classList.remove('unfolding');
   removeEventListener('popstate',clear);
  }
  function tick(){
   if(cur!=='coll'||!spatialRender){clear();return}
   const p=(ceiling.currentTime||0)/duration;
+  if(pauseFlower){
+   spatialRender.vault(.64*p,bounds,true,true,0);
+   if(p<1)frame=requestAnimationFrame(tick);
+   return;
+  }
   if(p<=(folding?.79:.74))spatialRender.vault(p,bounds,folding,quiet);
   if(p<(folding?.79:.74))frame=requestAnimationFrame(tick);
  }

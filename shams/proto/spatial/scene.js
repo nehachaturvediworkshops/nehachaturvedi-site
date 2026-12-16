@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false,inlayCanvas=null,liquid=false,falling=false,hinged=false){
+export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false,inlayCanvas=null,liquid=false,falling=false,hinged=false,gravity=false){
  const renderer=new T.WebGLRenderer({canvas,alpha:vault,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -111,7 +111,7 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2-.5,uv.getY(i)<.25?.15*Math.abs(((.25-uv.getY(i))*32+1)%2-1):uv.getY(i)*2-.5);
   facade.geometry.dispose();facade.geometry=g;
  }
- const dew=inlayCanvas?(await import('./dew.js')).makeDew(renderer,cam,inlayCanvas,liquid,falling):null;
+ const dew=inlayCanvas?(await import('./dew.js')).makeDew(renderer,cam,inlayCanvas,liquid,falling,gravity):null;
  let fitted='';
  function journey(p,w,h,focus,verse,letterTime){
   if(fitted!==w+','+h){fitCourt(w,h);fitted=w+','+h}
@@ -213,7 +213,7 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
  }
  if(vault){
   const {prepareVault}=await import('./vault.js');
-  render.vault=prepareVault(renderer,court,loader,hinged);
+  render.vault=prepareVault(renderer,court,loader,hinged,gravity);
   if(hinged)render.door=(await import("./door.js")).hingedDoor(renderer,court);
  }
  if(dew)render.stopWater=dew.stop;

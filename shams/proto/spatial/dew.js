@@ -2,7 +2,7 @@ import * as T from './three.js';
 
 // Refract the frame just drawn, so the droplet samples the moving tunnel
 // and then the paving without exposing the doors ahead of the ripple.
-export function makeDew(renderer,cam,inlayCanvas,liquid=false,falling=false){
+export function makeDew(renderer,cam,inlayCanvas,liquid=false,falling=false,gravity=false){
  const scene=new T.Scene(), group=new T.Group();
  scene.add(group);
  const u={view:{value:null},flower:{value:new T.CanvasTexture(inlayCanvas)},size:{value:new T.Vector2()},
@@ -83,18 +83,21 @@ export function makeDew(renderer,cam,inlayCanvas,liquid=false,falling=false){
    texture?.dispose();u.view.value=new T.FramebufferTexture(size.x,size.y);
   }
   renderer.copyFramebufferToTexture(origin,u.view.value);
-  const fall=s(p,.647,.78),spread=s(p,.78,.814),arrival=s(p,.739,.78);
+  const elapsed=T.MathUtils.clamp((p-.571)/.209,0,1);
+  const fall=gravity?elapsed*elapsed:s(p,.647,.78);
+  const spread=s(p,.78,.814),arrival=gravity?s(p,.755,.78):s(p,.739,.78);
   const unit=Math.min(108,innerWidth*.14,innerHeight*.13);
   const depth=T.MathUtils.lerp(1.55,cam.position.y-floor,fall);
   const span=2*depth*Math.tan(cam.fov*Math.PI/360);
-  const radius=span*unit*.5/innerHeight*(.08+.92*s(p,.518,.582))*(1-.1*fall);
-  const pos=new T.Vector3(0,(.091-.086*fall*fall)*span,-depth).applyMatrix4(cam.matrixWorld);
+  const radius=span*unit*.5/innerHeight*(.08+.92*s(p,.518,gravity?.557:.582))*(1-.1*fall);
+  const y=gravity?.207-.202*fall:.091-.086*fall*fall;
+  const pos=new T.Vector3(0,y*span,-depth).applyMatrix4(cam.matrixWorld);
   const rise=radius*(1-spread);
   pos.lerp(new T.Vector3(0,floor+rise,z),arrival);
   group.position.copy(pos);group.quaternion.copy(cam.quaternion);
-  const stretch=(falling?.065:.12)*Math.sin(fall*Math.PI);
+  const stretch=gravity?.16*Math.sin(elapsed*Math.PI): (falling?.065:.12)*Math.sin(fall*Math.PI);
   group.scale.set(radius*(1-.6*stretch+spread*1.7),radius*(1+stretch+spread*1.7),Math.max(.001,rise));
-  const suspended=falling?1-s(p,.714,.78):0;
+  const suspended=gravity?1-s(p,.571,.742):falling?1-s(p,.714,.78):0;
   u.motion.value=suspended;
   const phase=(t-.518)*32;
   function animate(now){

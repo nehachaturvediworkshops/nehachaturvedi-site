@@ -2,7 +2,7 @@ import * as T from './three.js';
 
 // Build a shallow circular vault, using the same centre and rim as hall.webp.
 // At the two endpoints the projected surface matches the corresponding artwork.
-export function prepareVault(renderer,stone,loader,hinged=false){
+export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
  const ceiling=loader.load(new URL('../hall.webp',import.meta.url).href);
  ceiling.colorSpace=T.SRGBColorSpace;
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,10);
@@ -59,7 +59,7 @@ export function prepareVault(renderer,stone,loader,hinged=false){
  const smooth=(p,a,b)=>T.MathUtils.smoothstep(p,a,b);
  // A second, opt-in choreography. The central paving is pulled upwards
  // while the joints in the side walls sag into the vacated space.
- const flow={stretch:{value:hinged?1:0},peel:{value:0},stone:{value:stone},tint:{value:0},progress:{value:0},crop:{value:new T.Vector4()}};
+ const flow={under:{value:gravity?1:0},stretch:{value:hinged?1:0},peel:{value:0},stone:{value:stone},tint:{value:0},progress:{value:0},crop:{value:new T.Vector4()}};
  const surround=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms:flow,transparent:true,depthWrite:false,
   vertexShader:`varying vec2 st;
@@ -67,7 +67,7 @@ export function prepareVault(renderer,stone,loader,hinged=false){
   fragmentShader:`varying vec2 st;
    uniform vec4 crop;
    uniform sampler2D stone;
-   uniform float progress,tint,peel,stretch;
+   uniform float progress,tint,peel,stretch,under;
    void main(){
     vec2 p=st*crop.xy+crop.zw;
     float t=progress,x=p.x-.5;
@@ -86,14 +86,33 @@ export function prepareVault(renderer,stone,loader,hinged=false){
     q=mix(q,p,peel*frame*(1.-smoothstep(.24,.37,t)));
     float tug=stretch*frame*smoothstep(.095,.25,t)*(1.-smoothstep(.255,.4,t));
     q-=tug*(p-vec2(.387,.36))*vec2(.15,.115);
+    if(under>.5){
+     // Advect the wood with its surrounding courses. Warp the whole surface
+     // continuously so no rigid copy remains in the original doorway.
+     float sink=smoothstep(.085,.485,t);
+     float pull=smoothstep(.17,.475,t);
+     vec2 melt=p;
+     melt.x-=pull*.113;
+     float dx=melt.x-.387;
+     float channel=exp(-dx*dx*44.);
+     melt.y+=sink*(.274+.035*sin(25.*dx+4.*p.y))*channel;
+     melt.x+=.018*sink*sin(12.*p.y+3.*sink)*channel;
+     melt.y+=.085*sink*(melt.y-.51)*channel;
+     float join=1.-smoothstep(.087,.23,abs(dx));
+     q=mix(q,melt,join);
+    }
     vec3 c=texture2D(stone,q).rgb;
     // Shade the opening as the green leaves come away from the jamb.
     float arch=1.-smoothstep(.054,.069,abs(q.x-.387));
     arch*=smoothstep(.341,.365,q.y)*(1.-smoothstep(.63,.67,q.y+abs(q.x-.387)*1.25));
-    c*=1.-.92*arch*mix(smoothstep(.035,.16,t),smoothstep(.156,.26,t+.05*(p.y-.5)),peel);
+    c*=1.-(1.-under)*.92*arch*mix(smoothstep(.035,.16,t),smoothstep(.156,.26,t+.05*(p.y-.5)),peel);
     c*=1.+sag*(.37*billow+.22*cos(x*53.));
     c+=tint*.018*vec3(.16,.65,1.)*sag*(1.+sin(billow+q.y*8.));
     float vanish=smoothstep(.27,.64,t+.044*billow+.08*centre);
+    if(under>.5){
+      float hidden=smoothstep(.40,.53,t);
+      vanish=mix(vanish,hidden,arch);
+    }
     gl_FragColor=vec4(c,1.-vanish);
     #include <colorspace_fragment>
    }`
@@ -133,7 +152,16 @@ export function prepareVault(renderer,stone,loader,hinged=false){
    const ry=T.MathUtils.lerp(T.MathUtils.lerp(.053*b.height,width*.82,lift),.265*H,roll);
    u.centre.value.set(0,1-2*Y/h);
    u.radii.value.set(2*rx/w*(1+.23*reach),2*ry/h*(1+.14*reach));
-   u.phase.value=liquid?smooth(p,.495,.685):living?smooth(p,.414,.665):transfer?smooth(p,.371,.562):waiting?smooth(bloom,.04,.695):smooth(p,.226,.668);
+   if(gravity){
+    // The lower petals cover the whole resting deck before the room opens.
+    const cover=smooth(p,.14,.43)*(1-smooth(p,.49,.679));
+    u.centre.value.y-=.105*cover;
+    u.radii.value.x*=1+.32*cover;
+    // Allow the rim to pass beyond the sides of a narrow screen.
+    u.radii.value.x=Math.max(u.radii.value.x,1.08*h/w*cover);
+    u.radii.value.y=T.MathUtils.lerp(u.radii.value.y,1.24,cover);
+   }
+   u.phase.value=gravity?smooth(p,.536,.72):liquid?smooth(p,.495,.685):living?smooth(p,.414,.665):transfer?smooth(p,.371,.562):waiting?smooth(bloom,.04,.695):smooth(p,.226,.668);
    u.curve.value=.56*reach+.64*u.bowl.value;
   }
   renderer.render(scene,cam);

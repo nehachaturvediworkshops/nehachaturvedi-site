@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false,inlayCanvas=null,liquid=false,falling=false){
+export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false,inlayCanvas=null,liquid=false,falling=false,hinged=false){
  const renderer=new T.WebGLRenderer({canvas,alpha:vault,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -213,7 +213,8 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
  }
  if(vault){
   const {prepareVault}=await import('./vault.js');
-  render.vault=prepareVault(renderer,court,loader);
+  render.vault=prepareVault(renderer,court,loader,hinged);
+  if(hinged)render.door=(await import("./door.js")).hingedDoor(renderer,court);
  }
  if(dew)render.stopWater=dew.stop;
  return render

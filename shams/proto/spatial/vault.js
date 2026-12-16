@@ -2,7 +2,7 @@ import * as T from './three.js';
 
 // Build a shallow circular vault, using the same centre and rim as hall.webp.
 // At the two endpoints the projected surface matches the corresponding artwork.
-export function prepareVault(renderer,stone,loader){
+export function prepareVault(renderer,stone,loader,hinged=false){
  const ceiling=loader.load(new URL('../hall.webp',import.meta.url).href);
  ceiling.colorSpace=T.SRGBColorSpace;
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,10);
@@ -59,7 +59,7 @@ export function prepareVault(renderer,stone,loader){
  const smooth=(p,a,b)=>T.MathUtils.smoothstep(p,a,b);
  // A second, opt-in choreography. The central paving is pulled upwards
  // while the joints in the side walls sag into the vacated space.
- const flow={peel:{value:0},stone:{value:stone},tint:{value:0},progress:{value:0},crop:{value:new T.Vector4()}};
+ const flow={stretch:{value:hinged?1:0},peel:{value:0},stone:{value:stone},tint:{value:0},progress:{value:0},crop:{value:new T.Vector4()}};
  const surround=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms:flow,transparent:true,depthWrite:false,
   vertexShader:`varying vec2 st;
@@ -67,7 +67,7 @@ export function prepareVault(renderer,stone,loader){
   fragmentShader:`varying vec2 st;
    uniform vec4 crop;
    uniform sampler2D stone;
-   uniform float progress,tint,peel;
+   uniform float progress,tint,peel,stretch;
    void main(){
     vec2 p=st*crop.xy+crop.zw;
     float t=progress,x=p.x-.5;
@@ -84,6 +84,8 @@ export function prepareVault(renderer,stone,loader){
     float frame=1.-smoothstep(.068,.17,abs(p.x-.387));
     frame*=smoothstep(.22,.36,p.y)*(1.-smoothstep(.66,.84,p.y));
     q=mix(q,p,peel*frame*(1.-smoothstep(.24,.37,t)));
+    float tug=stretch*frame*smoothstep(.095,.25,t)*(1.-smoothstep(.255,.4,t));
+    q-=tug*(p-vec2(.387,.36))*vec2(.15,.115);
     vec3 c=texture2D(stone,q).rgb;
     // Shade the opening as the green leaves come away from the jamb.
     float arch=1.-smoothstep(.054,.069,abs(q.x-.387));

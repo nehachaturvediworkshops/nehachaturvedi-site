@@ -597,7 +597,7 @@ const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid,falling)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid,falling,hinged)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
@@ -984,6 +984,7 @@ const living=quiet&&new URLSearchParams(location.search).has("living");
 const pauseFlower=!living&&quiet&&new URLSearchParams(location.search).has('bloom');
 const liquid=living&&new URLSearchParams(location.search).has("current");
 const falling=liquid&&new URLSearchParams(location.search).has("fall");
+const hinged=falling&&new URLSearchParams(location.search).has("hinge");
 const transfer=living||pauseFlower&&new URLSearchParams(location.search).has('flow');
 function lowerDeck(veil,door,end,fade){
  const w=innerWidth,h=innerHeight;
@@ -995,6 +996,10 @@ function lowerDeck(veil,door,end,fade){
  const shade=document.createElement('div');
  shade.className='deck-shadow';
  if(transfer)shade.style.top='77.6%';
+ if(hinged)fade(shade,[{transform:'translate(-50%,-50%) scale(.4)',filter:'blur(18px)'},
+  {transform:'translate(-50%,-50%) scale(.62)',offset:.35,filter:'blur(14px)'},
+  {transform:'translate(-50%,-50%) rotate(-7deg)',offset:.535,filter:'blur(4px)'},
+  {transform:'translate(-50%,-50%) rotate(-7deg)',filter:'blur(4px)'}]);
  Object.assign(shade.style,{width:r.width*size*1.52+'px',height:r.height*size*.52+'px'});
  veil.insertBefore(shade,door);
  fade(shade,quiet?[{opacity:0},{opacity:0,offset:.26},{opacity:.9,offset:.50},{opacity:.9}]:[{opacity:0},{opacity:0,offset:.26},{opacity:1,offset:.5},{opacity:.9,offset:.58},{opacity:0,offset:.80},{opacity:0}]);
@@ -1020,8 +1025,8 @@ function lowerDeck(veil,door,end,fade){
   if(j){
    door.append(leaf);
    leaf.style.zIndex=9-j;
-   fade(leaf,[{transform:'none'},{transform:'none',offset:liquid?.242:.075},
-    {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:.39},
+   fade(leaf,[{transform:'none'},{transform:'none',offset:hinged?.404+j*.008:liquid?.242:.075},
+    {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:hinged?.541+j*.007:.39},
     {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:.61},
     {transform:quiet?'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)':'translate('+j*1.5+'px,'+j*2+'px)',offset:.80}]);
   }else leaf.style.zIndex=10;
@@ -1044,6 +1049,10 @@ function unfoldVault(veil,plane,door,bounds,end){
  if(folding){
   plane.style.opacity=0;
   lowerDeck(veil,door,end,fade);
+  if(hinged){
+   // Match the solid model to the stack at contact.
+   fade(door,[{opacity:0},{opacity:0,offset:.465},{opacity:1,offset:.533},{opacity:1}]);
+  }
  }else{
  fade(plane,[{opacity:1},{opacity:1,offset:.16},{opacity:0,offset:.46},{opacity:0}]);
  const drift='translate('+(-innerWidth*.059)+'px,'+(innerHeight*.19)+'px) rotate(-5deg) scale(.86)';
@@ -1055,7 +1064,7 @@ function unfoldVault(veil,plane,door,bounds,end){
   document.body.classList.add('resting-deck');
   grid.inert=true;
  }
- const done=fade(door,quiet?[{opacity:1},{opacity:1}]:[{opacity:1},{opacity:1,offset:.812},{opacity:0,offset:.90},{opacity:0}]);
+ const done=fade(hinged?plane:door,hinged?[{opacity:0},{opacity:0}]:quiet?[{opacity:1},{opacity:1}]:[{opacity:1},{opacity:1,offset:.812},{opacity:0,offset:.90},{opacity:0}]);
  for(const [i,card] of [...grid.children].entries()){
   if(quiet)break;
   const delay=folding?(i?4860+i*26:5080):i?4050+i*38:4490;
@@ -1126,6 +1135,7 @@ function unfoldVault(veil,plane,door,bounds,end){
    return;
   }
   if(p<=(folding?.79:.74))spatialRender.vault(p,bounds,folding,quiet,null,false,living,liquid);
+  if(hinged)spatialRender.door(p,bounds,door);
   if(p<(folding?.79:.74))frame=requestAnimationFrame(tick);
  }
  addEventListener('popstate',clear);

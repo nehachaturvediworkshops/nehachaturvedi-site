@@ -168,3 +168,14 @@ body.coll.unfolding:has(.flower-pause.blooming) #wall:after{animation:flowerHall
 @keyframes flowerHall{0%,38%{opacity:0}76%,100%{opacity:.62}}
 body.coll.resting-deck:has(.flower-pause) #s4 .coll-h{visibility:hidden}
 body.resting-deck:has(.flower-pause.blooming) #tapdeck{opacity:0;pointer-events:none}
+html:has(#read-frost[open]),body:has(#read-frost[open]){overflow:hidden}
+#read-frost{margin:0;padding:0;border:none;max-width:none;max-height:none;width:100%;height:100dvh;background:radial-gradient(ellipse,#0d1912ef,#09140dd4 56%,#0b150e88);color:#fff3d7;overflow:auto;overscroll-behavior:contain;cursor:pointer;text-shadow:0 1px 5px #000}
+#read-frost[open]{display:flex}
+#read-frost::backdrop{background:transparent}
+#read-frost article{margin:auto;padding:1.25rem 12px;font:clamp(16px,min(4.7vw,2.65dvh),24px)/1.26 Cardo,Georgia,serif;text-align:left}
+#read-frost :is(h2,small,button){display:block;text-align:center;color:#f4d598}
+#read-frost h2{margin:0;font:italic 1.42em Cardo,Georgia,serif}
+#read-frost small{font-size:.9em;letter-spacing:.06em}
+#read-frost p{margin:.72em 0}
+#read-frost button{margin:0 auto;font:14px 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:.3em;padding:10px}
+#read-frost{overflow-x:hidden}

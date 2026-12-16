@@ -93,7 +93,7 @@ export function prepareVault(renderer,stone,loader){
    }`
  }));
  surround.renderOrder=-1;surround.frustumCulled=false;scene.add(surround);
- return function project(p,b,fold=false,quiet=false,bloom=null){
+ return function project(p,b,fold=false,quiet=false,bloom=null,transfer=false){
   const w=innerWidth,h=innerHeight;
   const W=w<=h?Math.max(w,h*.52*1.5):w,H=h*(w<=h?.52:.68);
   const open=smooth(p,.035,.445),rise=smooth(p,.245,.71);
@@ -115,14 +115,18 @@ export function prepareVault(renderer,stone,loader){
    const waiting=bloom!==null;
    const lift=smooth(p,.09,.5),roll=waiting?smooth(bloom,0,.75):smooth(p,.425,.745);
    if(waiting)u.bowl.value=smooth(p,.055,.45)*(1-roll);
-   const width=waiting?Math.min(w*.475,h*.385):Math.min(w*.36,h*.42);
+   const width=transfer?Math.min(w*.49,h*.45):waiting?Math.min(w*.475,h*.385):Math.min(w*.36,h*.42);
    const reach=Math.sin(Math.PI*roll);
-   const Y=T.MathUtils.lerp(T.MathUtils.lerp(y,h*(waiting?.354:.475),lift),H*.296,roll);
+   if(transfer){
+    // Hold the coloured rosette just behind the deck before it tips overhead.
+    u.bowl.value=Math.sin(Math.PI*smooth(p,.075,.615))*(1-roll)+.28*smooth(p,.42,.64)*(1-roll);
+   }
+   const Y=T.MathUtils.lerp(T.MathUtils.lerp(y,h*(transfer?.425+.065*(1-smooth(w/h,.42,.88)):waiting?.354:.475),lift),H*.296,roll);
    const rx=T.MathUtils.lerp(T.MathUtils.lerp(.125*b.width,width,lift),.392*W,roll);
    const ry=T.MathUtils.lerp(T.MathUtils.lerp(.053*b.height,width*.82,lift),.265*H,roll);
    u.centre.value.set(0,1-2*Y/h);
    u.radii.value.set(2*rx/w*(1+.23*reach),2*ry/h*(1+.14*reach));
-   u.phase.value=waiting?smooth(bloom,.04,.695):smooth(p,.226,.668);
+   u.phase.value=transfer?smooth(p,.371,.562):waiting?smooth(bloom,.04,.695):smooth(p,.226,.668);
    u.curve.value=.56*reach+.64*u.bowl.value;
   }
   renderer.render(scene,cam);

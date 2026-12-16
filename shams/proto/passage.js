@@ -501,7 +501,42 @@ const strokes=[...mark.querySelectorAll('svg path')].map((path,k)=>{
  }
  return {path,samples};
 });
+// Each nib follows one continuous line from the lettering into the rim.
+function makeThreads(){
+ const hand=strokes[0].path,silk=strokes[4].path;
+ const [script,cross]=hand.getAttribute('d').split(' M35');
+ const accents=hand.cloneNode(false);
+ accents.setAttribute('d','M35'+cross);
+ hand.parentNode.append(accents);
+ hand.parentNode.style.overflow='visible';
+ mark.querySelector('.outline').style.display='none';
+ hand.setAttribute('d',script);
+ const pens=[hand,silk].map((path,i)=>{
+  const length=path.getTotalLength();
+  // Both arcs are expressed in the local coordinates of their own SVG.
+  const arc=i?' C-9 80 -23 102 -46 102 A50 50 0 0 1 -46 2 A50 50 0 0 1 4 52 Q4 83 -30 84':' C231 34 228 -32.4 298.28 -32.4 A67.48 67.48 0 0 1 298.28 102.56 A67.48 67.48 0 0 1 230.8 35.08 Q231 -9 283 -9';
+  path.setAttribute('d',path.getAttribute('d')+arc);
+  return {path,split:length/path.getTotalLength()};
+ });
+ return p=>{
+  accents.style.strokeDashoffset=1-smooth(p,.59,.612);
+  accents.style.opacity=1-smooth(p,.621,.64);
+  pens.forEach(({path,split},i)=>{
+   const t=p-i*.003;
+   const head=split*ramp(t,.552,.612)+(1-split)*ramp(t,.612,.705);
+   const tail=smooth(t,.618,.731);
+   path.style.strokeDasharray=Math.max(0,head-tail)+' 2';
+   path.style.strokeDashoffset=-tail;
+   path.style.opacity=smooth(t,.552,.558)*(1-smooth(t,.682,.731));
+  });
+ };
+}
+let followThread;
 function melt(p){
+ if(transfer&&spatialRender){
+  followThread??=makeThreads();
+  followThread(p);return;
+ }
  const orbit=k=>k===1||k===2||(soft&&k===3);
  strokes.forEach(({path,samples},k)=>{
   const drawn=inlay&&orbit(k)?smooth(p,[0,.606,.576,.611][k],[0,.654,.61,.654][k]):petals&&orbit(k)?smooth(p,[0,.605,.586,.609][k],[0,.655,.609,.655][k]):soft?smooth(p,[.571,.606,.579,.61,.571][k],[.607,.664,.643,.657,.611][k]):orbit(k)?smooth(p,.609,.664):smooth(p,.571,.611);
@@ -623,6 +658,12 @@ function turnWater(p){
 }
 // Let the camera reach the inlay while the words are still unspooling.
 function floorTime(p){
+ if(transfer&&p>.55&&p<.869){
+  if(p<.615)return .55+(p-.55)*.46;
+  if(p<.705)return .5799+(p-.615)*.2001/.09;
+  if(p<.775)return .78+(p-.705)*.034/.07;
+  return .814+(p-.775)*.055/.094;
+ }
  if(!pauseFlower||p<=.55||p>=.869)return p;
  if(p<.67)return p+.11*smooth(p,.55,.67);
  if(p<.755)return .78+(p-.67)*.034/.085;
@@ -635,7 +676,7 @@ function weaveDew(p,size,h){
  const contact=.78,fall=smooth(p,turning?.686:.724,contact),spread=smooth(p,contact,.811);
  const target=tracked||{width:size,height:size,y:h*.5};
  const settle=smooth(p,turning?.746:.757,contact);
- const y=turning?h*(.46+.035*fall*fall):h*.46-size*.44*Math.sin(fall*Math.PI);
+ const y=transfer?h*(.409+.086*fall*fall):turning?h*(.46+.035*fall*fall):h*.46-size*.44*Math.sin(fall*Math.PI);
  mark.style.top=(y+(target.y-y)*settle)+'px';
  const widen=1-.1*fall-.075*Math.sin(fall*Math.PI);
  const length=1-.1*fall+.15*Math.sin(fall*Math.PI);
@@ -658,7 +699,7 @@ function weaveDew(p,size,h){
  }
  water.lineCap='round';water.lineJoin='round';
  water.shadowColor='#fff5c2';water.shadowBlur=4;
- for(let half=0;half<2;half++){
+ if(!transfer)for(let half=0;half<2;half++){
   const q=smooth(lettering,.614,.738);
   const head=Math.PI*half;
   const r=236-157*q;
@@ -867,19 +908,21 @@ function liftFlower(veil,bounds){
 const folding=turning&&new URLSearchParams(location.search).has('fold');
 const quiet=folding&&new URLSearchParams(location.search).has('quiet');
 const pauseFlower=quiet&&new URLSearchParams(location.search).has('bloom');
+const transfer=pauseFlower&&new URLSearchParams(location.search).has('flow');
 function lowerDeck(veil,door,end,fade){
  const w=innerWidth,h=innerHeight;
  const r=door.getBoundingClientRect();
- const dx=w*.5-r.left-r.width*.5,dy=h*.758-r.top-r.height*.5;
+ const dx=w*.5-r.left-r.width*.5,dy=h*(transfer?.724:.758)-r.top-r.height*.5;
  const size=Math.min(1.42,w*.51/r.width,h*.39/r.height);
  const pose=(x,y,angle,roll,k)=>'perspective(940px) translate('+x+'px,'+y+'px) rotateZ('+roll+'deg) rotateX('+angle+'deg) scale('+k+')';
  const rest=pose(dx,dy,62,-7,size);
  const shade=document.createElement('div');
  shade.className='deck-shadow';
+ if(transfer)shade.style.top='77.6%';
  Object.assign(shade.style,{width:r.width*size*1.52+'px',height:r.height*size*.52+'px'});
  veil.insertBefore(shade,door);
  fade(shade,quiet?[{opacity:0},{opacity:0,offset:.26},{opacity:.9,offset:.50},{opacity:.9}]:[{opacity:0},{opacity:0,offset:.26},{opacity:1,offset:.5},{opacity:.9,offset:.58},{opacity:0,offset:.80},{opacity:0}]);
- fade(door,pauseFlower?[{transform:pose(0,0,0,0,1),easing:"cubic-bezier(.32,0,.23,1)"},
+ fade(door,pauseFlower?[{transform:pose(0,0,0,0,1),easing:transfer?"cubic-bezier(.42,0,.42,1)":"cubic-bezier(.32,0,.23,1)"},
   {transform:rest,offset:.50},{transform:rest}]:[
   {transform:pose(0,0,0,0,1),offset:0},{transform:pose(0,0,0,0,1),offset:.06,easing:'ease-in'},
   {transform:pose(-w*.04,dy*.53,31,-9,.93),offset:.285,easing:'cubic-bezier(.32,.72,.68,1)'},
@@ -897,12 +940,12 @@ function lowerDeck(veil,door,end,fade){
   }else leaf.style.zIndex=10;
   const tint=j?' brightness('+(j%2?.73:1.08)+')':'';
   fade(leaf,[{filter:'grayscale(0)'+tint},{filter:'grayscale(0)'+tint,offset:.50},
-   {filter:'grayscale(1) sepia(.26)'+tint,offset:.62},{filter:'grayscale(1) sepia(.26)'+tint}]);
+   {filter:'grayscale(1) sepia(.26)'+tint,offset:transfer?.69:.62},{filter:'grayscale(1) sepia(.26)'+tint}]);
  }
 }
 function unfoldVault(veil,plane,door,bounds,end){
  if(!spatialCanvas.style.opacity||spatialCanvas.width===300)spatialRender(1,bounds.width,bounds.height,false,false);
- const duration=pauseFlower?5100:quiet?7900:folding?6400:5650,timing={duration,fill:'both'};
+ const duration=transfer?6600:pauseFlower?5100:quiet?7900:folding?6400:5650,timing={duration,fill:'both'};
  document.body.classList.add('unfolding');
  veil.classList.add('unfold');
  if(pauseFlower)veil.classList.add('flower-pause');
@@ -945,7 +988,7 @@ function unfoldVault(veil,plane,door,bounds,end){
    function bloom(){
     if(closed)return;
     const t=Math.min(1,(roofFade.currentTime||0)/2350);
-    spatialRender.vault(.64,bounds,true,true,t);
+    spatialRender.vault(.64,bounds,true,true,t,transfer);
     if(t<1)frame=requestAnimationFrame(bloom);
    }
    bloom();
@@ -964,7 +1007,7 @@ function unfoldVault(veil,plane,door,bounds,end){
  function waitForTap(){
   if(closed)return;
   veil.classList.add('await-tap');
-  if(pauseFlower)spatialRender.vault(.64,bounds,true,true,0);
+  if(pauseFlower)spatialRender.vault(.64,bounds,true,true,0,transfer);
   else{spatialCanvas.style.opacity=0;passage.before(spatialCanvas);ceiling.cancel()}
   plane.remove();
   door.setAttribute('role','button');door.setAttribute('aria-label','Open the collection deck');
@@ -990,7 +1033,7 @@ function unfoldVault(veil,plane,door,bounds,end){
   if(cur!=='coll'||!spatialRender){clear();return}
   const p=(ceiling.currentTime||0)/duration;
   if(pauseFlower){
-   spatialRender.vault(.64*p,bounds,true,true,0);
+   spatialRender.vault(transfer?Math.min(.64,p*.79):.64*p,bounds,true,true,0,transfer);
    if(p<1)frame=requestAnimationFrame(tick);
    return;
   }
@@ -1053,3 +1096,51 @@ fork.onclick=e=>{
  else if(door)go(door.dataset.go);
 };
 $('otherRoad').onclick=()=>enterCollection();
+
+// The tunnel carries excerpts. Bring the complete poem into reading distance.
+if(transfer&&frostOn){
+ const verse=[...stanzas,
+  ['And both that morning equally lay','In leaves no step had trodden black.','Oh, I kept the first for another day!','Yet knowing how way leads on to way,','I doubted if I should ever come back.'],
+  ['I shall be telling this with a sigh','Somewhere ages and ages hence:','Two roads diverged in a wood, and I—','I took the one less traveled by,','And that has made all the difference.']];
+ const reader=document.createElement('dialog');
+ reader.id='read-frost';
+ reader.setAttribute('aria-labelledby','frost-heading');
+ reader.innerHTML='<article><h2 id="frost-heading">The Road Not Taken</h2><small>Robert Frost</small>'+
+  verse.map(lines=>'<p>'+lines.join('<br>')+'</p>').join('')+
+  '<button type="button">Return to the tunnel</button></article>';
+ document.body.append(reader);
+ poet.setAttribute('aria-haspopup','dialog');
+ poet.setAttribute('aria-controls',reader.id);
+ const motion=()=>{
+  const duration=still.matches?0:550;
+  const animations=[reader.animate([{opacity:0},{opacity:1}],{duration})];
+  reader.querySelectorAll('p').forEach((node,i)=>{
+   const side=i%2?1:-1;
+   animations.push(node.animate([
+    {transform:'perspective(800px) translateX('+side*38+'vw) rotateY('+(-side*65)+'deg) scale(.67)',opacity:0},
+    {transform:'none',opacity:1}
+   ],{duration,easing:'cubic-bezier(.3,0,.2,1)'}));
+  });
+  return animations;
+ };
+ let closing=false,flight;
+ poet.onclick=()=>{
+  hover=false;
+  setReading(true);
+  reader.showModal();
+  reader.scrollTop=0;
+  flight=motion();
+ };
+ function dismiss(){
+  if(closing||!reader.open)return;
+  closing=true;
+  flight.forEach(a=>{a.reverse();a.effect.updateTiming({fill:'both'})});
+  Promise.allSettled(flight.map(a=>a.finished)).then(()=>{
+   reader.close();flight.forEach(a=>a.cancel());
+   closing=false;hover=false;setReading(false);
+  });
+ }
+ reader.onclick=dismiss;
+ reader.oncancel=e=>{e.preventDefault();dismiss()};
+ addEventListener('popstate',dismiss);
+}

@@ -188,3 +188,4 @@ html:has(#read-frost[open]),body:has(#read-frost[open]){overflow:hidden}
 #read-frost.within button em{text-decoration:underline;text-underline-offset:.24em}
 body:has(.within[open]) :is(#poet,#home,#backb){visibility:hidden}
 body:has(#read-frost.within[open]){overflow:visible}
+#read-frost.within p span{display:block;transform-origin:center}

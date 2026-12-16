@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false,inlayCanvas=null){
+export async function build(canvas,hybrid=false,stitched=false,soft=false,petals=false,drifting=false,inlay=false,river=false,vault=false,inlayCanvas=null,liquid=false){
  const renderer=new T.WebGLRenderer({canvas,alpha:vault,antialias:true,preserveDrawingBuffer:true});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -111,7 +111,7 @@ export async function build(canvas,hybrid=false,stitched=false,soft=false,petals
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2-.5,uv.getY(i)<.25?.15*Math.abs(((.25-uv.getY(i))*32+1)%2-1):uv.getY(i)*2-.5);
   facade.geometry.dispose();facade.geometry=g;
  }
- const dew=inlayCanvas?(await import('./dew.js')).makeDew(renderer,cam,inlayCanvas):null;
+ const dew=inlayCanvas?(await import('./dew.js')).makeDew(renderer,cam,inlayCanvas,liquid):null;
  let fitted='';
  function journey(p,w,h,focus,verse,letterTime){
   if(fitted!==w+','+h){fitCourt(w,h);fitted=w+','+h}

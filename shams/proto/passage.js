@@ -596,7 +596,7 @@ const spatialCanvas=document.createElement('canvas');
 if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null)).then(render=>{
+ import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
@@ -610,7 +610,7 @@ const carving=new Image();
 if(river)carving.src='courtyard.webp';
 // Positions traced on the 540-square rectification of the paving crop
 // (575,740,384,108). Keep the slight foreshortening of the upper petals.
-const inlayContours=[
+const petalPaths=[
  'M268 115 Q254 135 244 152 Q234 180 267 206 Q308 176 287 145 Z',
  'M338 125 C323 157 276 151 285 210 C340 210 348 169 338 125Z',
  'M397 159 C388 197 327 178 315 226 C373 238 396 204 397 159Z',
@@ -625,7 +625,66 @@ const inlayContours=[
  'M189 127 C207 155 251 144 245 211 C186 210 177 174 189 127Z',
  'M268 205 C178 195 141 295 258 317 C364 335 381 217 268 205Z',
  'M265 225 C207 221 202 278 253 282 C306 290 334 230 265 225Z'
-].map(d=>new Path2D(d));
+];
+const inlayContours=petalPaths.map(d=>new Path2D(d));
+// Sample once in the same coordinates as the courtyard carving. Each pen
+// leaves gold only along its petal loops. Its connecting wake fades away.
+function lightRoute(side,order){
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ const samples=[];
+ const append=(d,embroider)=>{
+  path.setAttribute('d',d);
+  const len=path.getTotalLength(),steps=Math.ceil(len/3);
+  for(let i=0;i<=steps;i++){
+   const point=path.getPointAtLength(len*i/steps);
+   samples.push({x:point.x,y:point.y,gold:embroider});
+  }
+ };
+ const entry=side?'M507 379 C394 372 462 184 336 142 C203 97 86 175 65 259':
+                  'M-5 257 C74 237 91 135 202 146 C244 150 215 217 154 185 Q123 167 101 159';
+ append(entry,false);
+ const first=samples.length;
+ for(const index of order){
+  const d=petalPaths[index];
+  const tip=samples[samples.length-1];
+  const [,x,y]=d.match(/^M(\d+) (\d+)/);
+  if(Math.hypot(x-tip.x,y-tip.y)>1)
+   append('M'+tip.x+' '+tip.y+' Q'+(.31*268+.345*(+x+tip.x))+' '+(.31*257+.345*(+y+tip.y))+' '+x+' '+y,false);
+  append(d,true);
+ }
+ return {samples,first};
+}
+let currents;
+function drawCurrents(p){
+ if(p<.606||p>.812)return;
+ currents??=[lightRoute(0,[10,11,0,1,2,3,12]),lightRoute(1,[9,8,7,6,5,4,13])];
+ water.scale(.91,.91);water.translate(-268,-257);
+ water.lineCap=water.lineJoin='round';
+ currents.forEach(({samples,first},side)=>{
+  const t=p-side*.003;
+  const count=Math.floor(first*ramp(t,.608,.631)+(samples.length-first-1)*ramp(t,.631,.707));
+  if(!count)return;
+  const fade=1-smooth(p,.704,.735);
+  water.beginPath();
+  for(let i=0;i<=count;i++){
+   const pt=samples[i];
+   if(pt.gold)water.lineTo(pt.x,pt.y);
+   else water.moveTo(pt.x,pt.y);
+  }
+  water.strokeStyle='#ffdf94';water.lineWidth=5.2;
+  water.shadowColor='#ffb141';water.shadowBlur=6;
+  water.globalAlpha=.78;water.stroke();
+  // A narrow core with a softer, deeper wake. No geometry crosses the skin.
+  for(const [length,width,alpha] of [[108,12,.26],[56,6,.74],[16,4,.98]]){
+   water.beginPath();
+   for(let i=Math.max(0,count-length);i<=count;i++){
+    const pt=samples[i];water.lineTo(pt.x,pt.y);
+   }
+   water.strokeStyle='#fff5c9';water.globalAlpha=fade*alpha;
+   water.shadowBlur=width*1.4;water.lineWidth=width;water.stroke();
+  }
+ });
+}
 function traceCarving(p){
  const growth=smooth(p,.627,.726),dissolve=1-smooth(p,.764,.799);
  water.save();
@@ -872,7 +931,7 @@ function drawPath(raw){
   spatialCanvas.style.opacity=smooth(p,.075,.231);
   if(living&&p>.518&&p<.823){
    water.clearRect(0,0,512,512);
-   water.save();water.translate(256,256);traceCarving(p);water.restore();
+   water.save();water.translate(256,256);if(liquid)drawCurrents(p);else traceCarving(p);water.restore();
   }
   if(p>.075&&p<1)tracked=spatialRender(floorTime(p),court.offsetWidth,court.offsetHeight,reading(),frostOn&&!(living&&pinned),p);
   if(p>=1)spatialCanvas.style.opacity=0;
@@ -921,6 +980,7 @@ const folding=turning&&new URLSearchParams(location.search).has('fold');
 const quiet=folding&&new URLSearchParams(location.search).has('quiet');
 const living=quiet&&new URLSearchParams(location.search).has("living");
 const pauseFlower=!living&&quiet&&new URLSearchParams(location.search).has('bloom');
+const liquid=living&&new URLSearchParams(location.search).has("current");
 const transfer=living||pauseFlower&&new URLSearchParams(location.search).has('flow');
 function lowerDeck(veil,door,end,fade){
  const w=innerWidth,h=innerHeight;
@@ -935,7 +995,18 @@ function lowerDeck(veil,door,end,fade){
  Object.assign(shade.style,{width:r.width*size*1.52+'px',height:r.height*size*.52+'px'});
  veil.insertBefore(shade,door);
  fade(shade,quiet?[{opacity:0},{opacity:0,offset:.26},{opacity:.9,offset:.50},{opacity:.9}]:[{opacity:0},{opacity:0,offset:.26},{opacity:1,offset:.5},{opacity:.9,offset:.58},{opacity:0,offset:.80},{opacity:0}]);
- fade(door,(pauseFlower||living)?[{transform:pose(0,0,0,0,1),easing:transfer?"cubic-bezier(.42,0,.42,1)":"cubic-bezier(.32,0,.23,1)"},
+ if(liquid){
+  // The top leans out while the sill stays planted. Compensate the loss
+  // of projected height, then let the base follow on a single easing curve.
+  const lean=14*Math.PI/180;
+  const sill=r.height*.5*(1-Math.cos(lean));
+  fade(door,[
+   {transform:pose(0,0,0,0,1)},
+   {transform:pose(0,0,0,0,1),offset:.155,easing:'ease-in-out'},
+   {transform:pose(0,sill,-14,0,1),offset:.242,easing:'cubic-bezier(.35,0,.33,1)'},
+   {transform:rest,offset:.535},{transform:rest}
+  ]);
+ }else fade(door,(pauseFlower||living)?[{transform:pose(0,0,0,0,1),easing:transfer?"cubic-bezier(.42,0,.42,1)":"cubic-bezier(.32,0,.23,1)"},
   {transform:rest,offset:.50},{transform:rest}]:[
   {transform:pose(0,0,0,0,1),offset:0},{transform:pose(0,0,0,0,1),offset:.06,easing:'ease-in'},
   {transform:pose(-w*.04,dy*.53,31,-9,.93),offset:.285,easing:'cubic-bezier(.32,.72,.68,1)'},
@@ -946,14 +1017,14 @@ function lowerDeck(veil,door,end,fade){
   if(j){
    door.append(leaf);
    leaf.style.zIndex=9-j;
-   fade(leaf,[{transform:'none'},{transform:'none',offset:.075},
+   fade(leaf,[{transform:'none'},{transform:'none',offset:liquid?.242:.075},
     {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:.39},
     {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:.61},
     {transform:quiet?'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)':'translate('+j*1.5+'px,'+j*2+'px)',offset:.80}]);
   }else leaf.style.zIndex=10;
   const tint=j?' brightness('+(j%2?.73:1.08)+')':'';
-  fade(leaf,[{filter:'grayscale(0)'+tint},{filter:'grayscale(0)'+tint,offset:.50},
-   {filter:'grayscale(1) sepia(.26)'+tint,offset:living?.63:transfer?.69:.62},{filter:'grayscale(1) sepia(.26)'+tint}]);
+  fade(leaf,[{filter:'grayscale(0)'+tint},{filter:'grayscale(0)'+tint,offset:liquid?.535:.50},
+   {filter:'grayscale(1) sepia(.26)'+tint,offset:liquid?.665:living?.63:transfer?.69:.62},{filter:'grayscale(1) sepia(.26)'+tint}]);
  }
 }
 function unfoldVault(veil,plane,door,bounds,end){
@@ -1050,7 +1121,7 @@ function unfoldVault(veil,plane,door,bounds,end){
    if(p<1)frame=requestAnimationFrame(tick);
    return;
   }
-  if(p<=(folding?.79:.74))spatialRender.vault(p,bounds,folding,quiet,null,false,living);
+  if(p<=(folding?.79:.74))spatialRender.vault(p,bounds,folding,quiet,null,false,living,liquid);
   if(p<(folding?.79:.74))frame=requestAnimationFrame(tick);
  }
  addEventListener('popstate',clear);
@@ -1123,7 +1194,7 @@ if(transfer&&frostOn){
  }
  reader.setAttribute('aria-labelledby','frost-heading');
  reader.innerHTML='<article><h2 id="frost-heading">The Road Not Taken</h2><small>Robert Frost</small>'+
-  verse.map(lines=>'<p>'+lines.join('<br>')+'</p>').join('')+
+  verse.map(lines=>'<p>'+(liquid?lines.map(line=>'<span>'+line+'</span>').join(' '):lines.join('<br>'))+'</p>').join('')+
   '<button type="button">Return to the tunnel</button></article>';
  if(living){
   reader.querySelector('button').innerHTML='<em>The Road Not Taken</em> · Robert Frost';
@@ -1134,7 +1205,19 @@ if(transfer&&frostOn){
  poet.setAttribute('aria-controls',reader.id);
  const motion=()=>{
   const duration=still.matches?0:living?940:550;
-  const animations=[reader.animate([{opacity:0},{opacity:1}],{duration})];
+  const animations=[reader.animate([{opacity:0},{opacity:1}],{duration,endDelay:liquid&&!still.matches?988:0})];
+  if(liquid){
+   reader.querySelectorAll('p span').forEach((line,i)=>{
+    const side=i%2?1:-1;
+    const start='perspective(900px) translate3d('+side*53+'vw,'+(9.5-i)*.75+'em,-225px) rotateY('+(-side*73)+'deg)';
+    animations.push(line.animate([
+     {transform:start,opacity:0},
+     {transform:'perspective(900px) translate3d('+side*22+'vw,'+(9.5-i)*.23+'em,-85px) rotateY('+(-side*34)+'deg)',opacity:.67,offset:.48},
+     {transform:'perspective(900px) translate3d(0,0,0) rotateY(0deg)',opacity:1}
+    ],{duration,delay:still.matches?0:i*52,endDelay:still.matches?0:(19-i)*52,fill:'both',easing:'cubic-bezier(.35,0,.22,1)'}));
+   });
+   return animations;
+  }
   reader.querySelectorAll('p').forEach((node,i)=>{
    const side=i%2?1:-1;
    if(living){
@@ -1162,8 +1245,14 @@ if(transfer&&frostOn){
  function dismiss(){
   if(closing||!reader.open)return;
   closing=true;
-  flight.forEach(a=>{a.reverse();a.effect.updateTiming({fill:'both'})});
-  Promise.allSettled(flight.map(a=>a.finished)).then(()=>{
+  const returning=flight.map(a=>{
+   if(liquid&&a.currentTime<20){a.cancel();return}
+   a.effect.updateTiming({fill:'both'});
+   a.playbackRate=liquid?-1.45:-1;
+   a.play();
+   return a.finished;
+  });
+  Promise.allSettled(returning).then(()=>{
    reader.close();flight.forEach(a=>a.cancel());
    closing=false;hover=false;setReading(false);
   });

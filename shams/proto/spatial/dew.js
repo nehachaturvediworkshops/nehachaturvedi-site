@@ -2,7 +2,7 @@ import * as T from './three.js';
 
 // Refract the frame just drawn, so the droplet samples the moving tunnel
 // and then the paving without exposing the doors ahead of the ripple.
-export function makeDew(renderer,cam,inlayCanvas){
+export function makeDew(renderer,cam,inlayCanvas,liquid=false){
  const scene=new T.Scene(), group=new T.Group();
  scene.add(group);
  const u={view:{value:null},flower:{value:new T.CanvasTexture(inlayCanvas)},size:{value:new T.Vector2()},
@@ -50,7 +50,7 @@ export function makeDew(renderer,cam,inlayCanvas){
    }`
  }));
  group.add(body);
- const threads=[0,1].map(i=>{
+ const threads=liquid?[]:[0,1].map(i=>{
   const points=[];
   for(let k=0;k<=120;k++){
    const f=k/120,a=(i?-.48:Math.PI)+f*Math.PI*2*(i?-1:1);
@@ -84,7 +84,7 @@ export function makeDew(renderer,cam,inlayCanvas){
   u.time.value=(t-.518)*32;
   u.alpha.value=s(p,.518,.562)*(1-s(p,.782,.811));
   u.flower.value.needsUpdate=true;
-  u.petal.value=s(t,.619,.682);
+  u.petal.value=liquid?1:s(t,.619,.682);
   u.impact.value=spread;
   threads.forEach((strand,i)=>{
    const start=s(t,.645,.715),end=s(t,.607+i*.004,.685);

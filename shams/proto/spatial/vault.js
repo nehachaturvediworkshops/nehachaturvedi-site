@@ -59,7 +59,7 @@ export function prepareVault(renderer,stone,loader){
  const smooth=(p,a,b)=>T.MathUtils.smoothstep(p,a,b);
  // A second, opt-in choreography. The central paving is pulled upwards
  // while the joints in the side walls sag into the vacated space.
- const flow={stone:{value:stone},tint:{value:0},progress:{value:0},crop:{value:new T.Vector4()}};
+ const flow={peel:{value:0},stone:{value:stone},tint:{value:0},progress:{value:0},crop:{value:new T.Vector4()}};
  const surround=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms:flow,transparent:true,depthWrite:false,
   vertexShader:`varying vec2 st;
@@ -67,7 +67,7 @@ export function prepareVault(renderer,stone,loader){
   fragmentShader:`varying vec2 st;
    uniform vec4 crop;
    uniform sampler2D stone;
-   uniform float progress,tint;
+   uniform float progress,tint,peel;
    void main(){
     vec2 p=st*crop.xy+crop.zw;
     float t=progress,x=p.x-.5;
@@ -80,11 +80,15 @@ export function prepareVault(renderer,stone,loader){
     q.y+=sag*(.22+.075*billow)*seam;
     q.y-=lift*centre*(.33+.08*seam);
     q.x+=sag*.036*sin(8.*p.y+billow);
+    // Hold the opening in the deforming wall until the lintel releases.
+    float frame=1.-smoothstep(.068,.17,abs(p.x-.387));
+    frame*=smoothstep(.22,.36,p.y)*(1.-smoothstep(.66,.84,p.y));
+    q=mix(q,p,peel*frame*(1.-smoothstep(.24,.37,t)));
     vec3 c=texture2D(stone,q).rgb;
     // Shade the opening as the green leaves come away from the jamb.
     float arch=1.-smoothstep(.054,.069,abs(q.x-.387));
     arch*=smoothstep(.341,.365,q.y)*(1.-smoothstep(.63,.67,q.y+abs(q.x-.387)*1.25));
-    c*=1.-.92*arch*smoothstep(.035,.16,t);
+    c*=1.-.92*arch*mix(smoothstep(.035,.16,t),smoothstep(.156,.26,t+.05*(p.y-.5)),peel);
     c*=1.+sag*(.37*billow+.22*cos(x*53.));
     c+=tint*.018*vec3(.16,.65,1.)*sag*(1.+sin(billow+q.y*8.));
     float vanish=smoothstep(.27,.64,t+.044*billow+.08*centre);
@@ -93,7 +97,7 @@ export function prepareVault(renderer,stone,loader){
    }`
  }));
  surround.renderOrder=-1;surround.frustumCulled=false;scene.add(surround);
- return function project(p,b,fold=false,quiet=false,bloom=null,transfer=false,living=false){
+ return function project(p,b,fold=false,quiet=false,bloom=null,transfer=false,living=false,liquid=false){
   const w=innerWidth,h=innerHeight;
   const W=w<=h?Math.max(w,h*.52*1.5):w,H=h*(w<=h?.52:.68);
   const open=smooth(p,.035,.445),rise=smooth(p,.245,.71);
@@ -110,7 +114,8 @@ export function prepareVault(renderer,stone,loader){
   flow.tint.value=quiet?1:0;
   surround.visible=fold;
   if(fold){
-   flow.progress.value=p;
+   flow.peel.value=liquid?1:0;
+   flow.progress.value=liquid?p+.048*Math.sin(Math.PI*smooth(p,0,.46)):p;
    flow.crop.value.set(w/b.width,h/b.height,-b.left/b.width,1-(b.top+h)/b.height);
    const waiting=bloom!==null;
    const lift=smooth(p,.09,.5),roll=waiting?smooth(bloom,0,.75):smooth(p,.425,.745);
@@ -126,7 +131,7 @@ export function prepareVault(renderer,stone,loader){
    const ry=T.MathUtils.lerp(T.MathUtils.lerp(.053*b.height,width*.82,lift),.265*H,roll);
    u.centre.value.set(0,1-2*Y/h);
    u.radii.value.set(2*rx/w*(1+.23*reach),2*ry/h*(1+.14*reach));
-   u.phase.value=living?smooth(p,.414,.665):transfer?smooth(p,.371,.562):waiting?smooth(bloom,.04,.695):smooth(p,.226,.668);
+   u.phase.value=liquid?smooth(p,.495,.685):living?smooth(p,.414,.665):transfer?smooth(p,.371,.562):waiting?smooth(bloom,.04,.695):smooth(p,.226,.668);
    u.curve.value=.56*reach+.64*u.bowl.value;
   }
   renderer.render(scene,cam);

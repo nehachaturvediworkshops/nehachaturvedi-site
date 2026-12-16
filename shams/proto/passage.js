@@ -856,6 +856,7 @@ function liftFlower(veil,bounds){
 // Keep the clicked door in sight. The carving fills the field of view
 // before the vault recedes and the other cards collect behind the door.
 const folding=turning&&new URLSearchParams(location.search).has('fold');
+const quiet=folding&&new URLSearchParams(location.search).has('quiet');
 function lowerDeck(veil,door,end,fade){
  const w=innerWidth,h=innerHeight;
  const r=door.getBoundingClientRect();
@@ -867,12 +868,12 @@ function lowerDeck(veil,door,end,fade){
  shade.className='deck-shadow';
  Object.assign(shade.style,{width:r.width*size*1.52+'px',height:r.height*size*.52+'px'});
  veil.insertBefore(shade,door);
- fade(shade,[{opacity:0},{opacity:0,offset:.26},{opacity:1,offset:.5},{opacity:.9,offset:.58},{opacity:0,offset:.80},{opacity:0}]);
+ fade(shade,quiet?[{opacity:0},{opacity:0,offset:.26},{opacity:.9,offset:.50},{opacity:.9}]:[{opacity:0},{opacity:0,offset:.26},{opacity:1,offset:.5},{opacity:.9,offset:.58},{opacity:0,offset:.80},{opacity:0}]);
  fade(door,[
   {transform:pose(0,0,0,0,1),offset:0},{transform:pose(0,0,0,0,1),offset:.06,easing:'ease-in'},
   {transform:pose(-w*.04,dy*.53,31,-9,.93),offset:.285,easing:'cubic-bezier(.32,.72,.68,1)'},
   {transform:rest,offset:.50},{transform:rest,offset:.585,easing:'cubic-bezier(.4,0,.15,1)'},
-  {transform:end,offset:.805},{transform:end}]);
+  {transform:quiet?rest:end,offset:.805},{transform:quiet?rest:end}]);
  for(let j=0;j<=9;j++){
   const leaf=j?door.firstElementChild.cloneNode(false):door.firstElementChild;
   if(j){
@@ -881,7 +882,7 @@ function lowerDeck(veil,door,end,fade){
    fade(leaf,[{transform:'none'},{transform:'none',offset:.075},
     {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:.39},
     {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:.61},
-    {transform:'translate('+j*1.5+'px,'+j*2+'px)',offset:.80}]);
+    {transform:quiet?'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)':'translate('+j*1.5+'px,'+j*2+'px)',offset:.80}]);
   }else leaf.style.zIndex=10;
   const tint=j?' brightness('+(j%2?.73:1.08)+')':'';
   fade(leaf,[{filter:'grayscale(0)'+tint},{filter:'grayscale(0)'+tint,offset:.50},
@@ -890,7 +891,7 @@ function lowerDeck(veil,door,end,fade){
 }
 function unfoldVault(veil,plane,door,bounds,end){
  if(!spatialCanvas.style.opacity||spatialCanvas.width===300)spatialRender(1,bounds.width,bounds.height,false,false);
- const duration=folding?6400:5650,timing={duration,fill:'both'};
+ const duration=quiet?7900:folding?6400:5650,timing={duration,fill:'both'};
  document.body.classList.add('unfolding');
  veil.classList.add('unfold');
  veil.insertBefore(spatialCanvas,door);
@@ -907,17 +908,55 @@ function unfoldVault(veil,plane,door,bounds,end){
   {transform:drift,offset:.51,easing:'cubic-bezier(.42,0,.21,1)'},{transform:end,offset:.8},{transform:end}]);
  fade(door.firstChild,[{filter:'none'},{filter:'grayscale(0)',offset:.54},{filter:'grayscale(1) sepia(.26)',offset:.786},{filter:'grayscale(1) sepia(.26)'}]);
  }
- const done=fade(door,[{opacity:1},{opacity:1,offset:.812},{opacity:0,offset:.90},{opacity:0}]);
+ if(quiet){
+  document.body.classList.add('resting-deck');
+  grid.inert=true;
+ }
+ const done=fade(door,quiet?[{opacity:1},{opacity:1}]:[{opacity:1},{opacity:1,offset:.812},{opacity:0,offset:.90},{opacity:0}]);
  for(const [i,card] of [...grid.children].entries()){
+  if(quiet)break;
   const delay=folding?(i?4860+i*26:5080):i?4050+i*38:4490;
   card.animate([{opacity:0,translate:'0 0'},{opacity:1,translate:'0 0'}],{delay,duration:390,fill:'backwards',easing:'ease-out'});
  }
  for(const label of document.querySelectorAll('.coll-h,.tapdeck,.foot'))
   label.animate([{opacity:0},{opacity:1}],{delay:duration-610,duration:610,fill:'backwards'});
- let frame,closed=false;
+ let frame,closed=false,lifting=false;
+ const watch=new MutationObserver(()=>{if(cur!=='coll')clear()});
+ if(quiet)watch.observe($('s4'),{attributes:true,attributeFilter:['class']});
+ function tap(){
+  if(closed||lifting||cur!=='coll')return;
+  lifting=true;
+  door.style.pointerEvents='none';
+  const up={duration:920,easing:'cubic-bezier(.38,0,.2,1)',fill:'forwards'};
+  const rise=door.animate([{transform:getComputedStyle(door).transform},{transform:end}],up);
+  veil.querySelector('.deck-shadow').animate([{opacity:.9},{opacity:0}],up);
+  for(const [i,leaf] of [...door.children].entries()){
+   if(i)leaf.animate([{transform:getComputedStyle(leaf).transform},{transform:'translate('+i*1.5+'px,'+i*2+'px)'}],up);
+  }
+  rise.finished.then(()=>{
+   if(closed||cur!=='coll')return;
+   clear();deal();
+  },clear);
+ }
+ function waitForTap(){
+  if(closed)return;
+  veil.classList.add('await-tap');
+  spatialCanvas.style.opacity=0;passage.before(spatialCanvas);
+  ceiling.cancel();plane.remove();
+  door.setAttribute('role','button');door.setAttribute('aria-label','Open the collection deck');
+  door.tabIndex=0;door.onclick=tap;
+  door.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}};
+  $('tapdeck').addEventListener('click',tap);
+ }
+
  function clear(){
   if(closed)return;
   closed=true;cancelAnimationFrame(frame);
+  watch.disconnect();
+  if(quiet){
+   $('tapdeck').removeEventListener('click',tap);
+   document.body.classList.remove('resting-deck');grid.inert=false;
+  }
   spatialCanvas.style.opacity=0;passage.before(spatialCanvas);
   ceiling.cancel();veil.remove();document.body.classList.remove('unfolding');
   removeEventListener('popstate',clear);
@@ -925,11 +964,11 @@ function unfoldVault(veil,plane,door,bounds,end){
  function tick(){
   if(cur!=='coll'||!spatialRender){clear();return}
   const p=(ceiling.currentTime||0)/duration;
-  if(p<=(folding?.79:.74))spatialRender.vault(p,bounds,folding);
+  if(p<=(folding?.79:.74))spatialRender.vault(p,bounds,folding,quiet);
   if(p<(folding?.79:.74))frame=requestAnimationFrame(tick);
  }
  addEventListener('popstate',clear);
- done.finished.then(clear,clear);tick();
+ done.finished.then(quiet?waitForTap:clear,clear);tick();
 }
 // The background dissolves around a cutout of the exact door clicked.
 // The moving cutout ends at the first card's measured size and rotation.

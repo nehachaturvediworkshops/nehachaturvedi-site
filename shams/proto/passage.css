@@ -156,3 +156,10 @@ body.unfolding #wall:after{animation:openHall 5.65s both}
 .deck-shadow{position:absolute;left:50%;top:81%;transform:translate(-50%,-50%) rotate(-7deg);border-radius:50%;background:radial-gradient(ellipse,#372315bc 5%,#56331640 53%,transparent 72%);filter:blur(5px)}
 body.unfolding:has(.fold) #wall:after{animation:foldHall 6.4s both}
 @keyframes foldHall{0%,62%{opacity:0;transform:none}76%,100%{opacity:.62;transform:none}}
+body.resting-deck #grid{visibility:hidden}
+body.resting-deck #wall:after{animation-duration:7.9s}
+body.resting-deck #tapdeck{cursor:pointer}
+.await-tap{pointer-events:none}
+.await-tap .traveller{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.await-tap .traveller:focus-visible{outline:2px solid #ffe7b1;outline-offset:5px}
+body.coll.resting-deck:not(.spread) #s4 .coll-h{bottom:41svh}

@@ -14,22 +14,24 @@ export function prepareVault(renderer,stone,loader){
   pos.setXYZ(i,r*Math.cos(theta),r*Math.sin(theta),1-r*r);
  }
  const u={stone:{value:stone},ceiling:{value:ceiling},centre:{value:new T.Vector2()},
-  radii:{value:new T.Vector2()},phase:{value:0},curve:{value:0}};
+  bowl:{value:0},radii:{value:new T.Vector2()},phase:{value:0},curve:{value:0}};
  const dome=new T.Mesh(shape,new T.ShaderMaterial({
   uniforms:u,side:T.DoubleSide,transparent:true,depthWrite:false,
   vertexShader:`
    varying vec2 disc;
    uniform vec2 centre,radii;
-   uniform float curve;
+   uniform float curve,bowl;
    void main(){
     disc=position.xy;
     vec3 relief=vec3(disc,position.z*curve);
     vec2 screen=centre+radii*(relief.xy+vec2(0.,.23*relief.z))/(1.+.16*relief.z);
+    // Recess the hub while the rim sweeps out towards the viewer.
+    screen+=radii*vec2(.11*disc.x*disc.y,.33*disc.x*disc.x-.37*position.z)*bowl;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(screen,-relief.z,1.);
    }`,
   fragmentShader:`
    uniform sampler2D stone,ceiling;
-   uniform float phase,curve;
+   uniform float phase,curve,bowl;
    varying vec2 disc;
    void main(){
     float r=length(disc);
@@ -42,6 +44,9 @@ export function prepareVault(renderer,stone,loader){
     vec3 colour=mix(floorColour,roof,smoothstep(-.125,.115,front));
     colour*=1.+curve*(.26*disc.y+.08*cos(a*12.));
     colour+=vec3(.46,.22,.05)*light;
+    float band=sin(r*5.+phase*4.);
+    colour*=1.+bowl*(vec3(-.045,.035,.12)*band+.21*(r-.55));
+    colour+=bowl*.016*vec3(.28,.75,1.)*(.5+.5*cos(a*12.+r*4.));
     float edge=1.-smoothstep(.71+.13*phase,1.,r);
     gl_FragColor=vec4(colour,edge);
     #include <colorspace_fragment>
@@ -52,7 +57,7 @@ export function prepareVault(renderer,stone,loader){
  const smooth=(p,a,b)=>T.MathUtils.smoothstep(p,a,b);
  // A second, opt-in choreography. The central paving is pulled upwards
  // while the joints in the side walls sag into the vacated space.
- const flow={stone:{value:stone},progress:{value:0},crop:{value:new T.Vector4()}};
+ const flow={stone:{value:stone},tint:{value:0},progress:{value:0},crop:{value:new T.Vector4()}};
  const surround=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms:flow,transparent:true,depthWrite:false,
   vertexShader:`varying vec2 st;
@@ -60,7 +65,7 @@ export function prepareVault(renderer,stone,loader){
   fragmentShader:`varying vec2 st;
    uniform vec4 crop;
    uniform sampler2D stone;
-   uniform float progress;
+   uniform float progress,tint;
    void main(){
     vec2 p=st*crop.xy+crop.zw;
     float t=progress,x=p.x-.5;
@@ -79,13 +84,14 @@ export function prepareVault(renderer,stone,loader){
     arch*=smoothstep(.341,.365,q.y)*(1.-smoothstep(.63,.67,q.y+abs(q.x-.387)*1.25));
     c*=1.-.92*arch*smoothstep(.035,.16,t);
     c*=1.+sag*(.37*billow+.22*cos(x*53.));
+    c+=tint*.018*vec3(.16,.65,1.)*sag*(1.+sin(billow+q.y*8.));
     float vanish=smoothstep(.27,.64,t+.044*billow+.08*centre);
     gl_FragColor=vec4(c,1.-vanish);
     #include <colorspace_fragment>
    }`
  }));
  surround.renderOrder=-1;surround.frustumCulled=false;scene.add(surround);
- return function project(p,b,fold=false){
+ return function project(p,b,fold=false,quiet=false){
   const w=innerWidth,h=innerHeight;
   const W=w<=h?Math.max(w,h*.52*1.5):w,H=h*(w<=h?.52:.68);
   const open=smooth(p,.035,.445),rise=smooth(p,.245,.71);
@@ -97,6 +103,8 @@ export function prepareVault(renderer,stone,loader){
   u.centre.value.set(cx*2/w-1,1-cy*2/h);
   u.radii.value.set(2*rad(.125*b.width,.392*W)/w,2*rad(.053*b.height,.265*H)/h);
   u.phase.value=smooth(p,.085,.612);u.curve.value=arch;
+  u.bowl.value=quiet?Math.sin(Math.PI*smooth(p,.075,.615)):0;
+  flow.tint.value=quiet?1:0;
   surround.visible=fold;
   if(fold){
    flow.progress.value=p;
@@ -110,7 +118,7 @@ export function prepareVault(renderer,stone,loader){
    u.centre.value.set(0,1-2*Y/h);
    u.radii.value.set(2*rx/w*(1+.23*reach),2*ry/h*(1+.14*reach));
    u.phase.value=smooth(p,.226,.668);
-   u.curve.value=.56*reach;
+   u.curve.value=.56*reach+.64*u.bowl.value;
   }
   renderer.render(scene,cam);
  };

@@ -1,3 +1,9 @@
+const walkOptions=new URLSearchParams(location.search);
+const dream=['orbit','stone'].includes(walkOptions.get('dream'))?walkOptions.get('dream'):null;
+if(dream){
+ for(const key of 'hybrid stitch soft petals mist inlay ripple vault turn fold quiet living current fall gravity'.split(' '))walkOptions.set(key,'');
+ document.documentElement.classList.add('dream');
+}
 // Cylindrical projection. The three channels store moss, stone and coverage.
 const passage=$('passage'), ctx=passage.getContext('2d'), fork=$('fork');
 const field=new Image();
@@ -26,7 +32,7 @@ function project(){
 // Place beads on the same cylindrical surface as the moss. Each follows
 // a fixed material coordinate as the viewpoint advances through the tunnel.
 function moisture(p,advance){
- const wet=smooth(p,.21,.38)*(1-ramp(p,.645,.742));
+ const wet=smooth(p,.21,.38)*(dream?ctx.globalAlpha:1-ramp(p,.645,.742));
  if(!wet)return;
  const {width:w,height:h}=surface;
  const aspect=Math.min(2.8,1.8*w/h+.85);
@@ -115,15 +121,15 @@ function paintTunnel(p){
 }
 function condense(p,w,h){
  // Let small beads meet at the throat of the tunnel before the lens fills.
- if(p>.36&&p<.596&&!still.matches){
+ if(p>.36&&p<(dream?.712:.596)&&!still.matches){
   ctx.save();
   for(let i=0;i<123;i++){
    const seed=Math.abs(Math.sin(71*i+19)*43758.54)%1;
    const a=i*2.39996+.8*Math.sin(i*8.1),size=.28+.72*Math.sin(i*15.1)**4;
-   const t=smooth(p,.365+seed*.11,.55+seed*.044);
+   const t=dream&&i%3===0?smooth(p,.446+seed*.13,.695+seed*.016):smooth(p,.365+seed*.11,.55+seed*.044);
    const r=Math.min(w,h)*(.15+.39*seed)*(1-t);
    if(!t||t===1)continue;
-   const x=.5*w+r*Math.cos(a),y=.46*h+r*Math.sin(a),d=size*(.9+5*t)*h/720;
+   const x=.5*w+r*Math.cos(a),y=(dream?.46-.167*smooth(p,.48,.574):.46)*h+r*Math.sin(a),d=size*(.9+5*t)*h/720;
    ctx.globalAlpha=Math.sin(Math.PI*t)*.9;
    const gloss=ctx.createRadialGradient(x-d*.32,y-d*.4,0,x,y,d);
    gloss.addColorStop(0,'#fffff5');gloss.addColorStop(.24,'#fcfff698');
@@ -142,7 +148,7 @@ function svgNode(parent,name,attrs){
  return el;
 }
 const bend=svgNode(passage.parentNode,'svg',{id:'verseBend','aria-hidden':'true'});
-const frostOn=new URLSearchParams(location.search).get('frost')!=='off';
+const frostOn=walkOptions.get('frost')!=='off';
 // The lettering lives in the tunnel material. Bake the strokes at a reference
 // viewpoint, then recover that point for each ray using the moss's depth.
 const stanzas=[
@@ -220,9 +226,9 @@ fibres.setAttribute('aria-hidden','true');
 passage.after(fibres);
 let threads;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-const stitched=new URLSearchParams(location.search).has('stitch')&&!still.matches;
-const soft=stitched&&new URLSearchParams(location.search).has('soft');
-const petals=soft&&new URLSearchParams(location.search).has('petals');
+const stitched=walkOptions.has('stitch')&&!still.matches;
+const soft=stitched&&walkOptions.has('soft');
+const petals=soft&&walkOptions.has('petals');
 if(soft)document.body.classList.add('soft');
 if(stitched){
  document.body.classList.add('stitched');
@@ -361,11 +367,11 @@ function disperse(p,W,H,t){
 }
 addEventListener('resize',()=>threads=null);
 document.fonts.ready.then(()=>threads=null);
-const drifting=petals&&new URLSearchParams(location.search).has('mist');
-const inlay=drifting&&new URLSearchParams(location.search).has('inlay');
-const river=inlay&&new URLSearchParams(location.search).has('ripple');
-const vault=river&&new URLSearchParams(location.search).has('vault');
-const turning=vault&&new URLSearchParams(location.search).has('turn');
+const drifting=petals&&walkOptions.has('mist');
+const inlay=drifting&&walkOptions.has('inlay');
+const river=inlay&&walkOptions.has('ripple');
+const vault=river&&walkOptions.has('vault');
+const turning=vault&&walkOptions.has('turn');
 const mist=document.createElement('canvas');
 mist.className='vapour';mist.width=300;mist.height=180;
 mist.setAttribute('aria-hidden','true');passage.after(mist);
@@ -595,7 +601,7 @@ function melt(p){
 }
 let spatialRender,tracked,recoil,landed=false;
 const spatialCanvas=document.createElement('canvas');
-if(new URLSearchParams(location.search).has('hybrid')&&!still.matches){
+if(walkOptions.has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
  import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid,falling,hinged,gravity)).then(render=>{
@@ -732,9 +738,10 @@ function gravityTime(p){
  const now=performance.now();
  releaseAtMs??=now;
  const elapsed=now-releaseAtMs;
- const fall=ramp(elapsed,255,1075);
- const landing=smooth(elapsed,1075,1540);
- if(elapsed<1540)fallFrame=requestAnimationFrame(drawWalk);
+ const contact=dream?2075:1075;
+ const fall=ramp(elapsed,255,contact);
+ const landing=smooth(elapsed,contact,contact+465);
+ if(elapsed<contact+465)fallFrame=requestAnimationFrame(drawWalk);
  const resume=p>.869?p:.814+.055*ramp(p,trigger,.869);
  return .571+.209*fall+landing*(resume-.78);
 }
@@ -937,7 +944,7 @@ function drawPath(raw){
  if(turning&&spatialRender)p+=.036*smooth(p,.628,.744)*(1-smooth(p,.747,.868));
  if(gravity&&spatialRender){
   waterPhase=gravityTime(p);
-  if(releaseAtMs!==null&&performance.now()-releaseAtMs<1540)p=Math.min(.711,p);
+  if(releaseAtMs!==null&&performance.now()-releaseAtMs<(dream?2540:1540))p=Math.min(.711,p);
  }
  const grow=smooth(p,.035,.14);
  if(frostOn){
@@ -963,10 +970,11 @@ function drawPath(raw){
   if(p>.075&&p<1)tracked=spatialRender(floorTime(p),court.offsetWidth,court.offsetHeight,reading(),frostOn&&!(living&&pinned),p);
   if(p>=1)spatialCanvas.style.opacity=0;
   if(falling&&(p<=.075||p>=1))spatialRender.stopWater?.();
-  if(p>.35&&p<.602){
+  if(p>.35&&(p<.602||(dream&&p<=.711&&waterPhase<.66))){
    project();ctx.clearRect(0,0,surface.width,surface.height);
+   if(dream&&p>.55)ctx.globalAlpha=1-smooth(waterPhase,.571,.65);
    if(material)moisture(p,travel(p));
-   condense(p,surface.width,surface.height);
+   condense(p,surface.width,surface.height);ctx.globalAlpha=1;
   }else ctx.clearRect(0,0,passage.width,passage.height);
   if(petals&&!inlay)embroider(p,passage.clientWidth,passage.clientHeight);
  }else if(grow>0&&p<.771)paintTunnel(p);
@@ -1004,15 +1012,15 @@ function liftFlower(veil,bounds){
 }
 // Keep the clicked door in sight. The carving fills the field of view
 // before the vault recedes and the other cards collect behind the door.
-const folding=turning&&new URLSearchParams(location.search).has('fold');
-const quiet=folding&&new URLSearchParams(location.search).has('quiet');
-const living=quiet&&new URLSearchParams(location.search).has("living");
-const pauseFlower=!living&&quiet&&new URLSearchParams(location.search).has('bloom');
-const liquid=living&&new URLSearchParams(location.search).has("current");
-const falling=liquid&&new URLSearchParams(location.search).has("fall");
-const gravity=falling&&new URLSearchParams(location.search).has("gravity");
-const hinged=!gravity&&falling&&new URLSearchParams(location.search).has("hinge");
-const transfer=living||pauseFlower&&new URLSearchParams(location.search).has('flow');
+const folding=turning&&walkOptions.has('fold');
+const quiet=folding&&walkOptions.has('quiet');
+const living=quiet&&walkOptions.has("living");
+const pauseFlower=!living&&quiet&&walkOptions.has('bloom');
+const liquid=living&&walkOptions.has("current");
+const falling=liquid&&walkOptions.has("fall");
+const gravity=falling&&walkOptions.has("gravity");
+const hinged=!gravity&&falling&&walkOptions.has("hinge");
+const transfer=living||pauseFlower&&walkOptions.has('flow');
 function lowerDeck(veil,door,end,fade){
  const w=innerWidth,h=innerHeight;
  const r=door.getBoundingClientRect();
@@ -1029,8 +1037,24 @@ function lowerDeck(veil,door,end,fade){
   {transform:'translate(-50%,-50%) rotate(-7deg)',filter:'blur(4px)'}]);
  Object.assign(shade.style,{width:r.width*size*1.52+'px',height:r.height*size*.52+'px'});
  veil.insertBefore(shade,door);
- fade(shade,gravity?[{opacity:0},{opacity:0,offset:.53},{opacity:.95,offset:.613},{opacity:.95}]:quiet?[{opacity:0},{opacity:0,offset:.26},{opacity:.9,offset:.50},{opacity:.9}]:[{opacity:0},{opacity:0,offset:.26},{opacity:1,offset:.5},{opacity:.9,offset:.58},{opacity:0,offset:.80},{opacity:0}]);
- if(gravity){
+ fade(shade,dream?[{opacity:0},{opacity:0,offset:.51},{opacity:.92,offset:.705},{opacity:.92}]:gravity?[{opacity:0},{opacity:0,offset:.53},{opacity:.95,offset:.613},{opacity:.95}]:quiet?[{opacity:0},{opacity:0,offset:.26},{opacity:.9,offset:.50},{opacity:.9}]:[{opacity:0},{opacity:0,offset:.26},{opacity:1,offset:.5},{opacity:.9,offset:.58},{opacity:0,offset:.80},{opacity:0}]);
+ if(dream){
+  const fly=dream==='orbit';
+  const keys=Array.from({length:101},(_,i)=>{
+   const p=i/100,free=smooth(p,.075,.25),settle=smooth(p,.485,.715);
+   const theta=1.5*Math.PI*smooth(p,.105,.665);
+   const span=free*(1-settle);
+   const x=dx*free-span*w*.244*Math.cos(theta);
+   const y=dy*settle+span*(h*(.47-.24*Math.sin(theta))-r.top-r.height/2);
+   const flight=Math.min(w*.268/r.width,h*.32/r.height);
+   const k=1+(flight-1)*span+(size-1)*settle;
+   const sink=smooth(p,.27,.706);
+   return {offset:p,transform:fly?
+    pose(x,y,62*settle+span*28*Math.sin(theta),-7*settle+span*24*Math.cos(theta),k):
+    pose(dx*sink,dy*sink,62*sink,-7*sink,1+(size-1)*sink)};
+  });
+  fade(door,keys);
+ }else if(gravity){
   door.style.transform=rest;
  }else if(liquid){
   // The top leans out while the sill stays planted. Compensate the loss
@@ -1054,14 +1078,14 @@ function lowerDeck(veil,door,end,fade){
   if(j){
    door.append(leaf);
    leaf.style.zIndex=9-j;
-   fade(leaf,[{transform:'none'},{transform:'none',offset:hinged?.404+j*.008:liquid?.242:.075},
-    {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:hinged?.541+j*.007:.39},
+   fade(leaf,[{transform:'none'},{transform:'none',offset:dream?.505:hinged?.404+j*.008:liquid?.242:.075},
+    {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:dream?.602:hinged?.541+j*.007:.39},
     {transform:'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)',offset:.61},
     {transform:quiet?'translate3d('+j*.75+'px,'+j*1.1+'px,'+(-j*2.65)+'px)':'translate('+j*1.5+'px,'+j*2+'px)',offset:.80}]);
   }else leaf.style.zIndex=10;
   const tint=j?' brightness('+(j%2?.73:1.08)+')':'';
-  fade(leaf,[{filter:'grayscale(0)'+tint},{filter:'grayscale(0)'+tint,offset:gravity?.616:liquid?.535:.50},
-   {filter:'grayscale(1) sepia(.26)'+tint,offset:gravity?.739:liquid?.665:living?.63:transfer?.69:.62},{filter:'grayscale(1) sepia(.26)'+tint}]);
+  fade(leaf,[{filter:'grayscale(0)'+tint},{filter:'grayscale(0)'+tint,offset:dream?.668:gravity?.616:liquid?.535:.50},
+   {filter:'grayscale(1) sepia(.26)'+tint,offset:dream?.762:gravity?.739:liquid?.665:living?.63:transfer?.69:.62},{filter:'grayscale(1) sepia(.26)'+tint}]);
  }
 }
 function unfoldVault(veil,plane,door,bounds,end){
@@ -1078,7 +1102,10 @@ function unfoldVault(veil,plane,door,bounds,end){
  if(folding){
   plane.style.opacity=0;
   lowerDeck(veil,door,end,fade);
-  if(gravity){
+  if(dream==='stone'){
+   spatialCanvas.style.zIndex='12';
+   fade(door,[{opacity:0},{opacity:0,offset:.36},{opacity:1,offset:.49},{opacity:1}]);
+  }else if(gravity&&!dream){
    // The painted door and the rosette are both in the foreground canvas.
    // The stack is already resting beneath it when the carving lifts away.
    spatialCanvas.style.zIndex='12';
@@ -1114,6 +1141,13 @@ function unfoldVault(veil,plane,door,bounds,end){
   if(closed||lifting||cur!=='coll')return;
   lifting=true;
   door.style.pointerEvents='none';
+  if(dream){
+   const w=door.offsetWidth,h=door.offsetHeight;
+   const size=Math.min(1.42,innerWidth*.51/w,innerHeight*.39/h);
+   clear();
+   deal({width:w*size,height:h*size});
+   return;
+  }
   if(pauseFlower){
    veil.classList.add('blooming');
    roofFade=spatialCanvas.animate([{opacity:1},{opacity:1,offset:.59},{opacity:0,offset:.94},{opacity:0}],{duration:2350,fill:'both'});
@@ -1169,7 +1203,7 @@ function unfoldVault(veil,plane,door,bounds,end){
    if(p<1)frame=requestAnimationFrame(tick);
    return;
   }
-  if(p<=(folding?.79:.74))spatialRender.vault(p,bounds,folding,quiet,null,false,living,liquid);
+  if(p<=(folding?.79:.74))spatialRender.vault(p,bounds,folding,quiet,null,false,living,liquid,dream);
   if(hinged)spatialRender.door(p,bounds,door);
   if(p<(folding?.79:.74))frame=requestAnimationFrame(tick);
  }

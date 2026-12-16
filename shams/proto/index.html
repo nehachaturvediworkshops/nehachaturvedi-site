@@ -183,6 +183,8 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .card.dr .frame{transition:filter 1.4s ease}
 .card.dr:not(.lit) .frame{filter:grayscale(.9) sepia(.45) brightness(.78) contrast(.95)}
 .card.dr .nm,.card.dr .pr{transition:opacity 1.4s}
+.dream #grid.dealt .card :is(.nm,.pr){animation:dealCaption .42s var(--deal-delay,0ms) backwards}
+@keyframes dealCaption{from{visibility:hidden;opacity:0}to{visibility:visible}}
 .dealt .card.dr:not(.lit) .nm,.dealt .card.dr:not(.lit) .pr{opacity:.5}
 .card.dr.lit .frame::after{content:"";position:absolute;inset:-12% -10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(255,214,120,.28),transparent 62%)}
 .burst{position:absolute;inset:-25% -30%;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(ellipse 30% 38% at 50% 44%,rgba(255,242,190,.95),rgba(246,206,110,.55) 38%,rgba(201,154,60,.15) 62%,transparent 76%);animation:burst 1.5s ease-out forwards}
@@ -473,12 +475,28 @@ function resetDeck(){
  for(const c of grid.children)c.classList.remove('lit','kin','swing','opened','seen');
 }
 function stack(){const cx=innerWidth/2,cy=innerHeight*.59;
- [...grid.querySelectorAll('.card')].forEach((c,i)=>{c.style.transition='none';c.style.transform='none';const r=c.getBoundingClientRect();
+ [...grid.querySelectorAll('.card')].forEach((c,i)=>{c.style.transition='none';c.style.transformOrigin='';c.style.transform='none';const r=c.getBoundingClientRect();
   const scale=Math.min(1,innerHeight*.42/r.height);
   const dx=cx-(r.left+r.width/2)+(i-10)*1.25*scale,dy=cy-(r.top+r.height/2)+scale*(r.height-c.querySelector(".frame").offsetHeight)/2+(i-10)*1.6*scale;const rot=(i-10)*.86;
   c.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${scale})`;c.style.zIndex=50-i})}
-function deal(){if(dealt)return;dealt=true;const run=++dealRun;document.body.classList.add('spread');$('tapdeck').style.opacity=0;document.body.classList.remove('lock');
- [...grid.querySelectorAll('.card')].forEach((c,i)=>{setTimeout(()=>{if(run!==dealRun)return;c.style.transition='';c.style.transform='';setTimeout(()=>{if(run===dealRun)c.style.zIndex=''},900)},i*55)});
+function deal(origin){if(dealt)return;dealt=true;const run=++dealRun;document.body.classList.add('spread');$('tapdeck').style.opacity=0;document.body.classList.remove('lock');
+ if(origin){
+  const cards=[...grid.querySelectorAll('.card')];
+  for(const c of cards)c.style.transform='none';
+  const frames=cards.map(c=>c.querySelector('.frame').getBoundingClientRect());
+  cards.forEach((c,i)=>{
+   const f=frames[i],j=Math.min(i,9);
+   c.style.setProperty('--deal-delay',(i*42+370)+'ms');
+   const x=innerWidth*.5-f.left-f.width/2+j*.72;
+   const y=innerHeight*.724-f.top-f.height/2+j*1.25;
+   c.style.transformOrigin='50% '+f.height/2+'px';
+   c.style.transform='translate('+x+'px,'+y+'px) perspective(940px) rotateZ(-7deg) rotateX(62deg) scale('+origin.width/f.width+','+origin.height/f.height+')';
+  });
+  void grid.offsetWidth;
+ }
+ [...grid.querySelectorAll('.card')].forEach((c,i)=>{setTimeout(()=>{if(run!==dealRun)return;c.style.transition='';c.style.transform='';
+
+ setTimeout(()=>{if(run===dealRun)c.style.zIndex=''},900)},i*(origin?42:55))});
  setTimeout(()=>{if(run===dealRun)grid.classList.add('dealt')},300)}
 const obs=new MutationObserver(()=>{if($('s4').classList.contains('on')&&!dealt){document.body.classList.add('lock');stack()}});
 obs.observe($('s4'),{attributes:true});

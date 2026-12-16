@@ -14,7 +14,7 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
   pos.setXYZ(i,r*Math.cos(theta),r*Math.sin(theta),1-r*r);
  }
  const u={stone:{value:stone},ceiling:{value:ceiling},centre:{value:new T.Vector2()},
-  bowl:{value:0},recess:{value:0},radii:{value:new T.Vector2()},phase:{value:0},curve:{value:0}};
+  flight:{value:0},bowl:{value:0},recess:{value:0},radii:{value:new T.Vector2()},phase:{value:0},curve:{value:0}};
  const dome=new T.Mesh(shape,new T.ShaderMaterial({
   uniforms:u,side:T.DoubleSide,transparent:true,depthWrite:false,
   vertexShader:`
@@ -31,7 +31,7 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
    }`,
   fragmentShader:`
    uniform sampler2D stone,ceiling;
-   uniform float phase,curve,bowl,recess;
+   uniform float phase,curve,bowl,recess,flight;
    varying vec2 disc;
    void main(){
     float r=length(disc);
@@ -50,6 +50,9 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
     // Light falls across the inner wall while the centre stays in shade.
     colour*=1.+recess*bowl*(.48*smoothstep(.46,.86,r)-.34-.29*disc.y);
     float edge=1.-smoothstep(.71+.13*phase,1.,r);
+    edge=mix(edge,1.-smoothstep(.90,.99,r),flight);
+    colour*=1.+flight*.28;
+    colour+=vec3(.48,.29,.08)*exp(-abs(r-.875)*90.)*flight;
     gl_FragColor=vec4(colour,edge);
     #include <colorspace_fragment>
    }`
@@ -118,7 +121,7 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
    }`
  }));
  surround.renderOrder=-1;surround.frustumCulled=false;scene.add(surround);
- return function project(p,b,fold=false,quiet=false,bloom=null,transfer=false,living=false,liquid=false){
+ return function project(p,b,fold=false,quiet=false,bloom=null,transfer=false,living=false,liquid=false,dream=null){
   const w=innerWidth,h=innerHeight;
   const W=w<=h?Math.max(w,h*.52*1.5):w,H=h*(w<=h?.52:.68);
   const open=smooth(p,.035,.445),rise=smooth(p,.245,.71);
@@ -135,6 +138,7 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
   flow.tint.value=quiet?1:0;
   surround.visible=fold;
   if(fold){
+   flow.under.value=gravity&&dream!=='orbit'?1:0;
    flow.peel.value=liquid?1:0;
    flow.progress.value=liquid?p+.048*Math.sin(Math.PI*smooth(p,0,.46)):p;
    flow.crop.value.set(w/b.width,h/b.height,-b.left/b.width,1-(b.top+h)/b.height);
@@ -152,7 +156,7 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
    const ry=T.MathUtils.lerp(T.MathUtils.lerp(.053*b.height,width*.82,lift),.265*H,roll);
    u.centre.value.set(0,1-2*Y/h);
    u.radii.value.set(2*rx/w*(1+.23*reach),2*ry/h*(1+.14*reach));
-   if(gravity){
+   if(gravity&&!dream){
     // The lower petals cover the whole resting deck before the room opens.
     const cover=smooth(p,.14,.43)*(1-smooth(p,.49,.679));
     u.centre.value.y-=.105*cover;
@@ -163,6 +167,35 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
    }
    u.phase.value=gravity?smooth(p,.536,.72):liquid?smooth(p,.495,.685):living?smooth(p,.414,.665):transfer?smooth(p,.371,.562):waiting?smooth(bloom,.04,.695):smooth(p,.226,.668);
    u.curve.value=.56*reach+.64*u.bowl.value;
+   if(dream){
+    const lerp=T.MathUtils.lerp;
+    const t=smooth(p,.042,.738),arc=Math.sin(Math.PI*t);
+    const roofX=.392*W,roofY=.265*H;
+    const startX=.125*b.width,startY=.053*b.height;
+    if(dream==='orbit'){
+     const free=smooth(p,.075,.25),settle=smooth(p,.485,.715);
+     const theta=1.5*Math.PI*smooth(p,.105,.665);
+     const radius=Math.min(w*.171,h*.155);
+     const yFly=h*(.47+.24*Math.sin(theta));
+     u.centre.value.set(.488*Math.cos(theta)*free*(1-settle),
+       1-2*lerp(lerp(y,yFly,free),H*.296,settle)/h);
+     u.radii.value.set(2*lerp(lerp(startX,radius,free),roofX,settle)/w,
+       2*lerp(lerp(startY,radius*(.86+.12*Math.cos(theta)),free),roofY,settle)/h);
+     u.flight.value=free*(1-settle);
+     u.bowl.value=.14*arc;
+     u.curve.value=.34*arc;
+     u.phase.value=smooth(p,.475,.708);
+    }else{
+     // One lift from paving to vault. No intermediate stop facing the viewer.
+     u.centre.value.set(0,1-2*lerp(y,H*.296,t)/h);
+     u.radii.value.set(2*lerp(startX,roofX,t)/w,
+      2*(lerp(startY,roofY,t)+.114*h*arc)/h);
+     u.bowl.value=.74*arc;
+     u.curve.value=.94*arc;
+     u.recess.value=1;
+     u.phase.value=smooth(p,.318,.731);
+    }
+   }
   }
   renderer.render(scene,cam);
  };

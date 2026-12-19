@@ -1,5 +1,5 @@
 const walkOptions=new URLSearchParams(location.search);
-const dream=['orbit','stone'].includes(walkOptions.get('dream'))?walkOptions.get('dream'):null;
+const dream=['orbit','stone'].includes(walkOptions.get('dream'))?walkOptions.get('dream'):'orbit'; // ponytail: orbit is the live default
 if(dream){
  for(const key of 'hybrid stitch soft petals mist inlay ripple vault turn fold quiet living current fall gravity'.split(' '))walkOptions.set(key,'');
  document.documentElement.classList.add('dream');

@@ -557,7 +557,7 @@ function vset(k,x,y){const r=VI.getBoundingClientRect(),w=r.width/vs.k,h=r.heigh
  VI.style.transform=`translate(${vs.x}px,${vs.y}px) scale(${vs.k})`}
 function vshow(which){const p=P[vcur];const use=which==='use'&&p[3];VI.src=use?`img/${p[3]}`:`img/c-${slug(p[0])}.webp`;VI.alt=p[0];
  V.querySelectorAll('.vbar button').forEach(b=>b.classList.toggle('on',b.dataset.v===(use?'use':'cut')));V.querySelector('.vbar').style.display=p[3]?'':'none';vs={k:1,x:0,y:0};VI.style.transform=''}
-function openViewer(i){vcur=i;V.querySelector('.vname').textContent=P[i][0];vshow(P[i][3]?'use':'cut');V.classList.add('on')}
+function openViewer(i){vcur=i;V.querySelector('.vname').textContent=P[i][0];vshow('cut');V.classList.add('on')}
 const vclose=()=>{V.classList.remove('on');vt=null};
 V.querySelector('.vx').onclick=vclose;
 V.querySelectorAll('.vbar button').forEach(b=>b.onclick=()=>vshow(b.dataset.v));

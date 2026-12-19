@@ -5,7 +5,7 @@
 <meta name="description" content="studio OS presents Shams Zardozi, Agra. Hand-embroidered zardozi ornaments.">
 <meta property="og:title" content="Shams Zardozi · studio OS">
 <meta property="og:description" content="Hand-embroidered zardozi ornaments, from the house of the chief architect of the Taj Mahal, to yours.">
-<meta property="og:image" content="https://nehachaturvedi.com/shams/proto/img/p-main_0.jpg">
+<meta property="og:image" content="https://nehachaturvedi.com/shams/img/p-main_0.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cardo:ital@0;1&family=DM+Sans:wght@400;500&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{--red:#6e1418;--red2:#5a0f13;--green:#1d3a2b;--green2:#163024;--ink:#f3e9cf;--gold:#e8c766;--soft:#d6c79f;--muted:#cbbd98}
@@ -293,7 +293,13 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .toast{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:var(--green);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:.6rem 1rem;border-radius:8px;opacity:0;transition:opacity .3s;z-index:30}
 .toast.on{opacity:1}
 .foot{margin:3rem 0 1rem;font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.1em;color:var(--muted)}
-.s2 .ph{touch-action:pan-y;will-change:transform}.s2 .ph.pinch{transition:none!important}.s2 .ph.springs{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.s2 .ph{cursor:zoom-in}
+#viewer{position:fixed;inset:0;z-index:90;background:rgba(14,8,6,.95);display:none;touch-action:none;overflow:hidden}#viewer.on{display:block}
+#viewer img{position:absolute;inset:0;margin:auto;max-width:94vw;max-height:84vh;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none}
+#viewer .vx{position:absolute;top:14px;right:16px;font:400 1.8rem/1 Cardo,serif;color:var(--ink);background:none;border:0;padding:.4rem .6rem;cursor:pointer}
+#viewer .vbar{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:.6rem;font-family:'DM Sans',sans-serif}
+#viewer .vbar button{font:inherit;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:rgba(232,199,102,.08);border:1px solid rgba(232,199,102,.45);border-radius:999px;padding:.5rem 1rem;cursor:pointer}#viewer .vbar button.on{background:#e8c766;color:#2a1a10}
+#viewer .vname{position:absolute;top:22px;left:0;right:0;text-align:center;font:400 1.25rem Cardo,serif;color:#e8c766;pointer-events:none}
 </style><link rel="stylesheet" href="passage.css"></head><body class="lock">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -355,6 +361,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 <div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
 
+<div id="viewer" role="dialog" aria-label="Piece, enlarged"><div class="vname"></div><img alt=""><button class="vx" aria-label="Close">×</button><div class="vbar"><button data-v="cut">The piece</button><button data-v="use">In use</button></div></div>
 <script src="products.js"></script>
 <script>
 const WA=SHOP.whatsapp;
@@ -468,7 +475,7 @@ const bag={};
 function bagCount(){const n=Object.values(bag).reduce((a,b)=>a+b,0);$('bagn').textContent=n;$('bagbtn').classList.toggle('on',n>0)}
 function closeSheet(){$('sheet').classList.remove('on');document.querySelectorAll('.card').forEach(c=>c.classList.remove(...OPEN))}
 $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
-grid.onclick=e=>{if(Date.now()-pinched<500)return;const c=e.target.closest('.card');if(!c)return;if(!dealt){deal();return}
+grid.onclick=e=>{const vi=e.target.closest('.card.st2 .s2 .ph');if(vi){openViewer(+vi.closest('.card').dataset.i);return}const c=e.target.closest('.card');if(!c)return;if(!dealt){deal();return}
  const i=+c.dataset.i,p=P[i];
  if(MODE[p[0]]){
   const t=e.target;
@@ -489,20 +496,6 @@ function fit(im){const sp=im.dataset.spot;if(!sp||!im.naturalWidth||!im.closest(
  const s=Math.min(2.2,Math.max(1,.5/(x*W),.5/((1-x)*W),.5/(y*H),.5/((1-y)*H)));
  const o=(u,D)=>Math.min(0,Math.max(1-D*s,.5-u*D*s));   // photo edge, in frame widths/heights
  Object.assign(im.style,{position:'absolute',left:o(x,W)*100+'%',top:o(y,H)*100+'%',width:W*s*100+'%',height:H*s*100+'%',objectFit:'fill',maxWidth:'none'})}
-// Pinch the photo in the tall arch: it zooms where the fingers are and settles back on release.
-// ponytail: phones only (two-finger touch); add ctrl+wheel if desktop zoom is wanted
-let pz=null,pinched=0;
-const pdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),pmid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
-grid.addEventListener('touchstart',e=>{const im=e.target.closest('.card.st2 .s2 .ph');if(!im||e.touches.length!==2)return;
- const r=im.getBoundingClientRect(),[mx,my]=pmid(e.touches);im.classList.remove('springs');im.classList.add('pinch');
- im.style.transformOrigin=`${mx-r.left}px ${my-r.top}px`;pz={im,d0:pdist(e.touches),mx,my}},{passive:true});
-grid.addEventListener('touchmove',e=>{if(!pz||e.touches.length!==2)return;e.preventDefault();
- const k=Math.min(4,Math.max(1,pdist(e.touches)/pz.d0)),[mx,my]=pmid(e.touches);
- pz.im.style.transform=`translate(${mx-pz.mx}px,${my-pz.my}px) scale(${k})`},{passive:false});
-const pend=e=>{if(!pz||e.touches.length>1)return;const im=pz.im;pz=null;pinched=Date.now();
- im.classList.remove('pinch');im.classList.add('springs');im.style.transform=''};
-grid.addEventListener('touchend',pend);grid.addEventListener('touchcancel',pend);
-document.addEventListener('gesturestart',e=>{if(e.target.closest&&e.target.closest('.card.st2 .s2'))e.preventDefault()});
 function expand(c,i){const p=P[i];let q=1;
  let xb=c.querySelector('.xb');if(!xb){xb=document.createElement('span');xb.className='xb';c.appendChild(xb)}
  xb.innerHTML=`<span><img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"><img class="cutsm" src="img/c-${slug(p[0])}.webp" alt=""></span><span><h3>${p[0]}</h3><div class="ds">${p[1]}</div><div class="vs">${VERSE[p[0]]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span class="qn">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill add">Add to bag</button></span><button class="close" aria-label="Close">×</button>`;
@@ -531,7 +524,7 @@ function stitchTo(c){const n=P[+c.dataset.i][0];if(!c.classList.contains('lit'))
 function shutCard(c){if(c.classList.contains('st2')){c.classList.remove('st2');shrink(c);setTimeout(()=>shutCard(c),720);return}
  c.classList.remove('opened')}
 function shutAll(except){document.querySelectorAll('.card.dr.opened').forEach(c=>{if(c!==except)shutCard(c)})}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.card.dr')&&!e.target.closest('#sheet'))shutAll(null)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.card.dr')&&!e.target.closest('#sheet')&&!e.target.closest('#viewer'))shutAll(null)});
 function openPiece(i){const p=P[i];let q=1;
  $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">Its poem will sit here.</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
  $('panel').querySelector('.x').onclick=closeSheet;
@@ -556,5 +549,32 @@ $('bagbtn').onclick=()=>{let t=0,lines=[];
  ${SHOP.razorpay?(pay?`<a class="btn fill" href="${pay}" target="_blank" rel="noopener">Pay with Razorpay</a>`:`<span class="btn fill" aria-disabled="true" style="opacity:.45">Choose a delivery area to pay</span>`)+`<div class="note" style="margin-top:.9rem">For orders outside Goa or for queries, <a href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener" style="color:inherit">message us on WhatsApp</a></div>`:`<a class="btn fill" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>`}`;
  $('zone').onchange=e=>{zone=+e.target.value;$('bagbtn').onclick()};
  $('panel').querySelector('.x').onclick=closeSheet;$('sheet').classList.add('on')};
+
+// Full-screen view of a piece: tap the photo in the tall arch. Pinch or double-tap to zoom, drag to look around.
+const V=$('viewer'),VI=V.querySelector('img');let vs={k:1,x:0,y:0},vt=null,vlast=0,vcur=-1;
+function vset(k,x,y){const r=VI.getBoundingClientRect(),w=r.width/vs.k,h=r.height/vs.k;k=Math.min(5,Math.max(1,k));
+ const mx=w*(k-1),my=h*(k-1);vs={k,x:k===1?0:Math.min(0,Math.max(-mx,x)),y:k===1?0:Math.min(0,Math.max(-my,y))};
+ VI.style.transform=`translate(${vs.x}px,${vs.y}px) scale(${vs.k})`}
+function vshow(which){const p=P[vcur];const use=which==='use'&&p[3];VI.src=use?`img/${p[3]}`:`img/c-${slug(p[0])}.webp`;VI.alt=p[0];
+ V.querySelectorAll('.vbar button').forEach(b=>b.classList.toggle('on',b.dataset.v===(use?'use':'cut')));V.querySelector('.vbar').style.display=p[3]?'':'none';vs={k:1,x:0,y:0};VI.style.transform=''}
+function openViewer(i){vcur=i;V.querySelector('.vname').textContent=P[i][0];vshow(P[i][3]?'use':'cut');V.classList.add('on')}
+const vclose=()=>{V.classList.remove('on');vt=null};
+V.querySelector('.vx').onclick=vclose;
+V.querySelectorAll('.vbar button').forEach(b=>b.onclick=()=>vshow(b.dataset.v));
+V.addEventListener('click',e=>{if(e.target===V)vclose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&V.classList.contains('on'))vclose()});
+function vzoomAt(k,cx,cy){const b=VI.getBoundingClientRect(),ox=b.left-vs.x,oy=b.top-vs.y,px=(cx-ox-vs.x)/vs.k,py=(cy-oy-vs.y)/vs.k;vset(k,cx-ox-px*k,cy-oy-py*k)}
+VI.addEventListener('touchstart',e=>{const t=e.touches;
+ if(t.length===2){vt={d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),k:vs.k}}
+ else if(t.length===1){const now=Date.now();if(now-vlast<300){vzoomAt(vs.k>1?1:2.5,t[0].clientX,t[0].clientY);vlast=0;vt=null;return}vlast=now;vt={x:t[0].clientX,y:t[0].clientY,sx:vs.x,sy:vs.y}}},{passive:true});
+VI.addEventListener('touchmove',e=>{if(!vt)return;e.preventDefault();const t=e.touches;
+ if(t.length===2&&vt.d){const mx=(t[0].clientX+t[1].clientX)/2,my=(t[0].clientY+t[1].clientY)/2;vzoomAt(vt.k*Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)/vt.d,mx,my)}
+ else if(t.length===1&&vt.x!=null&&vs.k>1)vset(vs.k,vt.sx+t[0].clientX-vt.x,vt.sy+t[0].clientY-vt.y)},{passive:false});
+VI.addEventListener('touchend',e=>{if(!e.touches.length)vt=null;else if(e.touches.length===1)vt={x:e.touches[0].clientX,y:e.touches[0].clientY,sx:vs.x,sy:vs.y}});
+VI.addEventListener('wheel',e=>{e.preventDefault();vzoomAt(vs.k*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY)},{passive:false});
+VI.addEventListener('dblclick',e=>vzoomAt(vs.k>1?1:2.5,e.clientX,e.clientY));
+let vdrag=null;VI.addEventListener('mousedown',e=>{if(vs.k>1){vdrag={x:e.clientX,y:e.clientY,sx:vs.x,sy:vs.y};e.preventDefault()}});
+addEventListener('mousemove',e=>{if(vdrag)vset(vs.k,vdrag.sx+e.clientX-vdrag.x,vdrag.sy+e.clientY-vdrag.y)});addEventListener('mouseup',()=>vdrag=null);
+document.addEventListener('gesturestart',e=>{if(V.classList.contains('on'))e.preventDefault()});
 </script>
 </body></html>

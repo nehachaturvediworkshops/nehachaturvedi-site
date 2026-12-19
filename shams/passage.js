@@ -1135,6 +1135,9 @@ function unfoldVault(veil,plane,door,bounds,end){
  for(const label of document.querySelectorAll('.coll-h,.tapdeck,.foot'))
   label.animate([{opacity:0},{opacity:1}],{delay:duration-610,duration:610,fill:'backwards'});
  let frame,closed=false,lifting=false,roofFade;
+ // A tap once the deck has visibly landed is kept and acted on when the landing finishes (no second tap needed).
+ const t0=performance.now();let early=false;
+ if(quiet)veil.addEventListener('click',()=>{if(performance.now()-t0>duration*.75)early=true});
  const watch=new MutationObserver(()=>{if(cur!=='coll')clear()});
  if(quiet)watch.observe($('s4'),{attributes:true,attributeFilter:['class']});
  function tap(){
@@ -1180,6 +1183,7 @@ function unfoldVault(veil,plane,door,bounds,end){
   door.tabIndex=0;door.onclick=tap;
   door.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}};
   $('tapdeck').addEventListener('click',tap);
+  if(early)tap();
  }
 
  function clear(){

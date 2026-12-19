@@ -290,6 +290,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .toast{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:var(--green);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:.6rem 1rem;border-radius:8px;opacity:0;transition:opacity .3s;z-index:30}
 .toast.on{opacity:1}
 .foot{margin:3rem 0 1rem;font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.1em;color:var(--muted)}
+.s2 .ph{touch-action:pan-y;transform-origin:50% 50%;will-change:transform}.s2 .ph.pinch{transition:none!important}.s2 .ph.springs{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 </style><link rel="stylesheet" href="passage.css"></head><body class="lock">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -464,7 +465,7 @@ const bag={};
 function bagCount(){const n=Object.values(bag).reduce((a,b)=>a+b,0);$('bagn').textContent=n;$('bagbtn').classList.toggle('on',n>0)}
 function closeSheet(){$('sheet').classList.remove('on');document.querySelectorAll('.card').forEach(c=>c.classList.remove(...OPEN))}
 $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
-grid.onclick=e=>{const c=e.target.closest('.card');if(!c)return;if(!dealt){deal();return}
+grid.onclick=e=>{if(Date.now()-pinched<500)return;const c=e.target.closest('.card');if(!c)return;if(!dealt){deal();return}
  const i=+c.dataset.i,p=P[i];
  if(MODE[p[0]]){
   const t=e.target;
@@ -477,6 +478,21 @@ grid.onclick=e=>{const c=e.target.closest('.card');if(!c)return;if(!dealt){deal(
   return}
  c.classList.add(OPEN[Math.floor(Math.random()*OPEN.length)]);
  setTimeout(()=>{if(cur==='coll'&&dealt)openPiece(i)},750)};
+
+// Pinch the photo in the tall arch: it zooms where the fingers are and settles back on release.
+// ponytail: phones only (two-finger touch); add ctrl+wheel if desktop zoom is wanted
+let pz=null,pinched=0;
+const pdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),pmid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
+grid.addEventListener('touchstart',e=>{const im=e.target.closest('.card.st2 .s2 .ph');if(!im||e.touches.length!==2)return;
+ const r=im.getBoundingClientRect(),[mx,my]=pmid(e.touches);im.classList.remove('springs');im.classList.add('pinch');
+ im.style.transformOrigin=`${mx-r.left}px ${my-r.top}px`;pz={im,d0:pdist(e.touches),mx,my}},{passive:true});
+grid.addEventListener('touchmove',e=>{if(!pz||e.touches.length!==2)return;e.preventDefault();
+ const k=Math.min(4,Math.max(1,pdist(e.touches)/pz.d0)),[mx,my]=pmid(e.touches);
+ pz.im.style.transform=`translate(${mx-pz.mx}px,${my-pz.my}px) scale(${k})`},{passive:false});
+const pend=e=>{if(!pz||e.touches.length>1)return;const im=pz.im;pz=null;pinched=Date.now();
+ im.classList.remove('pinch');im.classList.add('springs');im.style.transform=''};
+grid.addEventListener('touchend',pend);grid.addEventListener('touchcancel',pend);
+document.addEventListener('gesturestart',e=>{if(e.target.closest&&e.target.closest('.card.st2 .s2'))e.preventDefault()});
 function expand(c,i){const p=P[i];let q=1;
  let xb=c.querySelector('.xb');if(!xb){xb=document.createElement('span');xb.className='xb';c.appendChild(xb)}
  xb.innerHTML=`<span><img class="ph" src="img/${p[3]}" style="object-position:${p[4]||'center'}" alt="${p[0]} in use"><img class="cutsm" src="img/c-${slug(p[0])}.webp" alt=""></span><span><h3>${p[0]}</h3><div class="ds">${p[1]}</div><div class="vs">${VERSE[p[0]]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span class="qn">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill add">Add to bag</button></span><button class="close" aria-label="Close">×</button>`;

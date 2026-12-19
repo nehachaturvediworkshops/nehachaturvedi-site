@@ -288,6 +288,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .home.on{display:inline-flex}
 .bagbtn{position:fixed;top:12px;right:14px;z-index:15;display:none;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.08em;color:var(--gold);border:1px solid rgba(232,199,102,.6);border-radius:20px;padding:.35rem .8rem;background:rgba(110,20,24,.85)}
 .bagbtn.on{display:inline-flex}
+.bagrow.deliv{align-items:center}.bagrow select{font:inherit;color:var(--ink);background:transparent;border:1px solid rgba(232,199,102,.45);border-radius:6px;padding:.3rem .4rem;max-width:62%}.bagrow select option{color:#222}
 .bagrow{display:flex;justify-content:space-between;font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.45rem 0;border-bottom:1px solid rgba(232,199,102,.2);text-align:left}
 .toast{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:var(--green);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:.6rem 1rem;border-radius:8px;opacity:0;transition:opacity .3s;z-index:30}
 .toast.on{opacity:1}
@@ -537,11 +538,23 @@ function openPiece(i){const p=P[i];let q=1;
  $('panel').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,q+(+b.dataset.q));$('q').textContent=q});
  $('add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();closeSheet();toast(`${q} × ${p[0]} added`)};
  $('sheet').classList.add('on')}
+let zone=-1;   // chosen delivery area, kept while the bag is reopened
+function fee(t,z){const D=SHOP.delivery,a=D.areas[z];if(!a)return null;return t>=D.free?0:Math.max(0,a[2]-(t>=D.offAt?D.off:0))}
 $('bagbtn').onclick=()=>{let t=0,lines=[];
  const rows=Object.entries(bag).map(([i,n])=>{const p=P[i];t+=p[2]*n;lines.push(`${n} × ${p[0]} (${rs(p[2]*n)})`);return `<div class="bagrow"><span>${n} × ${p[0]}</span><span>${rs(p[2]*n)}</span></div>`}).join('');
- const msg=encodeURIComponent('Hi, I would like to order from the Shams Zardozi collection:\n'+lines.join('\n')+'\nTotal: '+rs(t));
- const pay=SHOP.razorpay&&t?SHOP.razorpay+(SHOP.razorpay.includes('?')?'&':'?')+new URLSearchParams({[SHOP.amountField||'amount']:t,[SHOP.orderField||'order_details']:'Shams Zardozi: '+lines.join(', ')+'. Total '+rs(t)}):'';
- $('panel').innerHTML=`<button class="x" aria-label="Close">×</button><h2>Your bag</h2>${rows}<div class="bagrow"><b>Total</b><b>${rs(t)}</b></div><div class="note" style="margin-top:.5rem">Prices may change · delivery in Goa in 2 to 3 days, charged by area · confirmed on WhatsApp</div>${pay?`<a class="btn fill" href="${pay}" target="_blank" rel="noopener">Pay with Razorpay</a><div class="note" style="margin-top:.9rem">For orders outside Goa or for queries, <a href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener" style="color:inherit">message us on WhatsApp</a></div>`:`<a class="btn fill" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>`}`;
+ const D=SHOP.delivery,f=fee(t,zone),a=D.areas[zone],g=t+(f||0);
+ const where=a?`Deliver to: ${a[0]}. Delivery ${f?rs(f):'free'}`:'';
+ const msg=encodeURIComponent('Hi, I would like to order from the Shams Zardozi collection:\n'+lines.join('\n')+(a?'\n'+where:'')+'\nTotal: '+rs(g));
+ const pay=SHOP.razorpay&&t&&a?SHOP.razorpay+(SHOP.razorpay.includes('?')?'&':'?')+new URLSearchParams({[SHOP.amountField||'amount']:g,[SHOP.orderField||'order_details']:'Shams Zardozi: '+lines.join(', ')+'. '+where+'. Total '+rs(g)}):'';
+ const opts=D.areas.map((x,k)=>`<option value="${k}"${k===zone?' selected':''}>${x[1]}</option>`).join('');
+ const offer=t>=D.free?'Free delivery on this order':`Free delivery from ${rs(D.free)}${t<D.offAt?` · ${rs(D.off)} off delivery from ${rs(D.offAt)}`:''}`;
+ $('panel').innerHTML=`<button class="x" aria-label="Close">×</button><h2>Your bag</h2>${rows}
+ <label class="bagrow deliv"><span>Deliver to</span><select id="zone"><option value="-1"${zone<0?' selected':''}>Choose area…</option>${opts}</select></label>
+ <div class="bagrow"><span>Delivery</span><span>${a?(f?rs(f):'Free'):'—'}</span></div>
+ <div class="bagrow"><b>Total</b><b>${rs(g)}</b></div>
+ <div class="note" style="margin-top:.5rem">${offer} · Goa only, 2 to 3 days · prices may change</div>
+ ${SHOP.razorpay?(pay?`<a class="btn fill" href="${pay}" target="_blank" rel="noopener">Pay with Razorpay</a>`:`<span class="btn fill" aria-disabled="true" style="opacity:.45">Choose a delivery area to pay</span>`)+`<div class="note" style="margin-top:.9rem">For orders outside Goa or for queries, <a href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener" style="color:inherit">message us on WhatsApp</a></div>`:`<a class="btn fill" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>`}`;
+ $('zone').onchange=e=>{zone=+e.target.value;$('bagbtn').onclick()};
  $('panel').querySelector('.x').onclick=closeSheet;$('sheet').classList.add('on')};
 </script>
 </body></html>

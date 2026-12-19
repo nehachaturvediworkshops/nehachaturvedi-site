@@ -14,7 +14,13 @@ const SHOP={
   whatsapp:"918448024681",   // orders and questions come here
   razorpay:"https://pages.razorpay.com/pl_UDvFFFx1OKvb5U/view",  // your Razorpay payment page link (empty = button hidden)
   amountField:"amount",       // the payment page's field names, in lowercase with _ for spaces
-  orderField:"order_details"
+  orderField:"order_details",
+  // Delivery in Goa: [name shown in the order, name in the menu, charge in ₹]
+  delivery:{ free:5000,  offAt:2000, off:200,   // free from ₹5,000; ₹200 off delivery from ₹2,000
+    areas:[ ["Divar","Divar",0],
+            ["Panjim and nearby","Panjim and nearby (Miramar, Dona Paula…)",200],
+            ["Within about 20 km","Assagao, Moira, Mapusa, Calangute… (~20 km)",300],
+            ["Rest of Goa","Rest of North or South Goa",500] ] }
 };
 
 const PRODUCTS=[

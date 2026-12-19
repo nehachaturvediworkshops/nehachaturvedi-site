@@ -249,6 +249,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .s2 .links{display:flex;gap:14px;justify-content:center;margin-top:.5rem}
 .close2{font-family:'DM Sans',sans-serif;font-size:.66rem;letter-spacing:.08em;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .card.r .s2.A{background:var(--red2)}
+.s2.A .phw{display:block;position:relative;overflow:hidden;width:calc(100% + 2*var(--side,0px));margin:0 calc(-1*var(--side,0px));aspect-ratio:1/1.12;flex:none}.s2.A .phw .ph{width:100%;margin:0;height:100%}
 .s2.A .ph{width:calc(100% + 2*var(--side,0px));margin:0 calc(-1*var(--side,0px));aspect-ratio:1/1.12;height:auto;object-fit:cover;border-radius:0;flex:none}
 .s2 .info{display:flex;flex-direction:column;align-items:center;gap:.25rem;margin-top:.6rem}
 .n2{font-weight:400;font-size:1.15rem}
@@ -291,7 +292,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .toast{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:var(--green);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:.6rem 1rem;border-radius:8px;opacity:0;transition:opacity .3s;z-index:30}
 .toast.on{opacity:1}
 .foot{margin:3rem 0 1rem;font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.1em;color:var(--muted)}
-.s2 .ph{touch-action:pan-y;transform-origin:50% 50%;will-change:transform}.s2 .ph.pinch{transition:none!important}.s2 .ph.springs{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.s2 .ph{touch-action:pan-y;will-change:transform}.s2 .ph.pinch{transition:none!important}.s2 .ph.springs{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 </style><link rel="stylesheet" href="passage.css"></head><body class="lock">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -356,15 +357,15 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 <script src="products.js"></script>
 <script>
 const WA=SHOP.whatsapp;
-const P=PRODUCTS.map(x=>[x.name,x.about,x.price,x.photo||'',x.focus]);
+const P=PRODUCTS.map(x=>[x.name,x.about,x.price,x.photo||'',x.spot]);
 const ARCH={round:'M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100',pointed:'M0 100 L0 38 Q0 12 50 0 Q100 12 100 38 L100 100',ogee:'M0 100 L0 40 C0 24 30 22 42 10 Q50 3 50 0 Q50 3 58 10 C70 22 100 24 100 40 L100 100',cusped:'M0 100 L0 38 Q0 29 10 27 Q12 17 25 15 Q30 6 42 7 Q50 0 58 7 Q70 6 75 15 Q88 17 90 27 Q100 29 100 38 L100 100',horseshoe:'M12 100 L12 46 C-4 30 14 0 50 0 C86 0 104 30 88 46 L88 100',lintel:'M0 100 L0 17 L13 17 L19 7 L81 7 L87 17 L100 17 L100 100'};
 const AK=Object.keys(ARCH);
 const VERSE=Object.fromEntries(PRODUCTS.map(x=>{const v=(x.poem||'').replace(/\n/g,'<br>');return [x.name,(x.tr?v+`<span class="tr">${x.tr}</span>`:v)+(x.by?`<span class="by">${x.by}</span>`:'')]}));
 const MODE=new Proxy({},{get:()=> 'A'});
 const DOOR=new Proxy({},{get:()=> 'sheer'});
 function stage2(p,i){const m=MODE[p[0]];
- if(m==='A')return `<span class="s2 A">${p[3]?`<img class="ph" src="img/${p[3]}" style="object-position:${p[4]||'center'}" alt="${p[0]} in use">`:`<img class="ph cut" src="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span>${(VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)||[])[1]?`<span class="tr2">“${VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)[1]}”</span>`:''}<span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
- return `<span class="s2 B"><img class="ph" src="img/${p[3]}" style="object-position:${p[4]||'center'}" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
+ if(m==='A')return `<span class="s2 A">${p[3]?`<span class="phw"><img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"></span>`:`<img class="ph cut" src="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span>${(VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)||[])[1]?`<span class="tr2">“${VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)[1]}”</span>`:''}<span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
+ return `<span class="s2 B"><img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
 const OPEN=['op-double','op-single','op-lift','op-slide','op-fold','op-veil'];
 const slug=n=>n.toLowerCase().replace(/’|'/g,'').replace(/ /g,'-');
 const rs=n=>'₹'+n.toLocaleString('en-IN');
@@ -480,6 +481,13 @@ grid.onclick=e=>{if(Date.now()-pinched<500)return;const c=e.target.closest('.car
  c.classList.add(OPEN[Math.floor(Math.random()*OPEN.length)]);
  setTimeout(()=>{if(cur==='coll'&&dealt)openPiece(i)},750)};
 
+// Centre the piece in the arch: shift the photo, and zoom in (up to 2.2×) when the piece is too near the photo's edge.
+// ponytail: assumes the tall-arch box shape (1:1.12); other views just show the photo uncropped or centred
+function fit(im){const sp=im.dataset.spot;if(!sp||!im.naturalWidth||!im.closest('.phw'))return;const [x,y]=sp.split(' ').map(v=>parseFloat(v)/100);
+ const B=1/1.12,A=im.naturalWidth/im.naturalHeight,W=Math.max(1,A/B),H=Math.max(1,B/A);
+ const s=Math.min(2.2,Math.max(1,.5/(x*W),.5/((1-x)*W),.5/(y*H),.5/((1-y)*H)));
+ const o=(u,D)=>Math.min(0,Math.max(1-D*s,.5-u*D*s));   // photo edge, in frame widths/heights
+ Object.assign(im.style,{position:'absolute',left:o(x,W)*100+'%',top:o(y,H)*100+'%',width:W*s*100+'%',height:H*s*100+'%',objectFit:'fill',maxWidth:'none'})}
 // Pinch the photo in the tall arch: it zooms where the fingers are and settles back on release.
 // ponytail: phones only (two-finger touch); add ctrl+wheel if desktop zoom is wanted
 let pz=null,pinched=0;
@@ -496,7 +504,7 @@ grid.addEventListener('touchend',pend);grid.addEventListener('touchcancel',pend)
 document.addEventListener('gesturestart',e=>{if(e.target.closest&&e.target.closest('.card.st2 .s2'))e.preventDefault()});
 function expand(c,i){const p=P[i];let q=1;
  let xb=c.querySelector('.xb');if(!xb){xb=document.createElement('span');xb.className='xb';c.appendChild(xb)}
- xb.innerHTML=`<span><img class="ph" src="img/${p[3]}" style="object-position:${p[4]||'center'}" alt="${p[0]} in use"><img class="cutsm" src="img/c-${slug(p[0])}.webp" alt=""></span><span><h3>${p[0]}</h3><div class="ds">${p[1]}</div><div class="vs">${VERSE[p[0]]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span class="qn">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill add">Add to bag</button></span><button class="close" aria-label="Close">×</button>`;
+ xb.innerHTML=`<span><img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"><img class="cutsm" src="img/c-${slug(p[0])}.webp" alt=""></span><span><h3>${p[0]}</h3><div class="ds">${p[1]}</div><div class="vs">${VERSE[p[0]]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span class="qn">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill add">Add to bag</button></span><button class="close" aria-label="Close">×</button>`;
  xb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,q+(+b.dataset.q));xb.querySelector('.qn').textContent=q});
  xb.querySelector('.add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();toast(`${q} × ${p[0]} added`)};
  xb.querySelector('.close').onclick=ev=>{ev.stopPropagation();c.classList.remove('exp');c.scrollIntoView({block:'center',behavior:'smooth'})};
@@ -524,7 +532,7 @@ function shutCard(c){if(c.classList.contains('st2')){c.classList.remove('st2');s
 function shutAll(except){document.querySelectorAll('.card.dr.opened').forEach(c=>{if(c!==except)shutCard(c)})}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.card.dr')&&!e.target.closest('#sheet'))shutAll(null)});
 function openPiece(i){const p=P[i];let q=1;
- $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}" style="object-position:${p[4]||'center'}" alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">Its poem will sit here.</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
+ $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">Its poem will sit here.</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
  $('panel').querySelector('.x').onclick=closeSheet;
  $('panel').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,q+(+b.dataset.q));$('q').textContent=q});
  $('add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();closeSheet();toast(`${q} × ${p[0]} added`)};

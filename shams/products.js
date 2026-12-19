@@ -12,7 +12,9 @@
 
 const SHOP={
   whatsapp:"918448024681",   // orders and questions come here
-  razorpay:""                // your Razorpay payment page link, e.g. "https://rzp.io/l/xxxx" (empty = button hidden)
+  razorpay:"",               // your Razorpay payment page link (empty = button hidden)
+  amountField:"amount",       // the payment page's field names, in lowercase with _ for spaces
+  orderField:"order_details"
 };
 
 const PRODUCTS=[

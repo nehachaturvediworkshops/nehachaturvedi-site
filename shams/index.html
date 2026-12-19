@@ -538,9 +538,10 @@ function openPiece(i){const p=P[i];let q=1;
  $('add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();closeSheet();toast(`${q} × ${p[0]} added`)};
  $('sheet').classList.add('on')}
 $('bagbtn').onclick=()=>{let t=0,lines=[];
- const rows=Object.entries(bag).map(([i,n])=>{const p=P[i];t+=p[2]*n;lines.push(`${n} × ${p[0]}`);return `<div class="bagrow"><span>${n} × ${p[0]}</span><span>${rs(p[2]*n)}</span></div>`}).join('');
+ const rows=Object.entries(bag).map(([i,n])=>{const p=P[i];t+=p[2]*n;lines.push(`${n} × ${p[0]} (${rs(p[2]*n)})`);return `<div class="bagrow"><span>${n} × ${p[0]}</span><span>${rs(p[2]*n)}</span></div>`}).join('');
  const msg=encodeURIComponent('Hi, I would like to order from the Shams Zardozi collection:\n'+lines.join('\n')+'\nTotal: '+rs(t));
- $('panel').innerHTML=`<button class="x" aria-label="Close">×</button><h2>Your bag</h2>${rows}<div class="bagrow"><b>Total</b><b>${rs(t)}</b></div><div class="note" style="margin-top:.5rem">Prices may change · delivery confirmed on WhatsApp</div><a class="btn fill" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>${SHOP.razorpay?`<a class="btn" style="margin-left:.5rem" href="${SHOP.razorpay}" target="_blank" rel="noopener">Pay with Razorpay</a>`:''}`;
+ const pay=SHOP.razorpay&&t?SHOP.razorpay+(SHOP.razorpay.includes('?')?'&':'?')+new URLSearchParams({[SHOP.amountField||'amount']:t,[SHOP.orderField||'order_details']:'Shams Zardozi: '+lines.join(', ')+'. Total '+rs(t)}):'';
+ $('panel').innerHTML=`<button class="x" aria-label="Close">×</button><h2>Your bag</h2>${rows}<div class="bagrow"><b>Total</b><b>${rs(t)}</b></div><div class="note" style="margin-top:.5rem">Prices may change · delivery confirmed on WhatsApp</div><a class="btn fill" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>${pay?`<a class="btn" style="margin-left:.5rem" href="${pay}" target="_blank" rel="noopener">Pay with Razorpay</a>`:''}`;
  $('panel').querySelector('.x').onclick=closeSheet;$('sheet').classList.add('on')};
 </script>
 </body></html>

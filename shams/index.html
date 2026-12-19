@@ -172,6 +172,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .card.dr.seen.w2:not(.opened) .d{background:linear-gradient(var(--dc),var(--dc)) top/100% 26% no-repeat,linear-gradient(var(--dc),var(--dc)) bottom/100% 8% no-repeat,linear-gradient(var(--dc),var(--dc)) left/14% 100% no-repeat,linear-gradient(var(--dc),var(--dc)) right/14% 100% no-repeat}
 .card.dr.seen.w2:not(.opened) .d::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='1' y='1' width='14' height='14' rx='1' fill='%23fff6e6' fill-opacity='.42'/%3E%3Crect x='1' y='1' width='14' height='14' rx='1' fill='none' stroke='%23e8c766' stroke-opacity='.9' stroke-width='.9'/%3E%3C/svg%3E"),linear-gradient(135deg,rgba(255,250,235,.22),rgba(220,232,238,.12) 45%,rgba(246,226,238,.2));background-size:13px 13px,100% 100%;border-color:rgba(232,199,102,.8)}
 .card.dr.seen:not(.opened) .jl{opacity:0}
+.card.dr.peek:not(.opened) .jl{opacity:0}
 /* pieces hang on a thread from the top of the arch and dangle */
 .card .hang{position:relative;display:flex;justify-content:center;max-height:100%;min-height:0;transform-origin:50% -320px;animation:dangle 6s ease-in-out infinite;animation-delay:calc(var(--k,0)*-1.3s)}
 .card .hang::before{content:"";position:absolute;left:50%;bottom:calc(100% - 4px);width:1px;height:600px;margin-left:-.5px;background:linear-gradient(to top,rgba(232,199,102,.95),rgba(232,199,102,.75) 40%,rgba(232,199,102,.5));pointer-events:none}
@@ -473,7 +474,7 @@ grid.onclick=e=>{if(Date.now()-pinched<500)return;const c=e.target.closest('.car
   if(t.closest('.add2')){const n=c.querySelector('.qn');const q=n?+n.textContent:1;bag[i]=(bag[i]||0)+q;bagCount();toast(`${q} × ${p[0]} added`);return}
   if(t.closest('.back2')){c.classList.remove('st2');shrink(c);return}
   if(t.closest('.close2')||t.closest('.shut')){shutCard(c);return}
-  if(!c.classList.contains('opened')){shutAll(c);c.classList.add('opened','seen');stitchTo(c);c.classList.remove('swing');void c.offsetWidth;c.classList.add('swing');return}
+  if(!c.classList.contains('opened')){shutAll(c);c.classList.add('opened','peek');stitchTo(c);c.classList.remove('swing');void c.offsetWidth;c.classList.add('swing');return}
   if(!c.classList.contains('st2')){grow(c);c.classList.add('st2','seen')}else if(!t.closest('.qty,.add2,.links')){c.classList.remove('st2');shrink(c)}
   return}
  c.classList.add(OPEN[Math.floor(Math.random()*OPEN.length)]);

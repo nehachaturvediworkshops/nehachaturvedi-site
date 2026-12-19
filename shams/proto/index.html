@@ -205,18 +205,18 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 
 /* ===== the flat walk: no 3D, only textures that grow into each other, edges that close in like a tunnel ===== */
 :root{--rockx:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='r1' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='5' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .4 0 0 0 0 .36 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23r1)'/%3E%3Cfilter id='r2' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='22' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .1 0 0 0 3.2 -1.7'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23r2)'/%3E%3Cfilter id='r3' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.2' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .72 0 0 0 0 .66 0 0 0 2.4 -1.5'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23r3)'/%3E%3C/svg%3E"),#5b574f}
-.w2{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.w2 i{position:absolute;inset:-12%;transform-origin:50% 50%;will-change:transform}
-.w2 .g2{-webkit-mask-image:var(--nz),linear-gradient(rgba(0,0,0,var(--a,0)),rgba(0,0,0,var(--a,0)));-webkit-mask-composite:source-over;mask-image:var(--nz),linear-gradient(rgba(0,0,0,var(--a,0)),rgba(0,0,0,var(--a,0)));mask-composite:add;-webkit-mask-size:700px 700px,100% 100%;mask-size:700px 700px,100% 100%;opacity:0}
-.w2 .v2{background:var(--velv);filter:blur(.4px)}
-.w2 .m2{background:var(--mossx);filter:blur(.8px);background-size:380px 380px}
-.w2 .r2{background:var(--rockx);filter:blur(.7px);background-size:520px 520px}
-.w2 .s2x{background:var(--stone);filter:blur(1.2px);background-size:520px 390px}
-.w2 .cv{inset:0;opacity:0;background:radial-gradient(ellipse 46% 40% at 50% 54%,rgba(255,214,160,.16),transparent 60%),repeating-radial-gradient(ellipse 120% 70% at 50% 120%,rgba(40,12,6,0) 0 70px,rgba(40,12,6,.16) 70px 74px,rgba(40,12,6,0) 74px 150px),radial-gradient(ellipse 70% 62% at 50% 52%,transparent 45%,rgba(30,10,5,.55) 85%,rgba(20,6,3,.85))}
-.w2 .tn{inset:0;opacity:0;background:radial-gradient(ellipse var(--tw,80%) var(--th,70%) at 50% 50%,transparent 30%,rgba(6,10,6,.55) 62%,rgba(3,6,4,.96) 100%)}
-.w2 .dr2{position:absolute;inset:auto;left:50%;bottom:9svh;display:flex;gap:clamp(18px,6vw,70px);transform:translateX(-50%);pointer-events:auto;opacity:0;transition:opacity .9s}
-.w2 .dr2 .road{position:relative;left:auto;right:auto;top:auto;width:clamp(130px,34vw,230px);height:clamp(190px,50vw,330px)}
-.w2 .dr2 .road b{font-size:clamp(1.05rem,3.6vw,1.6rem)}
+.wk2{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wk2 i{position:absolute;inset:-12%;transform-origin:50% 50%;will-change:transform}
+.wk2 .g2{-webkit-mask-image:var(--nz),linear-gradient(rgba(0,0,0,var(--a,0)),rgba(0,0,0,var(--a,0)));-webkit-mask-composite:source-over;mask-image:var(--nz),linear-gradient(rgba(0,0,0,var(--a,0)),rgba(0,0,0,var(--a,0)));mask-composite:add;-webkit-mask-size:700px 700px,100% 100%;mask-size:700px 700px,100% 100%;opacity:0}
+.wk2 .v2{background:var(--velv);filter:blur(.4px)}
+.wk2 .m2{background:var(--mossx);filter:blur(.8px);background-size:380px 380px}
+.wk2 .r2{background:var(--rockx);filter:blur(.7px);background-size:520px 520px}
+.wk2 .s2x{background:var(--stone);filter:blur(1.2px);background-size:520px 390px}
+.wk2 .cv{inset:0;opacity:0;background:radial-gradient(ellipse 46% 40% at 50% 54%,rgba(255,214,160,.16),transparent 60%),repeating-radial-gradient(ellipse 120% 70% at 50% 120%,rgba(40,12,6,0) 0 70px,rgba(40,12,6,.16) 70px 74px,rgba(40,12,6,0) 74px 150px),radial-gradient(ellipse 70% 62% at 50% 52%,transparent 45%,rgba(30,10,5,.55) 85%,rgba(20,6,3,.85))}
+.wk2 .tn{inset:0;opacity:0;background:radial-gradient(ellipse var(--tw,80%) var(--th,70%) at 50% 50%,transparent 30%,rgba(6,10,6,.55) 62%,rgba(3,6,4,.96) 100%)}
+.wk2 .dr2{position:absolute;inset:auto;left:50%;bottom:9svh;display:flex;gap:clamp(18px,6vw,70px);transform:translateX(-50%);pointer-events:auto;opacity:0;transition:opacity .9s}
+.wk2 .dr2 .road{position:relative;left:auto;right:auto;top:auto;width:clamp(130px,34vw,230px);height:clamp(190px,50vw,330px)}
+.wk2 .dr2 .road b{font-size:clamp(1.05rem,3.6vw,1.6rem)}
 /* the story road */
 #s5 .about{max-width:34rem}
 #s5 .writing{font-style:italic;color:var(--soft);margin-top:1.4rem}
@@ -415,7 +415,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
   <div class="sky" id="sky"></div>
   <div class="scene" id="scene1"></div>
   <div class="fog" id="fog1"></div>
-  <div class="w2" id="w2"><i class="v2 g2"></i><i class="m2 g2"></i><i class="r2 g2"></i><i class="s2x g2"></i><i class="cv"></i><i class="tn"></i>
+  <div class="wk2" id="w2"><i class="v2 g2"></i><i class="m2 g2"></i><i class="r2 g2"></i><i class="s2x g2"></i><i class="cv"></i><i class="tn"></i>
    <div class="dr2"><button class="road a" data-go="coll"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road one</small>The collection</b></button><button class="road b" data-go="story"><span class="shape"></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100" fill="none" stroke="#e8c766" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><b><small>Road two</small>The story</b></button></div></div>
   <div class="poemp" id="poemp"></div>
 
@@ -449,54 +449,13 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 <div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="products.js"></script>
 <script>
-const WA='918448024681';
-const P=[
-['Chinar','Chinar leaf in red bugle beads',750,'p-p07_0.jpg'],
-['Sabz','Chinar leaf in green bugle beads',750,''],
-['Varq','Chinar leaf in silver bugle beads',750,''],
-['Mithai Jodi','Candy canes in red, white and green beads',750,'p-p11_0.jpg'],
-['Bubbly','“Cheers” bottle in silver sequins and beads',750,'p-p11_1.jpg'],
-['Sitara','Star in metallic thread, gold wire edge',900,'p-p04_0.jpg'],
-['Chandi Dil','Heart in silver wire, sequins and crystals',900,'p-p06_0.jpg'],
-['Kaalu','Puppy on black velvet, gold wire',900,'p-p08_1.jpg'],
-['Little Captain','Sailor boy and teddy in beads and wire',900,'p-p10_0.jpg'],
-['Theo','French bulldog on velvet, gold wire, sequin hat',900,'p-p10_1.jpg'],
-['Musafir','Vintage car in beads, sequins and crystals',900,'p-p10_2.jpg'],
-['Phulwari','White horse, silver wire, sequin flowers',1200,'p-p04_1.jpg'],
-['Madhukar','Bee in gold and copper wire, amber stone',1200,'p-p05_2.jpg'],
-['Bul aur Bulbul','Two birds on satin, sequin blossoms, beaded branches',1200,'p-p05_1.jpg'],
-['Santa’s Jooti','Christmas stocking on red velvet, gold wire',1200,'p-p06_0.jpg'],
-['Lambu','Dachshund on velvet, gold wire',1200,'p-p08_0.jpg'],
-['Hansa','Swan in gold, sequins and gold wire',1200,'p-p11_2.jpg'],
-['Taxi Tara','City taxi in seed beads',1200,'p-p12_0.jpg'],
-['Panna','Horse in emerald sequins',1200,'p-p12_1.jpg'],
-['Rakhsh','Rocking horse in copper and red wire',1200,'p-p12_1.jpg'],
-['Haveli','House in seed and bugle beads',1200,'p-p09_0.jpg']
-];
+const WA=SHOP.whatsapp;
+const P=PRODUCTS.map(x=>[x.name,x.about,x.price,x.photo||'']);
 const ARCH={round:'M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100',pointed:'M0 100 L0 38 Q0 12 50 0 Q100 12 100 38 L100 100',ogee:'M0 100 L0 40 C0 24 30 22 42 10 Q50 3 50 0 Q50 3 58 10 C70 22 100 24 100 40 L100 100',cusped:'M0 100 L0 38 Q0 29 10 27 Q12 17 25 15 Q30 6 42 7 Q50 0 58 7 Q70 6 75 15 Q88 17 90 27 Q100 29 100 38 L100 100',horseshoe:'M12 100 L12 46 C-4 30 14 0 50 0 C86 0 104 30 88 46 L88 100',lintel:'M0 100 L0 17 L13 17 L19 7 L81 7 L87 17 L100 17 L100 100'};
 const AK=Object.keys(ARCH);
-const VERSE={'Bubbly':'A Book of Verses underneath the Bough,<br>a Jug of Wine, a Loaf of Bread—and Thou<span class="by">Omar Khayyam, tr. FitzGerald</span>',
-'Sabz':'The poetry of earth is never dead<span class="by">John Keats</span>',
-'Mithai Jodi':'Love came down at Christmas,<br>Love all lovely, Love Divine<span class="by">Christina Rossetti</span>',
-'Chinar':'Patta patta, boota boota, haal hamaara jaane hai,<br>jaane na jaane gul hi na jaane, baagh to saara jaane hai<span class="tr">Every leaf, every bud knows how I am; the flower alone may not know, but the whole garden knows</span><span class="by">Mir Taqi Mir</span>',
-'Varq':'That time of year thou mayst in me behold<br>when yellow leaves, or none, or few, do hang<span class="by">Shakespeare, Sonnet 73</span>',
-'Sitara':'Raat din gardish mein hain saat aasmaan,<br>ho rahega kuchh na kuchh, ghabraayein kya<span class="tr">Night and day the seven skies turn; something will come of it. Why fret?</span><span class="by">Ghalib</span>',
-'Little Captain':'My bed is like a little boat;<br>Nurse helps me in when I embark<span class="by">Robert Louis Stevenson</span>',
-'Musafir':'Chalta hoon thodi door har ik tez-rau ke saath,<br>pehchaanta nahin hoon abhi raahbar ko main<span class="tr">I walk a little way with every swift traveller; I do not yet know my guide</span><span class="by">Ghalib</span>',
-'Chandi Dil':'Dil-e-naadaan tujhe hua kya hai,<br>aakhir is dard ki dawa kya hai<span class="tr">Foolish heart, what has come over you? What, after all, is the cure for this ache?</span><span class="by">Ghalib</span>',
-'Bul aur Bulbul':'Bulbul ke kaarobaar pe hain khanda-ha-e-gul,<br>kehte hain jis ko ishq, khalal hai dimaagh ka<span class="tr">The roses laugh at the nightingale’s trade: what they call love is a flaw of the mind</span><span class="by">Ghalib</span>',
-'Madhukar':'Sakal ban phool rahi sarson<span class="tr">All the fields are in bloom with mustard</span><span class="by">Amir Khusrau</span>',
-'Theo':'’Twas the night before Christmas, when all through the house<br>not a creature was stirring, not even a mouse<span class="by">Clement Clarke Moore</span>',
-'Panna':'When I bestride him, I soar, I am a hawk:<br>he trots the air; the earth sings when he touches it<span class="by">Shakespeare, Henry V</span>',
-'Santa’s Jooti':'Silent night, holy night,<br>all is calm, all is bright<span class="by">Carol, 1818</span>',
-'Hansa':'Ud jaayega hans akela,<br>jag darshan ka mela<span class="tr">The swan will fly off alone; the world is a fair to look upon</span><span class="by">Kabir</span>',
-'Taxi Tara':'Afoot and light-hearted I take to the open road,<br>healthy, free, the world before me<span class="by">Walt Whitman</span>',
-'Kaalu':'Old Mother Hubbard went to the cupboard,<br>to give the poor dog a bone<span class="by">Nursery rhyme</span>',
-'Lambu':'I am his Highness’ dog at Kew;<br>pray tell me, sir, whose dog are you?<span class="by">Alexander Pope</span>',
-'Haveli':'Mid pleasures and palaces though we may roam,<br>be it ever so humble, there’s no place like home<span class="by">John Howard Payne</span>',
-'Phulwari':'Ride a cock-horse to Banbury Cross,<br>to see a fine lady upon a white horse<span class="by">Nursery rhyme</span>',
-'Rakhsh':'I had a little hobby horse,<br>and it was dapple grey<span class="by">Nursery rhyme</span>'};
+const VERSE=Object.fromEntries(PRODUCTS.map(x=>{const v=(x.poem||'').replace(/\n/g,'<br>');return [x.name,(x.tr?v+`<span class="tr">${x.tr}</span>`:v)+(x.by?`<span class="by">${x.by}</span>`:'')]}));
 const MODE=new Proxy({},{get:()=> 'A'});
 const DOOR=new Proxy({},{get:()=> 'sheer'});
 function stage2(p,i){const m=MODE[p[0]];
@@ -643,7 +602,7 @@ const PAL=["#8e3e2c", "#924230", "#873a29", "#963f2d", "#8a3b2a", "#90412f"];
 
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
- const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;b.dataset.c='gbrybgyrgbrybgyrgbryb'[i];b.classList.add('w2');b.style.setProperty('--k',i%5);
+ const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;b.dataset.c='gbrybgyrgbrybgyrgbryb'[i%21];b.classList.add('w2');b.style.setProperty('--k',i%5);
  b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><span class="hang"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy"></span>${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="links1"><span class="more">More ›</span><span class="shut">Close</span></span>':''}</span>${MODE[p[0]]?stage2(p,i):''}${DOOR[p[0]]?'<span class="jl"></span>':''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
  grid.appendChild(b)});
 
@@ -712,8 +671,8 @@ function openPiece(i){const p=P[i];let q=1;
  $('sheet').classList.add('on')}
 $('bagbtn').onclick=()=>{let t=0,lines=[];
  const rows=Object.entries(bag).map(([i,n])=>{const p=P[i];t+=p[2]*n;lines.push(`${n} × ${p[0]}`);return `<div class="bagrow"><span>${n} × ${p[0]}</span><span>${rs(p[2]*n)}</span></div>`}).join('');
- const msg=encodeURIComponent('Hi, I would like to order from the Shams Zardozi collection:\n'+lines.join('\n'));
- $('panel').innerHTML=`<button class="x" aria-label="Close">×</button><h2>Your bag</h2>${rows}<div class="bagrow"><b>Total</b><b>${rs(t)}</b></div><div class="note" style="margin-top:.5rem">Prices may change · delivery added at checkout</div><a class="btn fill" href="https://wa.me/${WA}?text=${msg}">Order on WhatsApp</a>`;
+ const msg=encodeURIComponent('Hi, I would like to order from the Shams Zardozi collection:\n'+lines.join('\n')+'\nTotal: '+rs(t));
+ $('panel').innerHTML=`<button class="x" aria-label="Close">×</button><h2>Your bag</h2>${rows}<div class="bagrow"><b>Total</b><b>${rs(t)}</b></div><div class="note" style="margin-top:.5rem">Prices may change · delivery confirmed on WhatsApp</div><a class="btn fill" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>${SHOP.razorpay?`<a class="btn" style="margin-left:.5rem" href="${SHOP.razorpay}" target="_blank" rel="noopener">Pay with Razorpay</a>`:''}`;
  $('panel').querySelector('.x').onclick=closeSheet;$('sheet').classList.add('on')};
 </script>
 </body></html>

@@ -4,6 +4,7 @@
 //   about  : one line describing it
 //   price  : in rupees, numbers only
 //   photo  : the "in use" photo in img/ (leave "" if there is none)
+//   focus  : which part of the photo to keep when it is cropped: "left", "right", "top", "bottom" (leave it out for the middle)
 //   poem   : its lines; start a new line with \n
 //   by     : the poet
 //   tr     : the English translation, if the poem is in Urdu or Hindi (else leave it out)
@@ -24,7 +25,7 @@ const PRODUCTS=[
 { name:"Varq", about:"Chinar leaf in silver bugle beads", price:750, photo:"",
   poem:"That time of year thou mayst in me behold\nwhen yellow leaves, or none, or few, do hang", by:"Shakespeare, Sonnet 73" },
 
-{ name:"Mithai Jodi", about:"Candy canes in red, white and green beads", price:750, photo:"p-p11_0.jpg",
+{ name:"Mithai Jodi", about:"Candy canes in red, white and green beads", price:750, photo:"p-p11_0.jpg", focus:"right",
   poem:"Love came down at Christmas,\nLove all lovely, Love Divine", by:"Christina Rossetti" },
 
 { name:"Bubbly", about:"“Cheers” bottle in silver sequins and beads", price:750, photo:"p-p11_1.jpg",
@@ -42,7 +43,7 @@ const PRODUCTS=[
 { name:"Little Captain", about:"Sailor boy and teddy in beads and wire", price:900, photo:"p-p10_0.jpg",
   poem:"My bed is like a little boat;\nNurse helps me in when I embark", by:"Robert Louis Stevenson" },
 
-{ name:"Theo", about:"French bulldog on velvet, gold wire, sequin hat", price:900, photo:"p-p10_1.jpg",
+{ name:"Theo", about:"French bulldog on velvet, gold wire, sequin hat", price:900, photo:"p-p10_1.jpg", focus:"right",
   poem:"’Twas the night before Christmas, when all through the house\nnot a creature was stirring, not even a mouse", by:"Clement Clarke Moore" },
 
 { name:"Musafir", about:"Vintage car in beads, sequins and crystals", price:900, photo:"p-p10_2.jpg",
@@ -66,13 +67,13 @@ const PRODUCTS=[
 { name:"Hansa", about:"Swan in gold, sequins and gold wire", price:1200, photo:"p-p11_2.jpg",
   poem:"Ud jaayega hans akela,\njag darshan ka mela", by:"Kabir", tr:"The swan will fly off alone; the world is a fair to look upon" },
 
-{ name:"Taxi Tara", about:"City taxi in seed beads", price:1200, photo:"p-p12_0.jpg",
+{ name:"Taxi Tara", about:"City taxi in seed beads", price:1200, photo:"p-p12_0.jpg", focus:"left",
   poem:"Afoot and light-hearted I take to the open road,\nhealthy, free, the world before me", by:"Walt Whitman" },
 
-{ name:"Panna", about:"Horse in emerald sequins", price:1200, photo:"p-p12_1.jpg",
+{ name:"Panna", about:"Horse in emerald sequins", price:1200, photo:"p-p12_1.jpg", focus:"left",
   poem:"When I bestride him, I soar, I am a hawk:\nhe trots the air; the earth sings when he touches it", by:"Shakespeare, Henry V" },
 
-{ name:"Rakhsh", about:"Rocking horse in copper and red wire", price:1200, photo:"p-p12_1.jpg",
+{ name:"Rakhsh", about:"Rocking horse in copper and red wire", price:1200, photo:"p-p12_1.jpg", focus:"right",
   poem:"I had a little hobby horse,\nand it was dapple grey", by:"Nursery rhyme" },
 
 { name:"Haveli", about:"House in seed and bugle beads", price:1200, photo:"p-p09_0.jpg",

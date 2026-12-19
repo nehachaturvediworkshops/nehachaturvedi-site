@@ -354,15 +354,15 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 <script src="products.js"></script>
 <script>
 const WA=SHOP.whatsapp;
-const P=PRODUCTS.map(x=>[x.name,x.about,x.price,x.photo||'']);
+const P=PRODUCTS.map(x=>[x.name,x.about,x.price,x.photo||'',x.focus]);
 const ARCH={round:'M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100',pointed:'M0 100 L0 38 Q0 12 50 0 Q100 12 100 38 L100 100',ogee:'M0 100 L0 40 C0 24 30 22 42 10 Q50 3 50 0 Q50 3 58 10 C70 22 100 24 100 40 L100 100',cusped:'M0 100 L0 38 Q0 29 10 27 Q12 17 25 15 Q30 6 42 7 Q50 0 58 7 Q70 6 75 15 Q88 17 90 27 Q100 29 100 38 L100 100',horseshoe:'M12 100 L12 46 C-4 30 14 0 50 0 C86 0 104 30 88 46 L88 100',lintel:'M0 100 L0 17 L13 17 L19 7 L81 7 L87 17 L100 17 L100 100'};
 const AK=Object.keys(ARCH);
 const VERSE=Object.fromEntries(PRODUCTS.map(x=>{const v=(x.poem||'').replace(/\n/g,'<br>');return [x.name,(x.tr?v+`<span class="tr">${x.tr}</span>`:v)+(x.by?`<span class="by">${x.by}</span>`:'')]}));
 const MODE=new Proxy({},{get:()=> 'A'});
 const DOOR=new Proxy({},{get:()=> 'sheer'});
 function stage2(p,i){const m=MODE[p[0]];
- if(m==='A')return `<span class="s2 A">${p[3]?`<img class="ph" src="img/${p[3]}" alt="${p[0]} in use">`:`<img class="ph cut" src="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span>${(VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)||[])[1]?`<span class="tr2">“${VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)[1]}”</span>`:''}<span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
- return `<span class="s2 B"><img class="ph" src="img/${p[3]}" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
+ if(m==='A')return `<span class="s2 A">${p[3]?`<img class="ph" src="img/${p[3]}" style="object-position:${p[4]||'center'}" alt="${p[0]} in use">`:`<img class="ph cut" src="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span>${(VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)||[])[1]?`<span class="tr2">“${VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)[1]}”</span>`:''}<span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
+ return `<span class="s2 B"><img class="ph" src="img/${p[3]}" style="object-position:${p[4]||'center'}" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
 const OPEN=['op-double','op-single','op-lift','op-slide','op-fold','op-veil'];
 const slug=n=>n.toLowerCase().replace(/’|'/g,'').replace(/ /g,'-');
 const rs=n=>'₹'+n.toLocaleString('en-IN');
@@ -479,7 +479,7 @@ grid.onclick=e=>{const c=e.target.closest('.card');if(!c)return;if(!dealt){deal(
  setTimeout(()=>{if(cur==='coll'&&dealt)openPiece(i)},750)};
 function expand(c,i){const p=P[i];let q=1;
  let xb=c.querySelector('.xb');if(!xb){xb=document.createElement('span');xb.className='xb';c.appendChild(xb)}
- xb.innerHTML=`<span><img class="ph" src="img/${p[3]}" alt="${p[0]} in use"><img class="cutsm" src="img/c-${slug(p[0])}.webp" alt=""></span><span><h3>${p[0]}</h3><div class="ds">${p[1]}</div><div class="vs">${VERSE[p[0]]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span class="qn">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill add">Add to bag</button></span><button class="close" aria-label="Close">×</button>`;
+ xb.innerHTML=`<span><img class="ph" src="img/${p[3]}" style="object-position:${p[4]||'center'}" alt="${p[0]} in use"><img class="cutsm" src="img/c-${slug(p[0])}.webp" alt=""></span><span><h3>${p[0]}</h3><div class="ds">${p[1]}</div><div class="vs">${VERSE[p[0]]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span class="qn">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill add">Add to bag</button></span><button class="close" aria-label="Close">×</button>`;
  xb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,q+(+b.dataset.q));xb.querySelector('.qn').textContent=q});
  xb.querySelector('.add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();toast(`${q} × ${p[0]} added`)};
  xb.querySelector('.close').onclick=ev=>{ev.stopPropagation();c.classList.remove('exp');c.scrollIntoView({block:'center',behavior:'smooth'})};
@@ -507,7 +507,7 @@ function shutCard(c){if(c.classList.contains('st2')){c.classList.remove('st2');s
 function shutAll(except){document.querySelectorAll('.card.dr.opened').forEach(c=>{if(c!==except)shutCard(c)})}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.card.dr')&&!e.target.closest('#sheet'))shutAll(null)});
 function openPiece(i){const p=P[i];let q=1;
- $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}" alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">Its poem will sit here.</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
+ $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}" style="object-position:${p[4]||'center'}" alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">Its poem will sit here.</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
  $('panel').querySelector('.x').onclick=closeSheet;
  $('panel').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,q+(+b.dataset.q));$('q').textContent=q});
  $('add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();closeSheet();toast(`${q} × ${p[0]} added`)};

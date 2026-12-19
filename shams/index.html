@@ -473,7 +473,7 @@ grid.onclick=e=>{if(Date.now()-pinched<500)return;const c=e.target.closest('.car
   if(t.closest('.add2')){const n=c.querySelector('.qn');const q=n?+n.textContent:1;bag[i]=(bag[i]||0)+q;bagCount();toast(`${q} × ${p[0]} added`);return}
   if(t.closest('.back2')){c.classList.remove('st2');shrink(c);return}
   if(t.closest('.close2')||t.closest('.shut')){shutCard(c);return}
-  if(!c.classList.contains('opened')){shutAll(c);c.classList.add('opened');stitchTo(c);c.classList.remove('swing');void c.offsetWidth;c.classList.add('swing');return}
+  if(!c.classList.contains('opened')){shutAll(c);c.classList.add('opened','seen');stitchTo(c);c.classList.remove('swing');void c.offsetWidth;c.classList.add('swing');return}
   if(!c.classList.contains('st2')){grow(c);c.classList.add('st2','seen')}else if(!t.closest('.qty,.add2,.links')){c.classList.remove('st2');shrink(c)}
   return}
  c.classList.add(OPEN[Math.floor(Math.random()*OPEN.length)]);

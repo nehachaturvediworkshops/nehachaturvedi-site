@@ -1,3 +1,22 @@
+// Give the embroidery the network first. Prepare the walk during the gate animation.
+let passageReady=false;
+const pendingWalk=[];
+function wakePassage(){
+ if(passageReady)return;
+ passageReady=true;
+ document.documentElement.classList.add('awake');
+ pendingWalk.splice(0).forEach(run=>run());
+}
+let cardsReady=false;
+function loadCards(){
+ if(cardsReady)return;
+ cardsReady=true;
+ document.querySelectorAll('img[data-later]').forEach(im=>{
+  im.src=im.dataset.later;
+  delete im.dataset.later;
+ });
+}
+$('knob').addEventListener('click',wakePassage,{once:true});
 const walkOptions=new URLSearchParams(location.search);
 const dream=['orbit','stone'].includes(walkOptions.get('dream'))?walkOptions.get('dream'):'orbit'; // ponytail: orbit is the live default
 if(dream){
@@ -14,7 +33,7 @@ field.onload=()=>{
  material=t.getImageData(0,0,1024,1024).data;
  if(typeof drawWalk==="function")drawWalk();
 };
-field.src='lichen.webp';
+pendingWalk.push(()=>{field.src='lichen.webp'});
 function project(){
  const ratio=passage.clientWidth/passage.clientHeight;
  const w=Math.round(Math.min(1050,850*ratio)),h=Math.round(w/ratio);
@@ -440,7 +459,7 @@ function texture(url){
   else g.drawImage(im,467,297,340,258,0,0,512,512);
   if(typeof drawWalk==='function')drawWalk();
  };
- im.src=url;
+ pendingWalk.push(()=>{im.src=url});
  return c;
 }
 const arches=texture('courtyard.webp');
@@ -604,18 +623,18 @@ const spatialCanvas=document.createElement('canvas');
 if(walkOptions.has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid,falling,hinged,gravity)).then(render=>{
+ walk.style.height="1020svh";
+ pendingWalk.push(()=>import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid,falling,hinged,gravity)).then(render=>{
   spatialRender=render;
-  walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
   drawWalk();
- }).catch(err=>console.warn('Using the original passage',err));
+ }).catch(err=>console.warn('Using the original passage',err)));
 }
 // Each filament spirals in from its own half of the lens. The paving
 // and the miniature both sample the same carved rosette.
 if(turning)mark.classList.add('turning');
 const carving=new Image();
-if(river)carving.src='courtyard.webp';
+if(river)pendingWalk.push(()=>{carving.src='courtyard.webp'});
 // Positions traced on the 540-square rectification of the paving crop
 // (575,740,384,108). Keep the slight foreshortening of the upper petals.
 const petalPaths=[
@@ -1041,16 +1060,16 @@ function lowerDeck(veil,door,end,fade){
  if(dream){
   const fly=dream==='orbit';
   const keys=Array.from({length:101},(_,i)=>{
-   const p=i/100,free=smooth(p,.075,.25),settle=smooth(p,.485,.715);
-   const theta=1.5*Math.PI*smooth(p,.105,.665);
+   const p=i/100,free=smooth(p,.19,.33),settle=smooth(p,.45,.68);
+   const theta=Math.PI*smooth(p,.21,.62);
    const span=free*(1-settle);
-   const x=dx*free-span*w*.244*Math.cos(theta);
-   const y=dy*settle+span*(h*(.47-.24*Math.sin(theta))-r.top-r.height/2);
+   const x=dx*free-span*w*.18*Math.cos(theta);
+   const y=dy*settle+span*(h*(.47-.16*Math.sin(theta))-r.top-r.height/2);
    const flight=Math.min(w*.268/r.width,h*.32/r.height);
    const k=1+(flight-1)*span+(size-1)*settle;
    const sink=smooth(p,.27,.706);
    return {offset:p,transform:fly?
-    pose(x,y,62*settle+span*28*Math.sin(theta),-7*settle+span*24*Math.cos(theta),k):
+    pose(x,y,62*settle+span*14*Math.sin(theta),-7*settle+span*12*Math.cos(theta),k):
     pose(dx*sink,dy*sink,62*sink,-7*sink,1+(size-1)*sink)};
   });
   fade(door,keys);
@@ -1217,6 +1236,7 @@ function unfoldVault(veil,plane,door,bounds,end){
 // The background dissolves around a cutout of the exact door clicked.
 // The moving cutout ends at the first card's measured size and rotation.
 function enterCollection(fromCourt=false){
+ loadCards();
  if(!fromCourt||still.matches||dealt){go('coll');return}
  const bounds=court.getBoundingClientRect();
  const veil=document.createElement('div');

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" as="image" href="arch.png" fetchpriority="high">
 <title>Shams Zardozi · studio OS</title>
 <meta name="description" content="studio OS presents Shams Zardozi, Agra. Hand-embroidered zardozi ornaments.">
 <meta property="og:title" content="Shams Zardozi · studio OS">
@@ -372,8 +373,8 @@ const VERSE=Object.fromEntries(PRODUCTS.map(x=>{const v=(x.poem||'').replace(/\n
 const MODE=new Proxy({},{get:()=> 'A'});
 const DOOR=new Proxy({},{get:()=> 'sheer'});
 function stage2(p,i){const m=MODE[p[0]];
- if(m==='A')return `<span class="s2 A">${p[3]?`<span class="phw"><img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"></span>`:`<img class="ph cut" src="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span>${(VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)||[])[1]?`<span class="tr2">“${VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)[1]}”</span>`:''}<span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
- return `<span class="s2 B"><img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
+ if(m==='A')return `<span class="s2 A">${p[3]?`<span class="phw"><img class="ph" data-later="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"></span>`:`<img class="ph cut" data-later="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span>${(VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)||[])[1]?`<span class="tr2">“${VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)[1]}”</span>`:''}<span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
+ return `<span class="s2 B"><img class="ph" data-later="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
 const OPEN=['op-double','op-single','op-lift','op-slide','op-fold','op-veil'];
 const slug=n=>n.toLowerCase().replace(/’|'/g,'').replace(/ /g,'-');
 const rs=n=>'₹'+n.toLocaleString('en-IN');
@@ -383,6 +384,8 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTime
 
 const room=$('room');
 function go(st,push=true){
+ if(st!=='door')wakePassage();
+ if(st==='roads'||st==='coll')loadCards();
  if(cur==='coll'&&st!=='coll')resetDeck();
  document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on','arrive'));room.classList.remove('on','leave');
  $('gate').classList.remove('open');$('s1').classList.remove('travel');
@@ -414,6 +417,7 @@ function drawWalk(){if(!room.classList.contains('on'))return;
  const H=innerHeight,r=walk.getBoundingClientRect(),y=-r.top,wspan=1.85*H,pspan=walk.offsetHeight-H-wspan;
  const p=Math.min(1,Math.max(0,y/wspan)),pp=Math.min(1,Math.max(0,(y-wspan)/pspan)),N=wrows.length;
  drawPath(pp);
+ if(pp>.6)loadCards();
  wrows.forEach((row,k)=>{const q=Math.min(1,Math.max(0,p*(N+.4)-k+.15)),lr=row.classList.contains('lr');
   const txt=row.querySelector('.txt'),sh=row.querySelector('.shuttle'),wf=row.querySelector('.weft');
   wf.style.transform=`scaleX(${q.toFixed(3)})`;

@@ -14,7 +14,7 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
   pos.setXYZ(i,r*Math.cos(theta),r*Math.sin(theta),1-r*r);
  }
  const u={stone:{value:stone},ceiling:{value:ceiling},centre:{value:new T.Vector2()},
-  flight:{value:0},bowl:{value:0},recess:{value:0},radii:{value:new T.Vector2()},phase:{value:0},curve:{value:0}};
+  reveal:{value:1},flight:{value:0},bowl:{value:0},recess:{value:0},radii:{value:new T.Vector2()},phase:{value:0},curve:{value:0}};
  const dome=new T.Mesh(shape,new T.ShaderMaterial({
   uniforms:u,side:T.DoubleSide,transparent:true,depthWrite:false,
   vertexShader:`
@@ -31,7 +31,7 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
    }`,
   fragmentShader:`
    uniform sampler2D stone,ceiling;
-   uniform float phase,curve,bowl,recess,flight;
+   uniform float phase,curve,bowl,recess,flight,reveal;
    varying vec2 disc;
    void main(){
     float r=length(disc);
@@ -51,9 +51,10 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
     colour*=1.+recess*bowl*(.48*smoothstep(.46,.86,r)-.34-.29*disc.y);
     float edge=1.-smoothstep(.71+.13*phase,1.,r);
     edge=mix(edge,1.-smoothstep(.90,.99,r),flight);
-    colour*=1.+flight*.28;
+    colour=mix(colour,vec3(dot(colour,vec3(.299,.587,.114))),.54*flight*(1.-phase));
+    colour*=1.+flight*.15;
     colour+=vec3(.48,.29,.08)*exp(-abs(r-.875)*90.)*flight;
-    gl_FragColor=vec4(colour,edge);
+    gl_FragColor=vec4(colour,edge*reveal);
     #include <colorspace_fragment>
    }`
  }));
@@ -124,6 +125,7 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
  return function project(p,b,fold=false,quiet=false,bloom=null,transfer=false,living=false,liquid=false,dream=null){
   const w=innerWidth,h=innerHeight;
   const W=w<=h?Math.max(w,h*.52*1.5):w,H=h*(w<=h?.52:.68);
+  u.reveal.value=dream==="orbit"?smooth(p,.16,.225):1;
   const open=smooth(p,.035,.445),rise=smooth(p,.245,.71);
   const arch=Math.sin(Math.PI*rise);
   const x=b.left+.499*b.width,y=b.top+.776*b.height;
@@ -173,18 +175,18 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
     const roofX=.392*W,roofY=.265*H;
     const startX=.125*b.width,startY=.053*b.height;
     if(dream==='orbit'){
-     const free=smooth(p,.075,.25),settle=smooth(p,.485,.715);
-     const theta=1.5*Math.PI*smooth(p,.105,.665);
+     const free=smooth(p,.211,.355),settle=smooth(p,.405,.755);
+     const theta=Math.PI*smooth(p,.22,.61);
      const radius=Math.min(w*.171,h*.155);
-     const yFly=h*(.47+.24*Math.sin(theta));
-     u.centre.value.set(.488*Math.cos(theta)*free*(1-settle),
+     const yFly=h*(.47+.185*Math.sin(theta));
+     u.centre.value.set(.36*Math.cos(theta)*free*(1-settle),
        1-2*lerp(lerp(y,yFly,free),H*.296,settle)/h);
      u.radii.value.set(2*lerp(lerp(startX,radius,free),roofX,settle)/w,
        2*lerp(lerp(startY,radius*(.86+.12*Math.cos(theta)),free),roofY,settle)/h);
      u.flight.value=free*(1-settle);
-     u.bowl.value=.14*arc;
-     u.curve.value=.34*arc;
-     u.phase.value=smooth(p,.475,.708);
+     u.bowl.value=.58*Math.sin(Math.PI*settle);
+     u.curve.value=.44*Math.sin(Math.PI*settle);
+     u.phase.value=smooth(p,.51,.743);
     }else{
      // One lift from paving to vault. No intermediate stop facing the viewer.
      u.centre.value.set(0,1-2*lerp(y,H*.296,t)/h);

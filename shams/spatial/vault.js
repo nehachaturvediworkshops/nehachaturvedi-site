@@ -141,7 +141,8 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
   surround.visible=fold;
   if(fold){
    flow.under.value=gravity&&dream!=='orbit'?1:0;
-   flow.peel.value=liquid?1:0;
+   // Let the jamb flow with the wall in the orbit version.
+   flow.peel.value=liquid&&dream!=='orbit'?1:0;
    flow.progress.value=liquid?p+.048*Math.sin(Math.PI*smooth(p,0,.46)):p;
    flow.crop.value.set(w/b.width,h/b.height,-b.left/b.width,1-(b.top+h)/b.height);
    const waiting=bloom!==null;
@@ -176,13 +177,13 @@ export function prepareVault(renderer,stone,loader,hinged=false,gravity=false){
     const startX=.125*b.width,startY=.053*b.height;
     if(dream==='orbit'){
      const free=smooth(p,.211,.355),settle=smooth(p,.405,.755);
-     const theta=Math.PI*smooth(p,.22,.61);
+     const climb=smooth(p,.216,.755);
      const radius=Math.min(w*.171,h*.155);
-     const yFly=h*(.47+.185*Math.sin(theta));
-     u.centre.value.set(.36*Math.cos(theta)*free*(1-settle),
-       1-2*lerp(lerp(y,yFly,free),H*.296,settle)/h);
+     const yFly=lerp(y,H*.296,climb);
+     u.centre.value.set(.36*Math.sin(Math.PI*climb),
+       1-2*yFly/h);
      u.radii.value.set(2*lerp(lerp(startX,radius,free),roofX,settle)/w,
-       2*lerp(lerp(startY,radius*(.86+.12*Math.cos(theta)),free),roofY,settle)/h);
+       2*lerp(lerp(startY,radius*.91,free),roofY,settle)/h);
      u.flight.value=free*(1-settle);
      u.bowl.value=.58*Math.sin(Math.PI*settle);
      u.curve.value=.44*Math.sin(Math.PI*settle);

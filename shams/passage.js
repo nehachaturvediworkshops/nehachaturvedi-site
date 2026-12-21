@@ -1060,16 +1060,16 @@ function lowerDeck(veil,door,end,fade){
  if(dream){
   const fly=dream==='orbit';
   const keys=Array.from({length:101},(_,i)=>{
-   const p=i/100,free=smooth(p,.19,.33),settle=smooth(p,.45,.68);
-   const theta=Math.PI*smooth(p,.21,.62);
-   const span=free*(1-settle);
-   const x=dx*free-span*w*.18*Math.cos(theta);
-   const y=dy*settle+span*(h*(.47-.16*Math.sin(theta))-r.top-r.height/2);
+   // One bow to the left, with no crossing and return.
+   const p=i/100,t=smooth(p,.214,.684),settle=smooth(p,.428,.684);
+   const arc=Math.sin(Math.PI*t),span=arc*arc;
+   const x=dx*t-(w*.18-dx*.5)*arc;
+   const y=dy*t-h*.095*arc;
    const flight=Math.min(w*.268/r.width,h*.32/r.height);
-   const k=1+(flight-1)*span+(size-1)*settle;
+   const k=1+(flight-1)*span*(1-settle)+(size-1)*settle;
    const sink=smooth(p,.27,.706);
    return {offset:p,transform:fly?
-    pose(x,y,62*settle+span*14*Math.sin(theta),-7*settle+span*12*Math.cos(theta),k):
+    pose(x,y,62*settle+span*10,-7*settle+span*7,k):
     pose(dx*sink,dy*sink,62*sink,-7*sink,1+(size-1)*sink)};
   });
   fade(door,keys);

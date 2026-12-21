@@ -136,6 +136,11 @@ h1{font-weight:400;font-size:2.1rem;margin:.4rem 0 .9rem}
 #s5 .writing{font-style:italic;color:var(--soft);margin-top:1.4rem}
 #s5 .btn{margin-top:1rem}
 /* four door colours: green, red, Goan blue, turmeric */
+.card.dr[data-c="g"]{--dc:#2a4a38}
+.card.dr[data-c="g"] .inside,.card.dr[data-c="g"] .s2.A{background:var(--green)}
+.card.dr[data-c="r"]{--dc:#7e1d22}
+.card.dr[data-c="r"] .inside,.card.dr[data-c="r"] .s2.A{background:var(--red2)}
+.card.dr[data-c="r"] .jl{background-color:rgba(90,15,19,.42)}
 .card.dr[data-c="b"]{--dc:#1f4a73}.card.dr[data-c="b"] .jl{background-color:rgba(20,50,80,.42)}
 .card.dr[data-c="b"] .inside,.card.dr[data-c="b"] .s2.A{background:#173a5c}
 .card.dr[data-c="y"]{--dc:#c98f22}.card.dr[data-c="y"] .d::before{border-color:rgba(110,20,24,.6)}.card.dr[data-c="y"] .jl{background-color:rgba(150,100,20,.4)}
@@ -199,7 +204,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 @keyframes ajl{50%{transform:rotateY(-37deg)}}@keyframes ajr{50%{transform:rotateY(37deg)}}
 .dr.opened .d.l{transform:rotateY(-102deg)}.dr.opened .d.r{transform:rotateY(102deg)}
 .dr .jl{position:absolute;inset:0;z-index:1;background:rgba(29,58,43,.42) var(--lat);transition:opacity .8s .15s;pointer-events:none}
-.card.r.dr .jl{background-color:rgba(90,15,19,.42)}
+.card.r.dr:not([data-c]) .jl{background-color:rgba(90,15,19,.42)}
 .dr.opened .jl{opacity:0;transition-delay:0s}
 .dr .jl::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 38% 45% at 50% 42%,rgba(255,226,140,.42),rgba(255,210,110,.12) 55%,transparent 75%);animation:lamp 6s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.7s)}
 @keyframes lamp{0%,100%{opacity:.12}50%{opacity:.5}}@keyframes kin{0%,100%{opacity:.55}50%{opacity:1}}

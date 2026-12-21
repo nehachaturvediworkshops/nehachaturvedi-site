@@ -37,7 +37,7 @@ body.atroads .room::before{display:none}
 body.coll #s4 .grid:not(.dealt) .card :is(.nm,.pr){visibility:hidden}
 #s4 .card .frame{filter:drop-shadow(1px 2px 0 #c29753) drop-shadow(2px 3px 0 #432617) drop-shadow(4px 9px 6px #240d0599)}
 #s4 .card.dr:not(.lit) .frame{filter:grayscale(.84) sepia(.55) brightness(.91) drop-shadow(1px 2px 0 #c29753) drop-shadow(2px 3px 0 #432617) drop-shadow(4px 9px 6px #240d0599)}
-#s4 .d{background-image:linear-gradient(105deg,#ffe5a83b,transparent 60%,#17080070),repeating-linear-gradient(90deg,transparent 0 22%,#18090077 23%,#ffdb873d 24%,transparent 25%),var(--walk-pile,none);background-blend-mode:normal,normal,soft-light;box-shadow:inset 0 0 0 2px #c69754,inset 0 0 13px #170800cc}
+#s4 .card:not(.seen) .d,#s4 .card.opened .d{background-image:linear-gradient(105deg,#ffe5a83b,transparent 60%,#17080070),repeating-linear-gradient(90deg,transparent 0 22%,#18090077 23%,#ffdb873d 24%,transparent 25%),var(--walk-pile,none);background-blend-mode:normal,normal,soft-light;box-shadow:inset 0 0 0 2px #c69754,inset 0 0 13px #170800cc}
 #s4 .d:before{border:2px ridge #b99558;box-shadow:inset 2px 2px 6px #0d0603a1,1px 1px 0 #f2d7907a}
 #s4 .d:after{content:'';position:absolute;top:55%;right:16%;width:12%;aspect-ratio:1;border:2px ridge #e1b662;border-radius:50%;box-shadow:1px 3px 3px #110700}
 #s4 .d.r:after{left:16%}

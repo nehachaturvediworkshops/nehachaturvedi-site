@@ -27,10 +27,10 @@ const PRODUCTS=[
 { name:"Chinar", about:"Chinar leaf in red bugle beads", price:750, photo:"p-p07_0.jpg", spot:"53% 62%",
   poem:"Patta patta, boota boota, haal hamaara jaane hai,\njaane na jaane gul hi na jaane, baagh to saara jaane hai", by:"Mir Taqi Mir", tr:"Every leaf, every bud knows how I am; the flower alone may not know, but the whole garden knows" },
 
-{ name:"Sabz", about:"Chinar leaf in green bugle beads", price:750, photo:"",
+{ name:"Sabz", about:"Chinar leaf in green bugle beads", price:750, photo:"p-sabz.webp", spot:"53% 64%",
   poem:"The poetry of earth is never dead", by:"John Keats" },
 
-{ name:"Varq", about:"Chinar leaf in silver bugle beads", price:750, photo:"",
+{ name:"Varq", about:"Chinar leaf in silver bugle beads", price:750, photo:"p-varq.webp", spot:"52% 64%",
   poem:"That time of year thou mayst in me behold\nwhen yellow leaves, or none, or few, do hang", by:"Shakespeare, Sonnet 73" },
 
 { name:"Mithai Jodi", about:"Candy canes in red, white and green beads", price:750, photo:"p-p11_0.jpg", spot:"81% 60%",

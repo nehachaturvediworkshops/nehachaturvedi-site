@@ -425,7 +425,11 @@ function fog(p){
   canvas.style.animationPlayState=amount?'running':'paused';
  });
 }
+let clothFinished=false;
 function bendCloth(p){
+ // Avoid measuring and reshaping invisible verses on every tunnel frame.
+ if(p>.4&&clothFinished)return;
+ clothFinished=p>.4;
  const blend=ramp(p,.024,.082);
  $('warp').style.opacity=1-smooth(p,.052,.095);
  bend.style.opacity=blend;
@@ -760,8 +764,9 @@ function gravityTime(p){
  const contact=dream?2075:1075;
  const fall=ramp(elapsed,255,contact);
  const landing=smooth(elapsed,contact,contact+465);
- if(elapsed<contact+465)fallFrame=requestAnimationFrame(drawWalk);
- const resume=p>.869?p:.814+.055*ramp(p,trigger,.869);
+ if(elapsed<contact+1085)fallFrame=requestAnimationFrame(drawWalk);
+ const target=trigger+(p-trigger)*smooth(elapsed,contact+465,contact+1085);
+ const resume=target>.869?target:.814+.055*ramp(target,trigger,.869);
  return .571+.209*fall+landing*(resume-.78);
 }
 function floorTime(p){
@@ -858,7 +863,7 @@ function reveal(p){
  const y=h*.5+.276*H*up;
  court.style.transformOrigin='50% 77.6%';
  court.style.transform='translateY('+(-.276*H*(1-up))+'px) scale('+sx+','+sy+')';
- const stone=spatialRender?smooth(p,.985,1):smooth(p,.588,.771);
+ const stone=spatialRender?smooth(p,.968,1):smooth(p,.588,.771);
  fork.style.opacity=stone;
  fork.inert=p<.96;
  court.style.setProperty('--titles',smooth(p,.944,.994));
@@ -963,7 +968,11 @@ function drawPath(raw){
  if(turning&&spatialRender)p+=.036*smooth(p,.628,.744)*(1-smooth(p,.747,.868));
  if(gravity&&spatialRender){
   waterPhase=gravityTime(p);
-  if(releaseAtMs!==null&&performance.now()-releaseAtMs<(dream?2540:1540))p=Math.min(.711,p);
+  if(releaseAtMs!==null){
+   // Ease into the queued scroll distance after contact instead of skipping the courtyard lift.
+   const elapsed=performance.now()-releaseAtMs,end=dream?2540:1540;
+   p=.711+(p-.711)*smooth(elapsed,end,end+620);
+  }
  }
  const grow=smooth(p,.035,.14);
  if(frostOn){
@@ -1064,9 +1073,9 @@ function lowerDeck(veil,door,end,fade){
    const p=i/100,t=smooth(p,.214,.684),settle=smooth(p,.428,.684);
    const arc=Math.sin(Math.PI*t),span=arc*arc;
    const x=dx*t-(w*.18-dx*.5)*arc;
-   const y=dy*t-h*.095*arc;
+   const y=dy*t-h*.052*arc;
    const flight=Math.min(w*.268/r.width,h*.32/r.height);
-   const k=1+(flight-1)*span*(1-settle)+(size-1)*settle;
+   const k=1+(size-1)*t+(flight-(1+size)*.5)*span*.35;
    const sink=smooth(p,.27,.706);
    return {offset:p,transform:fly?
     pose(x,y,62*settle+span*10,-7*settle+span*7,k):

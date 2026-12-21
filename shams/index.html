@@ -301,7 +301,8 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 .foot{margin:3rem 0 1rem;font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.1em;color:var(--muted)}
 .s2 .ph{cursor:zoom-in}
 #viewer{position:fixed;inset:0;z-index:90;background:rgba(14,8,6,.95);display:none;touch-action:none;overflow:hidden}#viewer.on{display:block}
-#viewer img{position:absolute;inset:0;margin:auto;max-width:94vw;max-height:84vh;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none}
+#viewer .vstage{position:absolute;inset:max(60px,env(safe-area-inset-top)) 3vw max(72px,env(safe-area-inset-bottom));overflow:hidden}
+#viewer img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;cursor:zoom-in;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none}
 #viewer .vx{position:absolute;top:14px;right:16px;font:400 1.8rem/1 Cardo,serif;color:var(--ink);background:none;border:0;padding:.4rem .6rem;cursor:pointer}
 #viewer .vbar{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:.6rem;font-family:'DM Sans',sans-serif}
 #viewer .vbar button{font:inherit;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:rgba(232,199,102,.08);border:1px solid rgba(232,199,102,.45);border-radius:999px;padding:.5rem 1rem;cursor:pointer}#viewer .vbar button.on{background:#e8c766;color:#2a1a10}
@@ -367,7 +368,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 <div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
 
-<div id="viewer" role="dialog" aria-label="Piece, enlarged"><div class="vname"></div><img alt=""><button class="vx" aria-label="Close">×</button><div class="vbar"><button data-v="cut">The piece</button><button data-v="use">In use</button></div></div>
+<div id="viewer" role="dialog" aria-label="Piece, enlarged"><div class="vname"></div><div class="vstage"><img alt=""></div><button class="vx" aria-label="Close">×</button><div class="vbar"><button data-v="cut">The piece</button><button data-v="use">In use</button></div></div>
 <script src="products.js"></script>
 <script>
 const WA=SHOP.whatsapp;
@@ -418,20 +419,22 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(v,a,b)=>clamp((v-a)/(b-
 function warp(){const W=innerWidth,H=innerHeight,n=Math.max(9,Math.round(W/34));let g='';
  for(let k=0;k<n;k++){const x=(k+.5)*W/n;g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(232,199,102,${k%2?.22:.34})" stroke-width="1"/>`}
  $('warp').setAttribute('viewBox',`0 0 ${W} ${H}`);$('warp').innerHTML=g}
+let weaveComplete=false;
 function drawWalk(){if(!room.classList.contains('on'))return;
  const H=innerHeight,r=walk.getBoundingClientRect(),y=-r.top,wspan=1.85*H,pspan=walk.offsetHeight-H-wspan;
  const p=Math.min(1,Math.max(0,y/wspan)),pp=Math.min(1,Math.max(0,(y-wspan)/pspan)),N=wrows.length;
  drawPath(pp);
  if(pp>.6)loadCards();
- wrows.forEach((row,k)=>{const q=Math.min(1,Math.max(0,p*(N+.4)-k+.15)),lr=row.classList.contains('lr');
+ if(p<1||!weaveComplete)wrows.forEach((row,k)=>{const q=Math.min(1,Math.max(0,p*(N+.4)-k+.15)),lr=row.classList.contains('lr');
   const txt=row.querySelector('.txt'),sh=row.querySelector('.shuttle'),wf=row.querySelector('.weft');
   wf.style.transform=`scaleX(${q.toFixed(3)})`;
   txt.style.clipPath=lr?`inset(0 ${(100-q*100).toFixed(1)}% 0 0)`:`inset(0 0 0 ${(100-q*100).toFixed(1)}%)`;
   const w=row.offsetWidth;sh.style.left=(lr?q*w:(1-q)*w)+'px';sh.style.opacity=(q>0&&q<1)?1:0});
+ weaveComplete=p===1;
  $('cue').style.opacity=p>.02?0:1;const vl=$('vloom');vl.style.setProperty('--sh',(-y*.6).toFixed(0)+'px');$('cue2').style.opacity=p>.97&&pp<.02?1:0}
 addEventListener('resize',warp);
 let wq=false;addEventListener('scroll',()=>{if(!wq){wq=true;requestAnimationFrame(()=>{wq=false;drawWalk()})}},{passive:true});
-addEventListener('resize',drawWalk);
+addEventListener('resize',()=>{weaveComplete=false;drawWalk()});
 const PAL=["#8e3e2c", "#924230", "#873a29", "#963f2d", "#8a3b2a", "#90412f"];
 
 
@@ -484,7 +487,7 @@ const bag={};
 function bagCount(){const n=Object.values(bag).reduce((a,b)=>a+b,0);$('bagn').textContent=n;$('bagbtn').classList.toggle('on',n>0)}
 function closeSheet(){$('sheet').classList.remove('on');document.querySelectorAll('.card').forEach(c=>c.classList.remove(...OPEN))}
 $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
-grid.onclick=e=>{const vi=e.target.closest('.card.st2 .s2 .ph');if(vi){openViewer(+vi.closest('.card').dataset.i);return}const c=e.target.closest('.card');if(!c)return;if(!dealt){deal();return}
+grid.onclick=e=>{const vi=e.target.closest('.card.st2 .s2 .ph');if(vi){openViewer(+vi.closest('.card').dataset.i,vi.classList.contains("cut")?"cut":"use");return}const c=e.target.closest('.card');if(!c)return;if(!dealt){deal();return}
  const i=+c.dataset.i,p=P[i];
  if(MODE[p[0]]){
   const t=e.target;
@@ -562,17 +565,30 @@ $('bagbtn').onclick=()=>{let t=0,lines=[];
 // Full-screen view of a piece: tap the photo in the tall arch. Pinch or double-tap to zoom, drag to look around.
 const V=$('viewer'),VI=V.querySelector('img');let vs={k:1,x:0,y:0},vt=null,vlast=0,vcur=-1;
 function vset(k,x,y){const r=VI.getBoundingClientRect(),w=r.width/vs.k,h=r.height/vs.k;k=Math.min(5,Math.max(1,k));
- const mx=w*(k-1),my=h*(k-1);vs={k,x:k===1?0:Math.min(0,Math.max(-mx,x)),y:k===1?0:Math.min(0,Math.max(-my,y))};
+ // Keep a narrow image centred until it fills the stage.
+ const pan=(v,d,space)=>{const centre=d*(1-k)/2,limit=Math.max(0,d*k-space)/2;return clamp(v,centre-limit,centre+limit)};
+ vs={k,x:pan(x,w,VI.parentElement.clientWidth),y:pan(y,h,VI.parentElement.clientHeight)};
+ VI.style.cursor=k>1?'grab':'zoom-in';
  VI.style.transform=`translate(${vs.x}px,${vs.y}px) scale(${vs.k})`}
-function vshow(which){const p=P[vcur];const use=which==='use'&&p[3];VI.src=use?`img/${p[3]}`:`img/c-${slug(p[0])}.webp`;VI.alt=p[0];
+function vshow(which){const p=P[vcur];const use=which==='use'&&p[3];vt=vdrag=null;vlast=0;
+ VI.style.visibility='hidden';
+ VI.src=use?`img/${p[3]}`:`img/c-${slug(p[0])}.webp`;VI.alt=p[0]+(use?' in use':'');
+ const url=VI.src;
+ VI.decode().then(()=>{
+  if(VI.src!==url)return;
+  VI.style.visibility='visible';
+  vset(1,0,0);
+ }).catch(()=>{if(VI.src===url&&use)vshow('cut')});
  V.querySelectorAll('.vbar button').forEach(b=>b.classList.toggle('on',b.dataset.v===(use?'use':'cut')));V.querySelector('.vbar').style.display=p[3]?'':'none';vs={k:1,x:0,y:0};VI.style.transform=''}
-function openViewer(i){vcur=i;V.querySelector('.vname').textContent=P[i][0];vshow('cut');V.classList.add('on')}
+function openViewer(i,which='cut'){vcur=i;V.querySelector('.vname').textContent=P[i][0];V.classList.add('on');vshow(which)}
+V.querySelector('.vstage').onclick=e=>{if(e.target!==VI)vclose()};
 const vclose=()=>{V.classList.remove('on');vt=null};
 V.querySelector('.vx').onclick=vclose;
 V.querySelectorAll('.vbar button').forEach(b=>b.onclick=()=>vshow(b.dataset.v));
 V.addEventListener('click',e=>{if(e.target===V)vclose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&V.classList.contains('on'))vclose()});
-function vzoomAt(k,cx,cy){const b=VI.getBoundingClientRect(),ox=b.left-vs.x,oy=b.top-vs.y,px=(cx-ox-vs.x)/vs.k,py=(cy-oy-vs.y)/vs.k;vset(k,cx-ox-px*k,cy-oy-py*k)}
+addEventListener('resize',()=>{if(V.classList.contains('on'))vset(1,0,0)});
+function vzoomAt(k,cx,cy){k=clamp(k,1,5);const b=VI.getBoundingClientRect(),ox=b.left-vs.x,oy=b.top-vs.y,px=(cx-ox-vs.x)/vs.k,py=(cy-oy-vs.y)/vs.k;vset(k,cx-ox-px*k,cy-oy-py*k)}
 VI.addEventListener('touchstart',e=>{const t=e.touches;
  if(t.length===2){vt={d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),k:vs.k}}
  else if(t.length===1){const now=Date.now();if(now-vlast<300){vzoomAt(vs.k>1?1:2.5,t[0].clientX,t[0].clientY);vlast=0;vt=null;return}vlast=now;vt={x:t[0].clientX,y:t[0].clientY,sx:vs.x,sy:vs.y}}},{passive:true});

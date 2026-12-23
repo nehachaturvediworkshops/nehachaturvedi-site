@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Building a Container · Writing with Neha Chaturvedi · 5–25 January 2027</title>
+<meta name="description" content="Building a Container: 21 days of writing with Neha Chaturvedi, online, 5–25 January 2027. One 60-minute group session daily, two individual sessions of up to 80 minutes, seven participants, ₹25,000." />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Building a Container · Writing with Neha Chaturvedi" />
+<meta property="og:description" content="21 days of writing, online, 5–25 January 2027. What do you wish to continue carrying? What would you like to make space for?" />
+<meta property="og:url" content="https://nehachaturvedi.com/writing/" />
+<link rel="canonical" href="https://nehachaturvedi.com/writing/" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Allison&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Spectral:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@400&family=Noto+Serif+Devanagari:wght@400&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --paper:  #fbf8f3;
+    --ink:    #0f3431;
+    --ink-2:  #23504b;
+    --ink-3:  #4b716c;
+    --title:  #d9604f;
+    --leaf:   #24402a;
+    --leaf-2: #2f4630;
+    --coral:  rgba(245, 182, 171, .55);
+    --turq:   rgba(139, 222, 214, .5);
+    --rust:   #b5503f;
+    --line:   rgba(15, 52, 49, .16);
+    --hand:   "Allison", "Segoe Script", cursive;
+    --serif:  "Spectral", Georgia, serif;
+    --display:"Cormorant Garamond", Georgia, serif;
+    --mono:   "DM Mono", ui-monospace, monospace;
+    --deva:   "Noto Serif Devanagari", "Spectral", serif;
+  }
+
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; }
+  body { font: 17px/1.6 var(--serif); color: var(--ink); background: #d9efea; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  a { color: var(--rust); text-decoration: none; border-bottom: 1px solid rgba(151,58,48,.35); }
+  a:hover { border-color: var(--rust); }
+  :focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+  .deva { font-family: var(--deva); line-height: 1.95; }
+  .mono { font: 12.5px/1.7 var(--mono); letter-spacing: .06em; }
+
+  /* ===== the sheet: hand texture at the edges, centre clear ===== */
+  #sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: block; }
+
+  /* ===== front page ===== */
+  .front { position: relative; z-index: 1; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: 4vh max(5vw, 18px) 3vh; }
+  header.top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--ink-2); }
+  .hero { align-self: center; max-width: 620px; padding: 4vh 0; }
+  .hero .when { color: var(--ink-2); margin: 0 0 18px; }
+  h1 { font: 500 clamp(64px, 8.6vw, 138px)/.86 var(--display); letter-spacing: -.035em; margin: 0 0 30px; color: var(--ink); }
+  h1.glow { position: absolute; margin: 0; color: var(--title); pointer-events: none; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  h1 i { font-weight: 400; }
+  .qs { font: italic 300 clamp(20px, 2vw, 28px)/1.45 var(--serif); margin: 0 0 30px; }
+  .cta { font: 16px var(--serif); cursor: pointer; border: 0; border-radius: 40px; padding: 14px 26px; min-height: 48px; background: var(--ink); color: #fff; }
+  .cta:hover { background: #b5503f; }
+  .cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .cta.ghost:hover { background: rgba(255,255,255,.25); }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  footer.facts-line { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; color: var(--ink-2); }
+
+  /* floating handwritten headings (the interactive layer) */
+  .heads { position: absolute; inset: 0; pointer-events: none; }
+  .head { position: absolute; top: var(--t); left: var(--l); pointer-events: auto; appearance: none; background: none; border: 0; padding: .05em .2em .15em; margin: 0; cursor: pointer; color: var(--ink);
+    font: 400 var(--fs, clamp(40px, 4.2vw, 66px))/1.15 var(--hand); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+    animation: float var(--hd, 14s) ease-in-out infinite alternate; transition: color .25s ease; }
+  .head:hover, .head:focus-visible, .head[aria-expanded="true"] { color: var(--rust); }
+  @keyframes float { from { translate: 0 0; } to { translate: 12px -8px; } }
+
+  /* ===== panels ===== */
+  .panel { position: fixed; inset: 0; z-index: 60; display: none; }
+  .panel.open { display: block; }
+  .scrim { position: absolute; inset: 0; background: rgba(250,248,240,.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .body { position: relative; z-index: 1; margin: 6vh auto; width: min(720px, calc(100% - 28px)); max-height: 88vh; overflow: auto; overscroll-behavior: contain;
+    background: #f7f6e6 url(panel-green.webp) center / cover; border-radius: 6px; box-shadow: 0 24px 60px -30px rgba(30,60,55,.35); padding: 30px 36px 38px; color: var(--leaf-2); line-height: 1.85; }
+  /* panels: a wet-on-wet wash of light yellow-green, text in deep leaf green */
+  .body h3, .body .closing, .body .lead, .body .pull, .sheet-title, dl.gtk dd, ol.phases b, .fmt h4, .credentials li, .review .who b { color: var(--leaf); }
+  .body dl.gtk dt, .body .form-note, .body .review .who small { color: #5d6e52; }
+  ol.phases .d { color: #6f7d2a; }
+  .body .sheet-close { background: rgba(255,255,255,.6); }
+  .body p { margin: 0 0 1.2em; }
+  .sheet-close { position: sticky; top: 0; float: right; margin: -10px -14px 0 0; width: 44px; height: 44px; background: var(--paper); border: 0; border-radius: 50%; cursor: pointer; font-size: 26px; line-height: 1; color: var(--ink-3); }
+  .sheet-close:hover { color: var(--rust); }
+  .sheet-title { font: 400 clamp(40px, 5vw, 58px)/1.1 var(--hand); color: var(--ink); margin: 0 0 14px; }
+  h3 { font: 500 26px/1.2 var(--display); color: var(--ink); margin: 26px 0 8px; }
+  .pull { font: italic 400 clamp(22px, 3vw, 28px)/1.35 var(--display); color: var(--ink); padding-left: 16px; border-left: 2px solid var(--coral); }
+  .lead, .closing { font: italic 400 22px/1.5 var(--display); color: var(--ink); }
+  .closing { font-size: 26px; margin-top: 8px; }
+
+  dl.gtk { margin: 10px 0 18px; border-top: 1px solid var(--line); }
+  dl.gtk > div { display: grid; grid-template-columns: 190px minmax(0,1fr); gap: 2px 20px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dl.gtk dt { font: 12px/1.7 var(--mono); letter-spacing: .06em; color: var(--ink-3); padding-top: 3px; }
+  dl.gtk dd { margin: 0; color: var(--ink); }
+  ol.phases { list-style: none; padding: 0; margin: 6px 0 10px; }
+  ol.phases li { display: grid; grid-template-columns: 70px minmax(0,1fr); gap: 4px 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  ol.phases .d { font: 12.5px/1.9 var(--mono); color: var(--rust); }
+  ol.phases b { font-weight: 400; color: var(--ink); font-family: var(--display); font-size: 21px; display: block; line-height: 1.3; }
+  figure.page { margin: 18px 0; }
+  figure.page img { width: 100%; max-width: 420px; display: block; margin: 0 auto; border-radius: 4px; mix-blend-mode: multiply; }
+  figure.page figcaption { font: 12.5px/1.6 var(--mono); color: var(--ink-3); text-align: center; margin-top: 8px; }
+
+  .fmt { border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; }
+  .fmt h4 { font: 500 22px/1.25 var(--display); color: var(--ink); margin: 4px 0; }
+  .tag { font: 11px var(--mono); letter-spacing: .06em; padding: 3px 10px; border-radius: 40px; background: rgba(33,31,28,.06); color: var(--ink-3); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+  .chip { font: 17px var(--display); padding: 1px 12px; border: 1px solid var(--line); border-radius: 40px; color: var(--ink-2); }
+
+  .portrait { float: right; width: clamp(110px, 26%, 170px); border-radius: 6px; margin: 4px 0 12px 18px; }
+  .credentials { list-style: none; padding: 0; margin: 16px 0 0; border-top: 1px solid var(--line); }
+  .credentials li { padding: 8px 0 8px 22px; position: relative; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .credentials li::before { content: "\270e"; position: absolute; left: 0; color: var(--rust); }
+
+  .review { border-top: 1px solid var(--line); padding: 16px 0; }
+  .review > p { margin: 0 0 10px; }
+  .review .who { font: 13px var(--mono); color: var(--ink-2); }
+  .review .who b { color: var(--ink); font-weight: 400; }
+  .review .who small { display: block; color: var(--ink-3); font-size: 12px; }
+  details { margin: 6px 0; } summary { cursor: pointer; color: var(--rust); font: 13px var(--mono); padding: 6px 0; }
+
+  .faq details { border-bottom: 1px solid var(--line); margin: 0; }
+  .faq summary { font: 400 21px/1.35 var(--display); color: var(--ink); padding: 12px 0; }
+  .faq details p { margin: 0 0 14px; }
+  .past img { width: 100%; border-radius: 4px; display: block; }
+
+  form { margin-top: 6px; }
+  .field { margin-bottom: 15px; }
+  label { display: block; font: 12px var(--mono); letter-spacing: .05em; color: var(--ink-2); margin-bottom: 6px; }
+  .req { color: var(--rust); }
+  input, select, textarea { width: 100%; font: 17px var(--serif); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 11px 13px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--turq); border-color: var(--ink-3); }
+  textarea { min-height: 88px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  fieldset.checks { border: 1px solid var(--line); border-radius: 6px; margin: 4px 0 15px; padding: 10px 14px 12px; }
+  fieldset.checks legend { font: 12px var(--mono); color: var(--ink-3); padding: 0 6px; }
+  label.chk { display: flex; align-items: flex-start; gap: 9px; font: 15px var(--serif); color: var(--ink-2); letter-spacing: 0; margin: 6px 0; cursor: pointer; }
+  label.chk input { width: auto; accent-color: var(--rust); margin-top: 4px; }
+  .btn { font: 16px var(--serif); cursor: pointer; border: 0; border-radius: 40px; padding: 14px 22px; width: 100%; min-height: 48px; background: var(--ink); color: #fff; }
+  .btn:hover { background: #b5503f; }
+  .form-note { font: 12.5px/1.6 var(--mono); color: var(--ink-3); }
+  .form-note.center { text-align: center; margin-top: 12px; }
+  .form-status { min-height: 1.4em; margin: 10px 0; font: 14px var(--mono); }
+  .form-status.ok { color: #2f6f68; } .form-status.err { color: var(--rust); }
+  .contact-line { color: var(--ink-2); }
+
+  /* desktop: headings float over the hand on the right */
+  @media (min-width: 821px) {
+    .head[aria-controls="p-writing"]  { --t: 13vh; --l: 47vw; }
+    .head[aria-controls="p-formats"]  { --t: 23vh; --l: 52vw; }
+    .head[aria-controls="p-neha"]     { --t: 33vh; --l: 45vw; }
+    .head[aria-controls="p-register"] { --t: 43vh; --l: 50vw; --fs: clamp(48px, 5vw, 76px); }
+    .head[aria-controls="p-reviews"]  { --t: 55vh; --l: 44vw; }
+    .head[aria-controls="p-faq"]      { --t: 64vh; --l: 52vw; }
+    .head[aria-controls="p-contact"]  { --t: 73vh; --l: 45vw; }
+    .head[aria-controls="p-past"]     { --t: 4vh;  --l: 55vw; --fs: clamp(30px, 2.8vw, 44px); }
+  }
+  /* mobile: the hand gets its own space between the title and the questions */
+  @media (max-width: 820px) {
+    .front { min-height: 0; display: block; padding: 20px 18px 24px; }
+    .hero { padding: 18px 0 0; max-width: none; }
+    h1 { font-size: clamp(54px, 15vw, 84px); margin-bottom: 10px; }
+    .handspace { position: relative; margin: 0 -18px; padding-top: min(112vw, 600px); }
+    .heads { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; padding: 6px 18px 0; }
+    .head { position: static; --fs: clamp(34px, 9.5vw, 46px); }
+    .head[aria-controls="p-register"] { --fs: clamp(40px, 11vw, 54px); }
+    .qs { margin-top: 26px; }
+    footer.facts-line { margin-top: 26px; }
+    .body { margin: 3vh auto; padding: 22px 20px 30px; max-height: 94vh; }
+    .row2, dl.gtk > div { grid-template-columns: minmax(0,1fr); }
+    ol.phases li { grid-template-columns: minmax(0,1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .head { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main class="front">
+  <header class="top mono"><span><a href="/" style="color:inherit;border:0">Neha Chaturvedi</a> &nbsp;/&nbsp; Writing</span><span>English &amp; Hindi</span></header>
+
+  <section class="hero">
+    <p class="when mono">5–25 January 2027 · 21 days · Online</p>
+    <h1>Building a<br><i>Container</i></h1>
+    <div class="handspace">
+      <nav class="heads" aria-label="Sections">
+        <button class="head" style="--hd:13s" aria-expanded="false" aria-controls="p-writing">on writing</button>
+        <button class="head" style="--hd:16s" aria-expanded="false" aria-controls="p-formats">the workshop</button>
+        <button class="head" style="--hd:14s" aria-expanded="false" aria-controls="p-neha">about Neha</button>
+        <button class="head" style="--hd:15s" aria-expanded="false" aria-controls="p-register">register</button>
+        <button class="head" style="--hd:17s" aria-expanded="false" aria-controls="p-reviews">reviews</button>
+        <button class="head" style="--hd:12s" aria-expanded="false" aria-controls="p-faq">questions</button>
+        <button class="head" style="--hd:18s" aria-expanded="false" aria-controls="p-contact">keep in touch</button>
+        <button class="head" style="--hd:19s" aria-expanded="false" aria-controls="p-past">past editions</button>
+      </nav>
+    </div>
+    <p class="qs">What do you wish to continue carrying?<br>What would you like to make space for?</p>
+    <div class="ctas"><button class="cta ghost" data-open="p-formats">Explore the workshop</button></div>
+  </section>
+
+  <footer class="facts-line mono">
+    <span>21 days of writing with Neha Chaturvedi<br>One hour daily · two individual sessions · 7 participants · ₹25,000</span>
+    <button class="cta" data-open="p-register">Register</button>
+  </footer>
+</main>
+
+<!-- ============ panels ============ -->
+<div class="panel" id="p-writing" role="dialog" aria-modal="true" aria-label="On writing">
+  <div class="scrim" data-close></div>
+  <div class="body">
+    <button class="sheet-close" data-close aria-label="Close">&times;</button>
+    <h2 class="sheet-title">on writing</h2>
+    <p class="pull">Writing, as a practice and a process, is a container for what one can possibly think and articulate in language.</p>
+    <p>Writing can have several byproducts and outcomes. It can be a deep confession or a weapon of revolution. Over the years, it has revealed itself to be a space for grounding — for anchoring myself through the wild meanderings of my mind and heart.</p>
+    <p>It has been a space where I have found myself compulsively trapped and deliriously liberated. For the longest time, I have been drawn to, and biased towards, processes and pathways more than the outcome. To me, my practice is the only thing I can embody and commit to — the rest is all unknown and unseen, and part of a larger, constantly mutating, unraveling whole.</p>
+    <p class="lead">This workshop is an invitation to nurture your entry and commitment to a creative practice that anchors you through the journey of life.</p>
+  </div>
+</div>
+
+<div class="panel" id="p-formats" role="dialog" aria-modal="true" aria-label="The workshop">
+  <div class="scrim" data-close></div>
+  <div class="body">
+    <button class="sheet-close" data-close aria-label="Close">&times;</button>
+    <h2 class="sheet-title">the workshop</h2>
+    <p class="mono">Building a Container · 5–25 January 2027 · Online</p>
+    <p>Over twenty-one days we’ll explore writing through the body, the senses, memory, imagination and critical enquiry.</p>
+    <p>Some prompts are as specific as tracing your hand and writing inside it. Others leave you with a question. What is an intention? In moving between the two, we make room for unconscious associations to surface.</p>
+    <p>I write alongside you, responding to the same prompts, within the same hour.</p>
+    <p>The daily rhythm and our individual conversations offer a gentle structure while you build your own. As you return to what you’ve written, you may recognise a question that keeps coming back, find a connection between fragments or make a clearing for something new.</p>
+
+    <h3>Twenty-one days, in five movements</h3>
+    <ol class="phases">
+      <li><span class="d">01–03</span><span><b>Grounding</b>Container, intention and the stories we wish to tell and hear.</span></li>
+      <li><span class="d">04–08</span><span><b>Methods</b>Trace a hand, scribble, remember, respond to image and sound, imagine a forest.</span></li>
+      <li><span class="d">09–13</span><span><b>Forms</b>Rant, letter, dialogue, description and criticism.</span></li>
+      <li><span class="d">14–18</span><span><b>Style</b>Fiction, non-fiction, research, abstraction and flow.</span></li>
+      <li><span class="d">19–21</span><span><b>Integration and emergence</b>Return to your writing. See which pieces belong together and what you want to take forward.</span></li>
+    </ol>
+
+    <figure class="page">
+      <img src="hand-day4.jpg" alt="A traced hand on a notebook page, with handwriting along each finger and a reflection written in the palm" loading="lazy" width="900" height="1120" />
+      <figcaption>A page from day 4: trace your hand and write inside it</figcaption>
+    </figure>
+
+    <h3>The details</h3>
+    <dl class="gtk">
+      <div><dt>Dates</dt><dd>5–25 January 2027, every day</dd></div>
+      <div><dt>Group sessions</dt><dd>One 60-minute session online, daily, for 21 days. We agree on the time together at our first meeting.</dd></div>
+      <div><dt>Individual sessions</dt><dd>Two per participant, up to 80 minutes each</dd></div>
+      <div><dt>Group size</dt><dd>Seven participants</dd></div>
+      <div><dt>Fee</dt><dd>₹25,000 per person for the full programme</dd></div>
+      <div><dt>Language</dt><dd>Instruction in English and Hindi. You can write in any language. Detailed feedback in English and Hindi.</dd></div>
+      <div><dt>Who</dt><dd>Ages 14 and up</dd></div>
+    </dl>
+    <div class="ctas"><button class="cta" data-open="p-register">Register</button></div>
+
+    <h3>Other ways to work with Neha</h3>
+    <div class="fmt"><span class="tag">Coming soon</span><h4>3 Hours · Ground</h4><p>A focused, single-sitting intensive to ground into practice, offered both online and in person.</p></div>
+    <div class="fmt"><span class="tag">Coming soon</span><h4>6 Weeks · Individual</h4><p>Deep individual writing support to unlock, sustain or refine a specific body of work over six weeks.</p></div>
+    <p class="form-note">Also from Neha’s studio. <a href="#p-contact" data-open="p-contact">Keep in touch</a> to hear first when these open:</p>
+    <div class="chips"><span class="chip">Reading</span><span class="chip">Critical Thinking</span><span class="chip">Poetry</span><span class="chip">Creative Process</span><span class="chip">Writing in Residence</span></div>
+
+    <p style="margin-top:28px">You may be writing for the first time, returning after a pause or looking again at years of notes, images and unfinished work. You’re welcome to bring a project or simply begin with the day’s prompt.</p>
+    <p>Whether you’re beginning, returning to writing or revisiting years of work, I invite you to sit with a question that runs through my own practice.</p>
+    <p class="closing">What do you do with everything you have lived and experienced?</p>
+  </div>
+</div>
+
+<div class="panel" id="p-neha" role="dialog" aria-modal="true" aria-label="About Neha">
+  <div class="scrim" data-close></div>
+  <div class="body">
+    <button class="sheet-close" data-close aria-label="Close">&times;</button>
+    <h2 class="sheet-title">about neha</h2>
+    <img class="portrait" src="neha.jpg" alt="Neha Chaturvedi" />
+    <p>My journey with writing has been part of a larger creative practice of over two decades which includes visual art, performance, entrepreneurship and community building. An M.Phil in English Literature from the University of Delhi, I have explored writing in academic, journalistic, creative and introspective forms — and I support others working across them.</p>
+    <p>Besides briefly teaching critical theory at DU and conducting critical-thinking workshops for Master's students in Design at IIT-Bombay, I interned with Zubaan (a feminist publishing house) and wrote for The Times of India as a freelancer in the Response department, with over 300 bylines. My journey extended into filmmaking while working on postgraduate projects at FTII, and later co-directing the award-winning film <em>Our Odyssey is Red</em>.</p>
+    <p>Some of my writing and art is published in academic and literary journals and anthologies, including <em>Unpsychology</em> magazine, <em>Of Dry Tongues and Brave Hearts</em>, and <em>Doing Things with Stories — Narrative Change</em>. I have co-founded Agra Heritage Walks, the Hers is Ours NGO, and the ISOVI silver jewellery brand, and was a founding member of UP80, a transdisciplinary collaborative residential community in Agra. As a trained Warm Data host who works with modalities such as Collective Alchemy, I bring a particular ability to hold and work with groups. Most recently, I have been exploring AI, the place of technology in our lives, and how dreams and imagination work as portals for speculating, conceptualising and designing desirable futures.</p>
+    <ul class="credentials">
+      <li>M.Phil in English Literature, University of Delhi</li>
+      <li>300+ bylines · The Times of India (Response)</li>
+      <li>Co-director, award-winning film <em>Our Odyssey is Red</em></li>
+      <li>Co-founder — Agra Heritage Walks · Hers is Ours · ISOVI</li>
+      <li>Founding member, UP80 — transdisciplinary residential community, Agra</li>
+      <li>Trained Warm Data host · works with Collective Alchemy</li>
+    </ul>
+  </div>
+</div>
+
+<div class="panel" id="p-reviews" role="dialog" aria-modal="true" aria-label="Reviews">
+  <div class="scrim" data-close></div>
+  <div class="body">
+    <button class="sheet-close" data-close aria-label="Close">&times;</button>
+    <h2 class="sheet-title">reviews</h2>
+    <div class="review">
+      <p>&ldquo;Neha has enabled my writing like nothing else. Through bodywork and grounding practices I have been able to create work that speaks from my reality. I have been working with her on a wide range of themes — from my daydreams, to processing grief, to professional essays on technology and culture. She holds space for a range of emotions and intent, and I recommend her to anyone who's looking to find their voice through the written word.&rdquo;</p>
+      <p class="who"><b>Shreya</b><small>HCI researcher · visiting faculty, IISc &amp; Srishti · IDC, IIT Bombay</small></p>
+    </div>
+    <div class="review">
+      <p class="deva">&ldquo;मैंने 2015 में नेहा दीदी से एक राइटिंग वर्कशॉप ली थी। इस वर्कशॉप ने मुझे जीवन का एक नया अनुभव कराया। इसने लेखन को मेरे जीवन में इस तरह जोड़ा, मानो यह मेरे शरीर की कोई आंतरिक चेतना हो। इस वर्कशॉप में कोई पाबंदी नहीं थी—जैसा मन में आए, वैसा लिखो। एक क्षण के लिए भी ऐसा महसूस नहीं हुआ कि मैं लिख नहीं सकता। वही आत्मविश्वास आज भी मेरे भीतर जीवित है। इसी वजह से आज भी मेरे क्रोध, मेरी लालसाएँ और मेरे मिले-जुले, उथल-पुथल भरे भाव किसी कोरे कागज़ पर तैरते हुए दिखते हैं। मैं इन्हीं तैरते हुए शब्दों की नौका पर अपने कदम रखकर आगे बढ़ने का प्रयास करता रहता हूँ।&rdquo;</p>
+      <details>
+        <summary>Read the English (AI-assisted translation)</summary>
+        <p>In 2015, I attended a writing workshop led by Neha Didi. It integrated writing into my existence as if it were an inner consciousness within my body. There were no restrictions — write whatever comes to your heart. Not for a single moment did I feel that I couldn't write, and that same confidence remains alive within me today. Even now, my anger, my desires, and my turbulent emotions appear floating across a blank sheet of paper, and I keep striving to move forward, placing my steps upon the boat of these floating words.</p>
+      </details>
+      <p class="who"><b>Vikram</b><small>Primary school teacher · rural Uttar Pradesh · originally spoken in Hindi</small></p>
+    </div>
+    <div class="review">
+      <p><strong style="color:var(--gold-2); font-weight:500;">A journey of learning, unlearning and trusting myself.</strong> My journey with writing began in 2015, when I joined a workshop with Neha Chaturvedi. I came with a simple intention — to learn academic writing — but it transformed into something much deeper. It taught me not just how to write, but how to think, how to listen to my inner voice, and how to understand my own needs and experiences. Over the years, writing has become a daily practice, and I now practice this art with the young people in my team. One thing I hear from them again and again is: <em>&ldquo;Likhna khud ko samajhne jaisa hai&rdquo;</em> — writing feels like understanding yourself. The workshop gave me something far more valuable than the ability to write: it gave me trust in my own abilities and inner voice, and that trust continues to guide me.</p>
+      <details>
+        <summary>Read the original Hindi (Tanuj's own translation above)</summary>
+        <p class="deva">आज से लगभग 10 साल पहले मैं नेहा दीदी की लेखन कार्यशाला में सिर्फ कुछ शब्दों का घुमाव-फिराव, उपमा, अलंकार आदि लिखना सीखने के उद्देश्य से आया था। लेकिन इस कार्यशाला में मुझे लेखन से कहीं ज्यादा मिला। मैंने सीखा कि लेखन एक कला है, खुद को समझने का एक ज़रिया है। यह मेरे लिए learning के साथ-साथ unlearning की भी यात्रा रही। एक समय था जब मैं लोगों के सामने बोलने से डरता था, लेकिन धीरे-धीरे मैंने उस डर का सामना किया और राष्ट्रीय स्तर की वाद-विवाद प्रतियोगिता भी जीती। मैंने अपने सफर की शुरुआत एक Call Centre में काम करने से की थी और आज मैं Project Potential में Youth Vertical को लीड कर रहा हूँ। मेरे लिए इस कार्यशाला की सीख आज भी बहुत सरल है—एक कॉपी और कलम लेकर बैठना और लिखना। जो मन में आ रहा है, उसे लिखना, उसे सुनना और खुद पर भरोसा करना।</p>
+      </details>
+      <p class="who"><b>Tanuj</b><small>Leads the Youth Vertical, Project Potential · 7 years with rural youth</small></p>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="p-faq" role="dialog" aria-modal="true" aria-label="Questions">
+  <div class="scrim" data-close></div>
+  <div class="body faq">
+    <button class="sheet-close" data-close aria-label="Close">&times;</button>
+    <h2 class="sheet-title">questions</h2>
+    <details><summary>When does it run, and at what time?</summary><p>Every day from 5 to 25 January 2027. Each group session is one hour, online. We agree on the time together at our first meeting.</p></details>
+    <details><summary>What does the fee include?</summary><p>₹25,000 covers the full programme: 21 group sessions and two individual sessions of up to 80 minutes each.</p></details>
+    <details><summary>Do I need to be a writer already?</summary><p>No. You may be writing for the first time, returning after a pause or looking again at years of notes, images and unfinished work. You’re welcome to bring a project or simply begin with the day’s prompt.</p></details>
+    <details><summary>Which languages?</summary><p>Instruction is in English and Hindi. You can write in any language. Detailed feedback is available in English and Hindi.</p></details>
+    <details><summary>Who can join?</summary><p>Anyone aged 14 and up. The group is limited to seven participants.</p></details>
+    <details><summary>How do I register?</summary><p>Fill in the <a href="#p-register" data-open="p-register">registration form</a> and complete payment to confirm your place.</p></details>
+    <p class="form-note" style="margin-top:18px">Another question? <a href="#p-contact" data-open="p-contact">Write to Neha</a>.</p>
+  </div>
+</div>
+
+<div class="panel" id="p-past" role="dialog" aria-modal="true" aria-label="Past editions">
+  <div class="scrim" data-close></div>
+  <div class="body past">
+    <button class="sheet-close" data-close aria-label="Close">&times;</button>
+    <h2 class="sheet-title">past editions</h2>
+    <p class="mono">September 2026 · 21 days · online</p>
+    <img src="WritingWorkshop-NehaChaturvedi-Sep2026.png" alt="Poster for the September 2026 writing workshop with Neha Chaturvedi" loading="lazy" />
+  </div>
+</div>
+
+<div class="panel" id="p-register" role="dialog" aria-modal="true" aria-label="Register">
+  <div class="scrim" data-close></div>
+  <div class="body">
+    <button class="sheet-close" data-close aria-label="Close">&times;</button>
+    <h2 class="sheet-title">register</h2>
+    <p>Building a Container runs online from 5 to 25 January 2027. Fill in your details and complete payment to confirm your place. The group is limited to seven participants, so it stays intimate. Your details help Neha prepare for the group and reach you with session links. We never share your information.</p>
+    <form id="registerForm" novalidate>
+      <div class="field"><label for="name">Full name <span class="req">*</span></label><input id="name" name="name" type="text" autocomplete="name" required /></div>
+      <div class="row2">
+        <div class="field"><label for="email">Email <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+        <div class="field"><label for="phone">Phone / WhatsApp <span class="req">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" required /></div>
+      </div>
+      <div class="field"><label for="workshop">Which workshop <span class="req">*</span></label>
+        <select id="workshop" name="workshop" required>
+          <option value="" disabled selected>Select a workshop…</option>
+          <option value="21-day-online-group">Building a Container · 21 days online · 5–25 Jan 2027 (₹25,000)</option>
+          <option value="3-hour-ground">3 Hours · Ground (notify me)</option>
+          <option value="6-week-individual">6 Weeks · Individual (notify me)</option>
+          <option value="other-updates">Other workshops — keep me updated</option>
+        </select>
+      </div>
+      <div class="field"><label for="stage">Where are you in your writing?</label>
+        <select id="stage" name="stage">
+          <option value="" disabled selected>Choose what fits best…</option>
+          <option value="first-time">First time at writing</option>
+          <option value="facing-a-block">Facing a block</option>
+          <option value="need-regularity">Need support with regularity</option>
+          <option value="refine-existing">Unlock / refine a theme or existing work</option>
+        </select>
+      </div>
+      <div class="field"><label for="message">Anything you'd like Neha to know? (optional)</label><textarea id="message" name="message" placeholder="A theme you're drawn to, a question, a hope for this practice…"></textarea></div>
+      <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+      <button type="submit" class="btn" id="submitBtn">Register &amp; proceed to payment</button>
+      <p class="form-note center">By registering you'll receive confirmation and payment details by email/WhatsApp.</p>
+    </form>
+  </div>
+</div>
+
+<div class="panel" id="p-contact" role="dialog" aria-modal="true" aria-label="Keep in touch">
+  <div class="scrim" data-close></div>
+  <div class="body">
+    <button class="sheet-close" data-close aria-label="Close">&times;</button>
+    <h2 class="sheet-title">keep in touch</h2>
+    <p class="contact-line">Questions, or want to be told when the next cohort opens? Leave a note below — it comes straight to Neha.</p>
+    <form id="contactForm" novalidate>
+      <div class="row2">
+        <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" type="text" autocomplete="name" /></div>
+        <div class="field"><label for="c-email">Email <span class="req">*</span></label><input id="c-email" name="email" type="email" autocomplete="email" required /></div>
+      </div>
+      <div class="field"><label for="c-message">Your message / question (optional)</label><textarea id="c-message" name="message" placeholder="Anything you'd like to ask…"></textarea></div>
+      <fieldset class="checks">
+        <legend>Keep me updated about</legend>
+        <label class="chk"><input type="checkbox" name="interest" value="Next 21-day cohort" /> The next 21-day cohort opening for registration</label>
+        <label class="chk"><input type="checkbox" name="interest" value="3 Hours · Ground" /> 3 Hours · Ground</label>
+        <label class="chk"><input type="checkbox" name="interest" value="6 Weeks · Individual" /> 6 Weeks · Individual</label>
+        <label class="chk"><input type="checkbox" name="interest" value="Reading" /> Reading</label>
+        <label class="chk"><input type="checkbox" name="interest" value="Critical Thinking" /> Critical Thinking</label>
+        <label class="chk"><input type="checkbox" name="interest" value="Poetry" /> Poetry</label>
+        <label class="chk"><input type="checkbox" name="interest" value="Creative Process" /> Creative Process</label>
+        <label class="chk"><input type="checkbox" name="interest" value="Writing in Residence" /> Writing in Residence</label>
+      </fieldset>
+      <div class="form-status" id="contactStatus" role="status" aria-live="polite"></div>
+      <button type="submit" class="btn" id="contactBtn">Send</button>
+    </form>
+  </div>
+</div>
+
+<script>
+
+  /* ---------- open / close panels, with deep links (#p-register) and browser back ---------- */
+  var openHead = null, lastFocus = null;
+  function panelIds() { return [].map.call(document.querySelectorAll('.panel'), function (p) { return p.id; }); }
+  function closeAll() {
+    document.querySelectorAll('.panel.open').forEach(function (p) { p.classList.remove('open'); });
+    document.querySelectorAll('.head[aria-expanded="true"]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    document.body.style.overflow = '';
+  }
+  function show(id) {
+    var panel = document.getElementById(id); if (!panel) return;
+    closeAll();
+    panel.classList.add('open'); document.body.style.overflow = 'hidden';
+    var btn = document.querySelector('.head[aria-controls="' + id + '"]');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    var body = panel.querySelector('.body'); if (body) body.scrollTop = 0;
+    var c = panel.querySelector('.sheet-close'); if (c) c.focus();
+  }
+  function openPanel(id) {
+    if (!document.querySelector('.panel.open')) lastFocus = document.activeElement;
+    if (location.hash !== '#' + id) history.pushState({ panel: id }, '', '#' + id);
+    show(id);
+  }
+  function closePanel() {
+    if (history.state && history.state.panel) { history.back(); return; }
+    closeAll(); history.replaceState(null, '', location.pathname + location.search);
+    if (lastFocus) lastFocus.focus();
+  }
+  window.addEventListener('popstate', function () {
+    var id = location.hash.slice(1);
+    if (panelIds().indexOf(id) > -1) show(id); else { closeAll(); if (lastFocus) lastFocus.focus(); }
+  });
+  document.querySelectorAll('.head').forEach(function (btn) {
+    btn.addEventListener('click', function () { openPanel(btn.getAttribute('aria-controls')); });
+  });
+  document.querySelectorAll('[data-close]').forEach(function (el) { el.addEventListener('click', closePanel); });
+  document.querySelectorAll('[data-open]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); openPanel(a.getAttribute('data-open')); });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.panel.open')) closePanel(); });
+  (function () { var id = location.hash.slice(1); if (panelIds().indexOf(id) > -1) { lastFocus = document.querySelector('.head[aria-controls="' + id + '"]'); show(id); } })();
+
+  /* ---------- the sky: a watercolour page, the coral hand, glass bubbles ----------
+     Drawn on one canvas behind the page.
+     - The page is a turquoise watercolour wash; where bubbles pass they leave a faint coral bloom that slowly dries away.
+     - The hand is Neha's traced hand, its writing in coral. It breathes in and out; inside a bubble it is magnified, like reading through a lens.
+     - Bubbles drift, squash where they touch, now and then burst at an edge, and burst when tapped or clicked. A new one grows elsewhere.
+     - With reduced motion everything is drawn once and stays still. */
+  (function () {
+    var cv = document.getElementById('sky'); if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext('2d');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mq = window.matchMedia('(max-width: 820px)');
+    var CORAL = '#e07a68';
+    var TEAL = '#1d5a54';
+    var W = 0, H = 0, dpr = 1, hand = null, handT = null, handImg = new Image();
+    var bubbles = [], drops = [], pointer = null, pointerUntil = 0, last = 0, t0 = performance.now();
+
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    /* watercolour paper, painted once per size */
+    // the page: a turquoise watercolour wash on textured paper (a painted image), drawn to cover the screen
+    var paperImg = new Image(), blooms = [], spreads = [];
+    paperImg.onload = function () { if (still) frame(performance.now()); };
+    paperImg.src = 'paper-wash.webp';
+    ['bloom0.png', 'bloom1.png', 'bloom2.png'].forEach(function (f) { var im = new Image(); im.src = f; blooms.push(im); });
+    function paintPaper() {
+      spreads = [];
+    }
+    function drawPaper() {
+      ctx.fillStyle = '#d9efea'; ctx.fillRect(0, 0, W, H);
+      if (!paperImg.complete || !paperImg.naturalWidth) return;
+      var iw = paperImg.naturalWidth, ih = paperImg.naturalHeight, sc = Math.max(W / iw, H / ih), w = iw * sc, h = ih * sc;
+      ctx.drawImage(paperImg, (W - w) * (mq.matches ? 0.75 : 0.5), (H - h) / 2, w, h);
+    }
+    // coral washes: each one is dropped where a bubble is, then spreads outward like wet-on-wet colour,
+    // drifts along with the bubble that made it, and slowly dries away
+    function dropWash(b) { if (spreads.length >= 9) spreads.shift(); spreads.push({ x: b.x, y: b.y, vx: b.vx * 0.6, vy: b.vy * 0.6, r0: Math.max(40, b.rr * 1.2), age: 0, life: rnd(6, 9), im: (Math.random() * 3) | 0, rot: rnd(0, 6.28) }); }
+    function drawSpreads(dt) {
+      for (var i = spreads.length - 1; i >= 0; i--) {
+        var w = spreads[i]; w.age += dt; if (w.age > w.life) { spreads.splice(i, 1); continue; }
+        w.x += w.vx * dt; w.y += w.vy * dt; w.vx *= Math.pow(0.6, dt); w.vy *= Math.pow(0.6, dt);
+        var p = w.age / w.life, r = w.r0 * (1 + 2.6 * (1 - Math.pow(1 - p, 2.2)));      // fast at first, then slower, like water finding its edge
+        var a = (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8) * 0.16;                       // comes up, then dries away
+        var im = blooms[w.im]; if (!im.complete || !im.naturalWidth) continue;
+        ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = a; ctx.translate(w.x, w.y); ctx.rotate(w.rot + w.age * 0.03);
+        ctx.drawImage(im, -r, -r, r * 2, r * 2); ctx.restore();
+      }
+    }
+
+    /* the hand, inked in coral */
+    function ink(col) {
+      var c = document.createElement('canvas'); c.width = handImg.naturalWidth; c.height = handImg.naturalHeight;
+      var x = c.getContext('2d'); x.drawImage(handImg, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+      return c;
+    }
+    function inkHand() { hand = ink(CORAL); handT = ink(TEAL); }
+    function handBox() {
+      var ar = hand ? hand.width / hand.height : 0.8, bx, by, bw, bh, rot;
+      if (mq.matches) {
+        var r = document.querySelector('.handspace').getBoundingClientRect();
+        bx = r.left + r.width * 0.04; by = r.top; bw = r.width * 0.92; bh = Math.min(r.width * 1.12, 600); rot = 4;
+      } else { bx = W * 0.61; by = H * 0.03; bw = W * 0.4; bh = H * 0.82; rot = 5; }
+      var w = bw, h = w / ar; if (h > bh) { h = bh; w = h * ar; }
+      return { x: bx + (bw - w) / 2, y: by + (bh - h) / 2, w: w, h: h, rot: rot * Math.PI / 180 };
+    }
+    function drawHand(c, b, alpha, img) {
+      img = img || hand; if (!img) return;
+      c.save(); c.globalAlpha = alpha;
+      c.translate(b.x + b.w / 2, b.y + b.h / 2); c.rotate(b.rot); c.drawImage(img, -b.w / 2, -b.h / 2, b.w, b.h);
+      c.restore();
+    }
+
+    /* bubbles */
+    var kinds = [1, 1, 0.55, 0.3, 0.18, 0.12];  // two large, one middling, three small
+    function size(k) { var base = mq.matches ? 0.15 * W : 0.11 * Math.min(W, H); return Math.max(9, base * (k == null ? 1 : k) * rnd(0.85, 1.15)); }
+    function spawn(grow, k) {
+      var r = size(k), sp = mq.matches ? 16 : 24, a = rnd(0, Math.PI * 2);
+      var x = mq.matches ? rnd(r, W - r) : rnd(W * 0.35, W - r), y = rnd(r, H - r);
+      return { k: k, x: x, y: y, r: r, rr: grow ? 2 : r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, sq: 0, sa: 0, age: 0, dead: 0, phase: rnd(0, 6) };
+    }
+    function burst(b) {
+      for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2 + rnd(-0.2, 0.2), s = rnd(40, 110);
+        drops.push({ x: b.x + Math.cos(a) * b.rr, y: b.y + Math.sin(a) * b.rr, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, r: rnd(1.5, 4) }); }
+      b.dead = rnd(1.4, 3);
+    }
+    function drawBubble(b, t, hb) {
+      var r = b.rr, wob = 1 + 0.025 * Math.sin(t * 1.7 + b.phase);
+      var rx = r * (1 - b.sq * 0.55) * wob, ry = r * (1 + b.sq * 0.3) / wob;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.sa);
+      // the lens: the hand's writing, magnified and fully inked inside the bubble
+      ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+      ctx.rotate(-b.sa); ctx.translate(-b.x, -b.y);
+      ctx.translate(b.x, b.y); ctx.scale(1.22, 1.22); ctx.translate(-b.x, -b.y);
+      drawHand(ctx, hb, 1);
+      ctx.restore();
+      // glass: clear centre, darker rim, a white rim line and two highlights
+      var g = ctx.createRadialGradient(-rx * 0.3, -ry * 0.35, r * 0.05, 0, 0, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.32)'); g.addColorStop(0.35, 'rgba(255,255,255,0.06)');
+      g.addColorStop(0.8, 'rgba(0,0,0,0.04)'); g.addColorStop(0.97, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0.3)');
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.stroke();
+      ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(20,30,30,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.5, rx - 2), Math.max(0.5, ry - 2), 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.ellipse(-rx * 0.42, -ry * 0.45, r * 0.11, r * 0.06, -0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(rx * 0.45, ry * 0.5, r * 0.035, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function resize() {
+      W = window.innerWidth; H = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      paintPaper();
+      var ks = mq.matches ? [1, 0.55, 0.3, 0.18, 0.12] : kinds; bubbles = []; for (var i = 0; i < ks.length; i++) bubbles.push(spawn(false, ks[i]));
+      if (still) frame(performance.now());
+    }
+
+    function step(dt, t) {
+      var i, j, b, c;
+      for (i = 0; i < bubbles.length; i++) {
+        b = bubbles[i];
+        if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) bubbles[i] = spawn(true, b.k); continue; }
+        b.age += dt; if (b.rr < b.r) b.rr = Math.min(b.r, b.rr + b.r * dt * 0.8);
+        // a slow wander, and a gentle pull towards the pointer while it moves
+        b.vx += Math.sin(t * 0.3 + b.phase) * 4 * dt; b.vy += Math.cos(t * 0.23 + b.phase) * 4 * dt;
+        // the bubble nearest the pointer follows it, letting coral wash out along the way
+        if (pointer && performance.now() < pointerUntil && b === leader) {
+          b.x += (pointer[0] - b.x) * Math.min(1, dt * 2.2); b.y += (pointer[1] - b.y) * Math.min(1, dt * 2.2); b.vx *= 0.9; b.vy *= 0.9;
+          b.trail = (b.trail || 0) - dt; if (b.trail <= 0) { dropWash(b); b.trail = 0.45; }
+        }
+        // on wide screens they drift back towards the hand, leaving the title and questions mostly clear
+        if (!mq.matches && b.x < W * 0.42) b.vx += 18 * dt;
+        var sp = Math.hypot(b.vx, b.vy), max = (mq.matches ? 30 : 46) * (b.k < 0.4 ? 1.5 : 1); if (sp > max) { b.vx *= max / sp; b.vy *= max / sp; }
+        b.x += b.vx * dt; b.y += b.vy * dt; b.sq *= Math.pow(0.04, dt);
+        // edges: bounce, and now and then burst
+        var hit = false;
+        if (b.x - b.rr < 0) { b.x = b.rr; b.vx = Math.abs(b.vx); hit = true; }
+        if (b.x + b.rr > W) { b.x = W - b.rr; b.vx = -Math.abs(b.vx); hit = true; }
+        if (b.y - b.rr < 0) { b.y = b.rr; b.vy = Math.abs(b.vy); hit = true; }
+        if (b.y + b.rr > H) { b.y = H - b.rr; b.vy = -Math.abs(b.vy); hit = true; }
+        if (hit && b.age > 5 && b !== leader && Math.random() < 0.3) burst(b);
+      }
+      // meeting: push apart and squash along the line between them
+      for (i = 0; i < bubbles.length; i++) for (j = i + 1; j < bubbles.length; j++) {
+        b = bubbles[i]; c = bubbles[j]; if (b.dead > 0 || c.dead > 0) continue;
+        var dx2 = c.x - b.x, dy2 = c.y - b.y, dist = Math.hypot(dx2, dy2) || 1, ov = b.rr + c.rr - dist;
+        if (ov > 0) {
+          var nx = dx2 / dist, ny = dy2 / dist, push = ov * 0.08;
+          b.x -= nx * push; b.y -= ny * push; c.x += nx * push; c.y += ny * push;
+          b.vx -= nx * 6 * dt * 10; b.vy -= ny * 6 * dt * 10; c.vx += nx * 6 * dt * 10; c.vy += ny * 6 * dt * 10;
+          var s = Math.min(0.3, ov / Math.min(b.rr, c.rr) * 0.5), ang = Math.atan2(ny, nx);
+          if (s > b.sq) { b.sq = s; b.sa = ang; } if (s > c.sq) { c.sq = s; c.sa = ang; }
+        }
+      }
+      for (i = drops.length - 1; i >= 0; i--) { var p = drops[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.life -= dt * 1.1; if (p.life <= 0) drops.splice(i, 1); }
+      // every so often a larger bubble lets a coral wash bleed out from where it is
+      for (i = 0; i < bubbles.length; i++) { b = bubbles[i]; if (b.dead > 0) continue;
+        b.wt = (b.wt || rnd(0, 1.5)) - dt; if (b.wt <= 0 && b.k >= 0.3) { dropWash(b); b.wt = rnd(1.6, 2.6); } }
+    }
+
+    /* the title is deep teal; wherever a bubble passes over it, it turns coral */
+    var title = document.querySelector('h1'), glow = null;
+    if (title) { glow = title.cloneNode(true); glow.className = 'glow'; glow.setAttribute('aria-hidden', 'true'); title.parentNode.insertBefore(glow, title.nextSibling); }
+    function tintTitle() {
+      if (!glow) return;
+      var r = title.getBoundingClientRect(); glow.style.top = title.offsetTop + 'px'; glow.style.left = title.offsetLeft + 'px'; glow.style.width = title.offsetWidth + 'px';
+      var m = [];
+      for (var i = 0; i < bubbles.length; i++) { var bb = bubbles[i]; if (bb.dead > 0) continue;
+        m.push('radial-gradient(circle ' + bb.rr.toFixed(1) + 'px at ' + (bb.x - r.left).toFixed(1) + 'px ' + (bb.y - r.top).toFixed(1) + 'px, #000 92%, transparent 100%)'); }
+      var v = m.length ? m.join(',') : 'linear-gradient(transparent, transparent)';
+      glow.style.webkitMaskImage = v; glow.style.maskImage = v;
+    }
+
+    function frame(now) {
+      var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; var t = (now - t0) / 1000;
+      if (!still) step(dt, t);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawPaper(); drawSpreads(still ? 0 : dt);
+      var hb = handBox();
+      drawHand(ctx, hb, still ? 0.6 : 0.42 + 0.26 * Math.sin(t * 0.55), handT);
+      tintTitle();
+      for (var i = 0; i < bubbles.length; i++) if (!(bubbles[i].dead > 0)) drawBubble(bubbles[i], t, hb);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      for (var k = 0; k < drops.length; k++) { var p = drops[k]; ctx.globalAlpha = Math.max(0, p.life); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      if (!still && !document.hidden) requestAnimationFrame(frame);
+    }
+
+    var leader = null;
+    function nearAttract(x, y) {
+      pointer = [x, y]; pointerUntil = performance.now() + 2500;
+      if (!leader || leader.dead > 0) { var best = 1e9; leader = null;
+        for (var i = 0; i < bubbles.length; i++) { var bb = bubbles[i]; if (bb.dead > 0 || bb.k < 0.5) continue; var d = Math.hypot(bb.x - x, bb.y - y); if (d < best) { best = d; leader = bb; } } }
+    }
+    window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') nearAttract(e.clientX, e.clientY); });
+    window.addEventListener('pointerdown', function (e) {
+      if (e.target.closest && e.target.closest('button, a, input, select, textarea, label, .panel')) return;
+      for (var i = 0; i < bubbles.length; i++) { var b = bubbles[i]; if (!(b.dead > 0) && Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.rr) { if (!still) burst(b); return; } }
+      nearAttract(e.clientX, e.clientY);
+    });
+    document.querySelectorAll('.head').forEach(function (h) {
+      h.addEventListener('focus', function () { var r = h.getBoundingClientRect(); nearAttract(r.left + r.width / 2, r.top + r.height / 2); });
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !still) { last = 0; requestAnimationFrame(frame); } });
+    if (still) window.addEventListener('scroll', function () { frame(performance.now()); }, { passive: true });
+    // phones resize as the address bar slides; only repaint for real changes
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (window.innerWidth === W && Math.abs(window.innerHeight - H) < 160) return; resize(); }, 200); });
+
+    handImg.onload = function () { inkHand(); if (still) frame(performance.now()); };
+    handImg.src = 'hand-ink.webp';
+    resize();
+    if (!still) requestAnimationFrame(frame);
+  })();
+
+  /* ---------- registration (see SETUP.md) ---------- */
+  var FORM_ENDPOINT = "https://formspree.io/f/xzebvvzq";
+  var CRM_MODE      = "formspree";
+  var PAYMENT_URL   = "https://rzp.io/rzp/wZdBKsmz";
+  var CONTACT_EMAIL = "nehachaturvediworkshops@gmail.com";
+
+  var form   = document.getElementById('registerForm');
+  var status = document.getElementById('formStatus');
+  var btn    = document.getElementById('submitBtn');
+  function setStatus(msg, kind) { status.textContent = msg; status.className = 'form-status ' + kind; }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var data = Object.fromEntries(new FormData(form).entries());
+    if (!data.name || !data.email || !data.phone || !data.workshop) { setStatus('Please fill in your name, email, phone and choose a workshop.', 'err'); return; }
+    data.submittedAt = new Date().toISOString();
+    data.source = 'writing-workshop-page';
+    var isPaid = data.workshop === '21-day-online-group';
+    btn.disabled = true; var original = btn.textContent; btn.textContent = 'Sending…';
+    try {
+      if (FORM_ENDPOINT && CRM_MODE === 'formspree') {
+        var res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error('bad response');
+        onSaved(isPaid, data);
+      } else if (FORM_ENDPOINT && CRM_MODE === 'google') {
+        await fetch(FORM_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
+        onSaved(isPaid, data);
+      } else {
+        var subject = encodeURIComponent('Workshop registration — ' + data.workshop);
+        var body = encodeURIComponent('Name: ' + data.name + '\nEmail: ' + data.email + '\nPhone/WhatsApp: ' + data.phone + '\nWorkshop: ' + data.workshop + '\nStage: ' + (data.stage || '\u2014') + '\nMessage: ' + (data.message || '\u2014'));
+        window.location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + subject + '&body=' + body;
+        setStatus('Opening your email app to send Neha your registration. If nothing happens, email ' + CONTACT_EMAIL + '.', 'ok');
+      }
+    } catch (err) { setStatus('Something went wrong — please try again in a moment.', 'err'); }
+    finally { btn.disabled = false; btn.textContent = original; }
+  });
+
+  function onSaved(isPaid, data) {
+    var first = data.name.split(' ')[0];
+    if (isPaid && PAYMENT_URL) { setStatus('Thank you, ' + first + '! Your details are in. Taking you to secure payment…', 'ok'); form.reset(); setTimeout(function () { window.location.href = PAYMENT_URL; }, 1400); }
+    else if (isPaid && !PAYMENT_URL) { setStatus('Thank you, ' + first + '! Your registration is in — Neha will email you the payment details shortly.', 'ok'); form.reset(); }
+    else { setStatus('Thank you, ' + first + '! You\u2019re on the list — we\u2019ll be in touch when this opens.', 'ok'); form.reset(); }
+  }
+
+  /* ---------- contact / updates ---------- */
+  (function () {
+    var cform = document.getElementById('contactForm');
+    if (!cform) return;
+    var cstatus = document.getElementById('contactStatus');
+    var cbtn = document.getElementById('contactBtn');
+    function cset(msg, kind) { cstatus.textContent = msg; cstatus.className = 'form-status ' + kind; }
+    cform.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var fd = new FormData(cform);
+      var data = { name: fd.get('name') || '', email: fd.get('email') || '', message: fd.get('message') || '' };
+      data.interests = fd.getAll('interest').join(', ');
+      if (!data.email) { cset('Please add your email so Neha can reach you.', 'err'); return; }
+      data.submittedAt = new Date().toISOString(); data.source = 'contact-and-updates';
+      cbtn.disabled = true; var orig = cbtn.textContent; cbtn.textContent = 'Sending…';
+      try {
+        if (FORM_ENDPOINT && CRM_MODE === 'formspree') {
+          var res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) });
+          if (!res.ok) throw new Error('bad response');
+          cset('Thank you — your note is in. Neha will be in touch.', 'ok'); cform.reset();
+        } else if (FORM_ENDPOINT && CRM_MODE === 'google') {
+          await fetch(FORM_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
+          cset('Thank you — your note is in. Neha will be in touch.', 'ok'); cform.reset();
+        } else {
+          var subject = encodeURIComponent('Workshop enquiry / updates');
+          var body = encodeURIComponent('Name: ' + data.name + '\nEmail: ' + data.email + '\nMessage: ' + (data.message || '\u2014') + '\nInterested in: ' + (data.interests || '\u2014'));
+          window.location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + subject + '&body=' + body;
+          cset('Opening your email app. If nothing happens, write to ' + CONTACT_EMAIL + '.', 'ok');
+        }
+      } catch (err) { cset('Something went wrong — please try again in a moment.', 'err'); }
+      finally { cbtn.disabled = false; cbtn.textContent = orig; }
+    });
+  })();
+  
+</script>
+</body>
+</html>

@@ -88,39 +88,39 @@ const PRODUCTS=[
   poem:"Mid pleasures and palaces though we may roam,\nbe it ever so humble, there’s no place like home", by:"John Howard Payne" },
 
 // New for 2027 (added 30 Dec 2026 on the preview branch; cut-outs from the product stickers, no In use photos yet)
-{ name:"Gharonda", about:"Beaded canal house with a gabled roof, pearl-white walls, black windows, copper-gold outline", price:1200, photo:"",
+{ name:"Gharonda", about:"Beaded canal house with a gabled roof, pearl-white walls, black windows, copper-gold outline", price:1200, photo:"u-gharonda.jpg",
   poem:"उग रहा है दर-ओ-दीवार से सब्ज़ा ‘ग़ालिब’\nहम बयाबाँ में हैं और घर में बहार आई है", tr:"Grass springs from the door and walls, Ghalib: we are out in the wilderness, and spring has come home.", by:"Ghalib" },
 
-{ name:"Deodar", about:"Christmas tree in red velvet with gold zari scrolls, pearls and a green bullion pot", price:1200, photo:"",
+{ name:"Deodar", about:"Christmas tree in red velvet with gold zari scrolls, pearls and a green bullion pot", price:1200, photo:"u-deodar.jpg",
   poem:"I heard the bells on Christmas Day\ntheir old, familiar carols play.", by:"Henry Wadsworth Longfellow" },
 
-{ name:"Nazar", about:"Round evil eye in blue, white and aqua sequins, green stone centre, silver edge", price:750, photo:"",
+{ name:"Nazar", about:"Round evil eye in blue, white and aqua sequins, green stone centre, silver edge", price:750, photo:"u-nazar.jpg",
   poem:"बुरा जो देखन मैं चला,\nबुरा न मिलिया कोय।\nजो दिल खोजा आपना,\nमुझसा बुरा न कोय॥", tr:"I went looking for the wicked and found no one; when I searched my own heart, none was worse than me.", by:"Kabir" },
 
-{ name:"Lehar", about:"Seahorse in pearls and silver beads with pink sequins", price:900, photo:"",
+{ name:"Lehar", about:"Seahorse in pearls and silver beads with pink sequins", price:900, photo:"u-lehar.jpg",
   poem:"Break, break, break,\non thy cold gray stones, O Sea!", by:"Alfred, Lord Tennyson" },
 
-{ name:"Topiwala", about:"Dachshund in black velvet wearing a red sequin Santa hat, gold zari outline", price:900, photo:"",
+{ name:"Topiwala", about:"Dachshund in black velvet wearing a red sequin Santa hat, gold zari outline", price:900, photo:"u-topiwala.jpg",
   poem:"We wish you a merry Christmas\nand a happy New Year.", by:"Traditional Carol" },
 
-{ name:"Jaam", about:"Wine glass in silver bugle beads, filled with red sequins", price:900, photo:"",
+{ name:"Jaam", about:"Wine glass in silver bugle beads, filled with red sequins", price:900, photo:"u-jaam.jpg",
   poem:"‘ग़ालिब’ छुटी शराब पर\nअब भी कभी कभी\nपीता हूँ रोज़-ए-अब्र ओ\nशब-ए-माहताब में", tr:"Ghalib, I have given up wine, yet now and then I drink, on a cloudy day or a moonlit night.", by:"Ghalib" },
 
-{ name:"Chetak", about:"Rocking horse in sequins and beads with red and green stones and a jewelled saddle", price:1500, photo:"",
+{ name:"Chetak", about:"Rocking horse in sequins and beads with red and green stones and a jewelled saddle", price:1500, photo:"u-chetak.jpg",
   poem:"Whenever the moon and stars are set,\nwhenever the wind is high,\nall night long in the dark and wet,\na man goes riding by.", by:"Robert Louis Stevenson" },
 
-{ name:"Shab", about:"Black beaded pouch with a silver snake chain", price:1600, photo:"",
+{ name:"Shab", about:"Black beaded pouch with a silver snake chain", price:1600, photo:"u-shab.jpg",
   poem:"शाम से कुछ बुझा सा\nरहता हूँ\nदिल हुआ है\nचराग़ मुफ़लिस का", tr:"Since evening I have stayed half-dimmed: my heart, a poor man’s lamp.", by:"Mir Taqi Mir" },
 
-{ name:"Mehrab", about:"White beaded pouch, arches within arches, snake chain", price:1600, photo:"",
+{ name:"Mehrab", about:"White beaded pouch, arches within arches, snake chain", price:1600, photo:"u-mehrab.jpg",
   poem:"दिल ही तो है न संग-ओ-ख़िश्त,\nदर्द से भर न आए क्यूँ\nरोएँगे हम हज़ार बार,\nकोई हमें सताए क्यूँ", tr:"It is a heart, after all, not stone and brick: why should it not fill with pain?", by:"Ghalib" },
 
-{ name:"Dhoop-Chhaon", about:"Ivory beaded pouch speckled in gold, chain handle", price:1600, photo:"",
+{ name:"Dhoop-Chhaon", about:"Ivory beaded pouch speckled in gold, chain handle", price:1600, photo:"u-dhoop-chhaon.jpg",
   poem:"धूप में निकलो\nघटाओं में नहा कर देखो\nज़िंदगी क्या है\nकिताबों को हटा कर देखो", tr:"Step out into the sun, bathe in the clouds; put the books away and see what life is.", by:"Nida Fazli" },
 
-{ name:"Mehfil", about:"Black envelope clutch, gold beadwork, pink thread flowers and crystals", price:4500, photo:"",
+{ name:"Mehfil", about:"Black envelope clutch, gold beadwork, pink thread flowers and crystals", price:4500, photo:"u-mehfil.jpg",
   poem:"सितारों से आगे\nजहाँ और भी हैं\nअभी इश्क़ के इम्तिहाँ\nऔर भी हैं", tr:"There are worlds beyond the stars; love has more trials yet to come.", by:"Iqbal" },
 
-{ name:"Basant", about:"Peach beaded clutch with magenta, orange and teal flowers", price:2500, photo:"",
+{ name:"Basant", about:"Peach beaded clutch with magenta, orange and teal flowers", price:2500, photo:"u-basant.jpg",
   poem:"And then my heart with pleasure fills,\nand dances with the daffodils.", by:"William Wordsworth" }
 ];

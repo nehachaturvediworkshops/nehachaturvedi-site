@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>studio OS website · clickable journey (placeholders)</title>
+<style>
+:root{--bg:#f4f1ea;--ink:#2b2118;--mute:#7a7066;--line:#cfc6b8;--box:#e7e1d6;--leaf:#5e7244;--leafink:#fff;--accent:#5e7244;--card:#fbf9f4}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1b18;--ink:#eee6d8;--mute:#a59b8e;--line:#4a443c;--box:#2c2924;--leaf:#4d5f38;--leafink:#f4f1ea;--accent:#9db57a;--card:#25221e}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+#app{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font-size:12px;color:var(--mute);border-bottom:1px dashed var(--line)}
+.bar b{font-weight:600;color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.screen{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;padding:4px;margin:0 auto}
+.brand{display:flex;flex-direction:column;align-items:center;gap:2px}
+.disc{width:56px;height:56px;display:block}
+.logos{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 12px;font-size:12px;color:var(--mute);border-bottom:1px dashed var(--line)}
+.logos button{padding:2px 8px;min-height:26px;font-size:12px}.logos button.on{background:var(--accent);color:var(--leafink);border-color:var(--accent)}
+@media (prefers-color-scheme:dark){.disc.ink{filter:invert(1)}}
+.hint{font-size:12px;color:var(--mute)}
+.leaf{position:relative;margin:6px auto;width:240px;height:330px;background:var(--leaf);border-radius:0 100% 0 100%;transform:rotate(-8deg)}
+.drop{position:absolute;transform:rotate(8deg);background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.drop[disabled]{opacity:.55;cursor:default}
+.line{text-align:center;font-style:italic;color:var(--mute);font-size:14px}
+h2{margin:0;font-size:20px;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button.on,.chip.on{background:var(--accent);color:var(--leafink);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.ph{text-align:center;padding:4px;height:96px;border:1px dashed var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);background:var(--box);cursor:pointer}
+.card .n{font-weight:600;font-size:14px}.card .p{font-size:13px;color:var(--mute)}
+.card button{border-radius:6px;font-size:13px;padding:4px 8px;min-height:30px}
+.story{background:var(--box);border-radius:8px;padding:12px;font-size:13px;color:var(--mute)}
+.story b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+.next{align-self:flex-end;border-radius:6px}
+.filters{display:flex;flex-direction:column;gap:6px}
+.frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.frow span{font-size:12px;color:var(--mute);width:70px}
+.chip{padding:3px 10px;min-height:28px;font-size:13px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:440px;border-radius:14px 14px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px}
+.room{border:1px dashed var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .3s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="bar"><span>Preview · placeholders</span><span>Taps since start: <b id="taps">0</b></span><button id="bagb" type="button">Bag · 0</button></div>
+ <div class="logos" id="logos"></div>
+ <div id="view" class="screen"></div>
+</div>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<p style="max-width:440px;margin:16px auto;padding:0 16px;font-size:12px;color:#7a7066">Journey map (whiteboard on claude.ai, private to the account): <a href="https://claude.ai/artifact/1HPWjBNwWYRhgyAfricZzN" style="color:inherit">studio OS website: user journey</a></p>
+<script>
+// Placeholder data: names and prices from the current Shams list; Sandman pieces are stand-ins.
+const P=[
+ {id:1,n:'Chinar',h:'Shams',k:'Ornaments',c:'Bada Din & Naya Saal',m:'',s:'Winter',p:870},
+ {id:2,n:'Hansa',h:'Shams',k:'Ornaments',c:'Bada Din & Naya Saal',m:'',s:'Winter',p:870},
+ {id:3,n:'Sitara',h:'Shams',k:'Ornaments',c:'Bada Din & Naya Saal',m:'',s:'Winter',p:870},
+ {id:4,n:'Chandi Dil',h:'Shams',k:'Ornaments',c:'Bada Din & Naya Saal',m:'',s:'Winter',p:870},
+ {id:5,n:'Dhoop-Chhaon',h:'Shams',k:'Bags',c:'',m:'',s:'Sadabahar',p:1600},
+ {id:6,n:'Basant',h:'Shams',k:'Bags',c:'',m:'',s:'Spring',p:2500},
+ {id:7,n:'Mehfil',h:'Shams',k:'Bags',c:'',m:'',s:'Sadabahar',p:4500},
+ {id:8,n:'Door bookmark',h:'Sandman',k:'Bookmarks',c:'',m:'The door',s:'Sadabahar',p:0},
+ {id:9,n:'Door diary',h:'Sandman',k:'Diaries',c:'',m:'The door',s:'Sadabahar',p:0},
+ {id:10,n:'Arch sticker',h:'Sandman',k:'Stickers',c:'',m:'The arch',s:'Sadabahar',p:0},
+ {id:11,n:'Arch bookmark',h:'Sandman',k:'Bookmarks',c:'',m:'The arch',s:'Sadabahar',p:0}
+];
+const HOUSES={Shams:{title:'Shams Zardozi, Agra',next:'Sandman'},Sandman:{title:'Sandman',next:'Shams'}};
+const ZONES=[['Divar',0],['Panjim area',200],['Within ~20 km',300],['Rest of North and South Goa',500]];
+const bag={};let taps=0,zone=-1,filt={},tab='All';
+const $=id=>document.getElementById(id),view=$('view');
+const rs=n=>n?'₹'+n.toLocaleString('en-IN'):'price to come';
+const el=(t,a={},...kids)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==='on')e.onclick=v;else if(k==='cls')e.className=v;else e.setAttribute(k,v)}for(const c of kids)e.append(c);return e};
+document.addEventListener('click',e=>{if(e.target.closest('button,.ph')){taps++;$('taps').textContent=taps}},true);
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),1400)}
+function bagCount(){const n=Object.values(bag).reduce((a,b)=>a+b,0);$('bagb').textContent='Bag · '+n}
+function add(p){bag[p.id]=(bag[p.id]||0)+1;bagCount();toast(p.n+' added')}
+function go(r){location.hash=r}
+function card(p,showHouse){return el('div',{cls:'card'},
+ el('div',{cls:'ph',role:'button',tabindex:'0',on:()=>showHouse?go('house/'+p.h+'/'+p.id):piece(p)},p.h==='Shams'?'door · tap to open (poem, In use)':'photo · tap for poem and In use'),
+ el('div',{cls:'n'},p.n+(showHouse?' · '+p.h:'')),el('div',{cls:'p'},rs(p.p)),
+ el('button',{type:'button',on:()=>add(p)},'Add to bag'))}
+function piece(p){const pn=$('panel');pn.replaceChildren(
+ el('div',{cls:'top'},el('h2',{},p.n),el('button',{type:'button',on:close},'×')),
+ el('div',{cls:'ph',style:'height:160px'},'In use photo'),
+ el('div',{cls:'story'},el('b',{},'Its poem'),'[the poem allocated to this piece, Devanagari and English]'),
+ el('div',{cls:'p'},rs(p.p)+' · '+p.h),
+ el('button',{type:'button',on:()=>{add(p);close()}},'Add to bag'));$('sheet').classList.add('on')}
+function close(){$('sheet').classList.remove('on')}
+$('sheet').onclick=e=>{if(e.target.id==='sheet')close()};
+$('bagb').onclick=()=>{let t=0;const rows=Object.entries(bag).map(([id,n])=>{const p=P.find(x=>x.id==id);t+=p.p*n;return el('div',{cls:'row'},el('span',{},n+' × '+p.n),el('span',{},rs(p.p*n)))});
+ const sel=el('select',{'aria-label':'Deliver to'},el('option',{value:'-1'},'Choose area…'),...ZONES.map((z,i)=>{const o=el('option',{value:i},z[0]);if(i===zone)o.selected=true;return o}));
+ sel.onchange=()=>{zone=+sel.value;$('bagb').onclick()};
+ const fee=zone<0?null:(t>=5000||zone===0)?0:Math.max(0,ZONES[zone][1]-(t>=2000?200:0));
+ $('panel').replaceChildren(el('div',{cls:'top'},el('h2',{},'Your bag'),el('button',{type:'button',on:close},'×')),
+  ...(rows.length?rows:[el('div',{cls:'hint'},'Nothing in the bag yet.')]),
+  el('div',{cls:'row'},el('span',{},'Deliver to'),sel),
+  el('div',{cls:'row'},el('span',{},'Delivery'),el('span',{},fee===null?'—':fee?rs(fee):'Free')),
+  el('div',{cls:'row'},el('b',{},'Total'),el('b',{},rs(t+(fee||0)))),
+  el('button',{type:'button',on:()=>toast('Razorpay opens here')},'Pay'));$('sheet').classList.add('on')};
+function leaf(){const d=(name,x,y,live)=>{const b=el('button',{cls:'drop',type:'button',style:`left:${x}px;top:${y}px`},name);if(live)b.onclick=()=>go('house/'+name);else b.disabled=true;return b};
+ view.replaceChildren(
+  el('div',{cls:'brand'},el('button',{cls:'logo',type:'button',on:()=>go('wander')},logoEl(),'studio OS'),el('span',{cls:'hint'},'tap the logo to wander')),
+  el('div',{cls:'leaf'},d('Shams',70,40,1),d('Sandman',110,120,1),d('ISOVI · Jan',40,200,0),d('Lyla · Jan',120,260,0)),
+  el('button',{type:'button',on:()=>go('browse')},'Browse all pieces'),
+  el('div',{cls:'line'},'We tell stories of people, places and things through art, craft and experiences.'))}
+function house(h){const H=HOUSES[h];let list=P.filter(p=>p.h===h);
+ const tabs=['All','By product','By motif','By season'];
+ const key={ 'By product':'k','By motif':'m','By season':'s'}[tab];
+ const head=[el('div',{cls:'top'},el('button',{type:'button',on:()=>go('')},'← leaf'),el('span',{cls:'hint'},h==='Shams'?'the doors = the product page':'house page')),el('h2',{},H.title),
+  ...(h==='Shams'?[el('button',{type:'button',on:()=>go('walk')},'Take the walk · gate, loom, two roads: the pieces or their story')]:[]),
+  el('div',{cls:'tabs'},...tabs.map(t=>{const b=el('button',{type:'button',on:()=>{tab=t;house(h)}},t);if(t===tab)b.className='on';return b}))];
+ const body=[];
+ if(key){const groups=[...new Set(list.map(p=>p[key]||'—'))];groups.forEach(g=>{body.push(el('div',{cls:'hint'},g));body.push(el('div',{cls:'grid'},...list.filter(p=>(p[key]||'—')===g).map(p=>card(p))))})}
+ else{const a=list.slice(0,2),b=list.slice(2);body.push(el('div',{cls:'grid'},...a.map(p=>card(p))));
+  body.push(el('div',{cls:'story'},el('b',{},'Their story'),'[a few lines and a photo, placed between the pieces]'));
+  if(b.length)body.push(el('div',{cls:'grid'},...b.map(p=>card(p))))}
+ view.replaceChildren(...head,...body,el('button',{cls:'next',type:'button',on:()=>{tab='All';go('house/'+H.next)}},'Next drop: '+H.next+' →'))}
+function browse(){const F=[['Season','s',['Spring','Summer','Monsoon','Winter','Sadabahar']],['Artist','h',['Shams','Sandman','ISOVI','Lyla']],['Collection','c',['Bada Din & Naya Saal']],['Product','k',['Ornaments','Bags','Boxes','Bookmarks','Diaries','Stickers']],['Motif','m',['The door','The arch']]];
+ const list=P.filter(p=>Object.entries(filt).every(([k,v])=>!v||p[k]===v));
+ view.replaceChildren(el('div',{cls:'top'},el('button',{type:'button',on:()=>go('')},'← leaf'),el('span',{cls:'hint'},'every house')),el('h2',{},'All pieces'),
+  el('div',{cls:'filters'},...F.map(([lab,k,opts])=>el('div',{cls:'frow'},el('span',{},lab),...opts.map(o=>{const b=el('button',{cls:'chip'+(filt[k]===o?' on':''),type:'button',on:()=>{filt[k]=filt[k]===o?'':o;browse()}},o);return b})))),
+  list.length?el('div',{cls:'grid'},...list.map(p=>card(p,true))):el('div',{cls:'hint'},'Nothing yet for this mix.'))}
+function wander(){const r=(t,d)=>el('div',{cls:'room'},el('b',{},t),el('div',{cls:'hint'},d),el('button',{type:'button',on:()=>go('house/Shams')},'Back to the pieces'));
+ view.replaceChildren(el('div',{cls:'top'},el('button',{type:'button',on:()=>go('')},'← leaf'),el('span',{cls:'hint'},'the slow way')),el('h2',{},'Wander'),
+  el('div',{cls:'hint'},'[the experience: rooms people move between, at their own pace]'),
+  r('Shams: the walk','gate, passage, two roads (the page that is live now)'),r('Karchob','stitch a leaf yourself'),r('Winter room','snow falling, pieces along the walk'),r('Later','films, world-building, VR'))}
+function walk(){const st=(t,d)=>el('div',{cls:'room'},el('b',{},t),el('div',{cls:'hint'},d));
+ view.replaceChildren(el('div',{cls:'top'},el('button',{type:'button',on:()=>go('house/Shams')},'← the doors'),el('span',{cls:'hint'},'the live Shams page, as it is now')),el('h2',{},'The walk into Shams'),
+  st('1 · The gate','turn the knob'),st('2 · The passage','loom, velvet, moss, sandstone'),st('3 · Two roads','one road to the pieces, one to their story'),
+  el('div',{cls:'tabs'},el('button',{type:'button',on:()=>go('house/Shams')},'Road to the pieces → the doors'),el('button',{type:'button',on:()=>go('story/Shams')},'Road to their story')))}
+function story(){view.replaceChildren(el('div',{cls:'top'},el('button',{type:'button',on:()=>go('house/Shams')},'← the doors'),el('span',{cls:'hint'},'the other road')),el('h2',{},'The house of Shams'),
+  el('div',{cls:'story'},el('b',{},'Their story'),'[sixteen generations, the karchob, the family, films later]'),el('button',{type:'button',on:()=>go('house/Shams')},'To the pieces'))}
+function route(){close();const h=location.hash.slice(1);
+ if(h.startsWith('house/')){const [hn,pid]=decodeURIComponent(h.slice(6)).split('/');house(hn);if(pid)piece(P.find(x=>x.id==pid))}
+ else if(h==='walk')walk();else if(h.startsWith('story/'))story();else if(h==='browse')browse();else if(h==='wander')wander();else leaf();window.scrollTo(0,0)}
+const LOGOS=[['Woven disc','disc'],['Woven O · full','logo/woven-full.svg'],['Woven O · rings','logo/woven-rings.svg'],['Woven O · solid','logo/woven-solid.svg']];
+let logo=0;
+const dark=matchMedia('(prefers-color-scheme: dark)');
+function logoEl(){const f=LOGOS[logo][1];const src=f==='disc'?(dark.matches?'logo/disc-white.png':'logo/disc-ink.png'):f;return el('img',{cls:'disc'+(f==='disc'?'':' ink'),src,alt:'studio OS logo'})}
+function logoBar(){$('logos').replaceChildren(el('span',{},'Logo:'),...LOGOS.map((l,i)=>{const b=el('button',{type:'button',on:()=>{logo=i;logoBar();route()}},l[0]);if(i===logo)b.className='on';return b}))}
+logoBar();
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>

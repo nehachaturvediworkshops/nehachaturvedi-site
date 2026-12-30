@@ -396,7 +396,7 @@ function go(st,push=true){
  if(st!=='roads')window.scrollTo(0,0);
  if(push)history.pushState({st},'','#'+st)}
 let cur='door';const PARENT={room:'door',roads:'room',coll:'roads',story:'roads'};
-history.replaceState({st:'door'},'','#door');
+const arrivedAt=location.hash;history.replaceState({st:'door'},'','#door');
 $('backb').onclick=()=>go(PARENT[cur]||'door');
 addEventListener('popstate',e=>go((e.state&&e.state.st)||'door',false));
 $('home').onclick=()=>go('roads');
@@ -576,5 +576,8 @@ VI.addEventListener('dblclick',e=>vzoomAt(vs.k>1?1:2.5,e.clientX,e.clientY));
 let vdrag=null;VI.addEventListener('mousedown',e=>{if(vs.k>1){vdrag={x:e.clientX,y:e.clientY,sx:vs.x,sy:vs.y};e.preventDefault()}});
 addEventListener('mousemove',e=>{if(vdrag)vset(vs.k,vdrag.sx+e.clientX-vdrag.x,vdrag.sy+e.clientY-vdrag.y)});addEventListener('mouseup',()=>vdrag=null);
 document.addEventListener('gesturestart',e=>{if(V.classList.contains('on'))e.preventDefault()});
+
+// Arriving from a studio OS dew drop (#coll): open straight on the collection; the gate, loom and walk stay one Back away.
+if(arrivedAt==='#coll'){history.replaceState({st:'coll'},'','#coll');go('coll',false)}
 </script>
 </body></html>

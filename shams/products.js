@@ -24,19 +24,19 @@ const SHOP={
 };
 
 const PRODUCTS=[
-{ name:"Chinar", about:"Chinar leaf in red bugle beads", price:750, photo:"p-p07_0.jpg", spot:"53% 62%",
+{ name:"Chinar", about:"Chinar leaf in red bugle beads", price:870, photo:"p-p07_0.jpg", spot:"53% 62%",
   poem:"Patta patta, boota boota, haal hamaara jaane hai,\njaane na jaane gul hi na jaane, baagh to saara jaane hai", by:"Mir Taqi Mir", tr:"Every leaf, every bud knows how I am; the flower alone may not know, but the whole garden knows" },
 
-{ name:"Sabz", about:"Chinar leaf in green bugle beads", price:750, photo:"",
+{ name:"Sabz", about:"Chinar leaf in green bugle beads", price:870, photo:"",
   poem:"The poetry of earth is never dead", by:"John Keats" },
 
-{ name:"Varq", about:"Chinar leaf in silver bugle beads", price:750, photo:"",
+{ name:"Varq", about:"Chinar leaf in silver bugle beads", price:870, photo:"",
   poem:"That time of year thou mayst in me behold\nwhen yellow leaves, or none, or few, do hang", by:"Shakespeare, Sonnet 73" },
 
-{ name:"Mithai Jodi", about:"Candy canes in red, white and green beads", price:750, photo:"p-p11_0.jpg", spot:"81% 60%",
+{ name:"Mithai Jodi", about:"Candy canes in red, white and green beads", price:870, photo:"p-p11_0.jpg", spot:"81% 60%",
   poem:"Love came down at Christmas,\nLove all lovely, Love Divine", by:"Christina Rossetti" },
 
-{ name:"Bubbly", about:"“Cheers” bottle in silver sequins and beads", price:750, photo:"p-p11_1.jpg", spot:"62% 43%",
+{ name:"Bubbly", about:"“Cheers” bottle in silver sequins and beads", price:870, photo:"p-p11_1.jpg", spot:"62% 43%",
   poem:"A Book of Verses underneath the Bough,\na Jug of Wine, a Loaf of Bread—and Thou", by:"Omar Khayyam, tr. FitzGerald" },
 
 { name:"Sitara", about:"Star in metallic thread, gold wire edge", price:900, photo:"p-p04_0.jpg", spot:"75% 31%",
@@ -94,7 +94,7 @@ const PRODUCTS=[
 { name:"Deodar", about:"Christmas tree in red velvet with gold zari scrolls, pearls and a green bullion pot", price:1200, photo:"u-deodar.jpg",
   poem:"I heard the bells on Christmas Day\ntheir old, familiar carols play.", by:"Henry Wadsworth Longfellow" },
 
-{ name:"Nazar", about:"Round evil eye in blue, white and aqua sequins, green stone centre, silver edge", price:750, photo:"u-nazar.jpg",
+{ name:"Nazar", about:"Round evil eye in blue, white and aqua sequins, green stone centre, silver edge", price:870, photo:"u-nazar.jpg",
   poem:"बुरा जो देखन मैं चला,\nबुरा न मिलिया कोय।\nजो दिल खोजा आपना,\nमुझसा बुरा न कोय॥", tr:"I went looking for the wicked and found no one; when I searched my own heart, none was worse than me.", by:"Kabir" },
 
 { name:"Lehar", about:"Seahorse in pearls and silver beads with pink sequins", price:900, photo:"u-lehar.jpg",

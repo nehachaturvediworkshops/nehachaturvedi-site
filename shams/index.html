@@ -446,7 +446,7 @@ if(location.hash==='#decks' && requestedIntro){
      const ink=document.createElement('b')
      ink.style.setProperty('--at',at+'ms')
      ink.textContent=word
-     paragraph.append(ink,word==='chief'?'\u00a0':' ')
+     paragraph.append(ink,['chief','Padma'].includes(word)?'\u00a0':' ')
      at+=word.endsWith(',')?135:69
    }
    at+=165

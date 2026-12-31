@@ -171,3 +171,14 @@ body:has(#sheet.on){overflow:hidden}
 #panel .photo-dots button{width:40px;height:40px;display:grid;place-items:center}
 .photo-dots button:after{content:"";width:7px;height:7px;border:1px solid #eac983;border-radius:50%}
 .photo-dots [aria-pressed=true]:after{background:#eac983}
+#families{gap:0 26px}
+#families>button{display:inline-flex;align-items:center;gap:9px;font:17px Cardo,Georgia,serif;text-transform:none;background:none;border:0}
+#families>button:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+#families>button[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#families :is(#kindList,#motifList):not([hidden]){flex-basis:100%;display:flex;justify-content:center;flex-wrap:wrap;gap:0 20px;animation:imprint .22s both}
+#families :is(#kindList,#motifList) button{font:15px Cardo,Georgia,serif;background:none;border:0}
+#kindList button:disabled{opacity:.72;font-style:italic;cursor:default;text-transform:none;color:inherit}
+@media(max-width:620px){
+ #families #kindList:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:100%}
+ #kindList button{padding:0;text-transform:none}
+}

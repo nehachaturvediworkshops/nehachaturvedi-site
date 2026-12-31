@@ -21,8 +21,8 @@ export async function vault(root,hall,velvet){
    vec2 cover=min(vec2(aspect/1.5,1.5/aspect),vec2(1));
    vec2 p=(uv-vec2(.5,0))*cover+vec2(.5,0);
    vec2 d=(p-vec2(.5,.29))/vec2(.46,.274);
-   float r=length(d),a=atan(d.y,d.x);
-   float open=smoothstep(5.3,7.0,t);
+   float r=length(d)*(1.+.11*(1.-smoothstep(3.35,11.557,t))),a=atan(d.y,d.x);
+   float open=smoothstep(5.3,11.557,t);
    float petal=.5+.5*cos(16.*a);
    float rim=1.-smoothstep(.78,1.,r);
    float bud=smoothstep(.04,.19,r);
@@ -33,13 +33,8 @@ export async function vault(root,hall,velvet){
    float z=settle*.043*weave*(1.-open)+smoothstep(3.5,5.3,t)*(crest+flutes)-.29*open*rim*(1.-r*r);
    world=vec3((uv-.5)*vec2(aspect,-1.),z);
    flower=vec3(r,petal,p.y);
-   // Perspective dolly. At rest the projection matches the room photograph.
-   float eye=1.25+.72*open;
-   float w=eye-z;
-   vec2 centre=vec2(.5,.29/cover.y);
-   vec2 xy=(uv-centre)*(1.+.12*settle*(1.-open))*mix(eye,w,open)+centre*w;
-   xy.y-=.105*settle*(1.-open)*w;
-   gl_Position=vec4((xy*2.-w)*vec2(1,-1),-z,w);
+   // Keep the optical axis fixed. Relief affects light, never camera distance.
+   gl_Position=vec4((uv*2.-1.)*vec2(1,-1),-z,1.);
  }`)
  shader(gl.FRAGMENT_SHADER,`
  in vec3 world;
@@ -61,15 +56,46 @@ export async function vault(root,hall,velvet){
    float mask=1.-smoothstep(.72,1.06,r);
    float edge=pow(flower.y,16.)*smoothstep(.06,.17,r)*mask;
    float relief=smoothstep(3.5,5.3,t);
-   float gleam=exp(-pow(abs(uv.x+.32*uv.y-.08-.21*t)*4.,2.));
+   float gleam=smoothstep(1.1,2.9,t)*exp(-pow(abs(uv.x+.32*uv.y-.08-.21*t)*4.,2.));
    vec3 silk=nap*(1.+.64*gleam)*(.69+.56*diffuse)+vec3(.16,.035,.023)*shine;
    silk=mix(nap,silk,settle);
    float luma=dot(carving,vec3(.32,.55,.13));
    silk+=mask*relief*vec3(.65,.092,.045)*luma*(.5+diffuse);
    silk+=vec3(1.,.61,.23)*edge*(.08+.42*shine)*relief;
    float front=.8*min(r,1.5)+.55*q.y;
-   float stone=smoothstep(5.3+.26*max(0.,front-.16),7.0,t);
+   float stone=smoothstep(5.3+1.65*max(0.,front-.16),11.557,t);
    vec3 pigment=mix(silk,carving,stone);
+   // The lower arc of jaalis sits just above the arches in room texture space.
+   vec4 veil=mix(vec4(.149,.016,.016,0.),vec4(.141,.016,.008,.79),min(1.,uv.y/.48));
+   veil=mix(veil,vec4(.125,.051,.035,.90),max(0.,(uv.y-.48)/.52));
+   pigment=mix(pigment,veil.rgb,veil.a*smoothstep(1.05,3.75,t));
+   float dusk=t-8.54;
+   if(dusk>0.){
+     vec2 panes[5]=vec2[5](vec2(0.,.627),vec2(.124,.608),vec2(.247,.557),vec2(.358,.47),vec2(.431,.318));
+     float glass=0.,air=0.,distanceToLight=2.;
+     for(int i=0;i<5;i++){
+       vec2 d=vec2(abs(q.x-.5),q.y)-panes[i];
+       distanceToLight=min(distanceToLight,length(d*vec2(1.48,1.))+.024*float(i));
+       float a=float(i)*.24;
+       vec2 local=mat2(cos(a),sin(a),-sin(a),cos(a))*d;
+       float opening=length(local/vec2(.039,.037));
+       float power=smoothstep(0.,1.28,dusk-.085*float(i));
+       glass+=power*(1.-smoothstep(.59,1.18,opening))*smoothstep(.36,.86,luma);
+       vec2 haze=d/vec2(.072,.111);
+       air+=exp(-dot(haze,haze))*smoothstep(.24,1.86,dusk-.16*float(i));
+     }
+     float settleLight=1.-.85*smoothstep(1.94,4.25,dusk);
+     float reach=dusk-distanceToLight*1.95;
+     float flood=smoothstep(.38,1.51,reach)*(1.-smoothstep(1.97,3.85,dusk));
+     float falloff=1.-smoothstep(.21,.76,distanceToLight);
+     vec3 sunlight=mix(vec3(1.,.63,.22),vec3(1.,.953,.79),smoothstep(.1,1.,flood));
+     pigment=mix(pigment,sunlight,flood*falloff*(.79+.18*luma));
+     vec2 pos=gl_FragCoord.xy/32.+vec2(.04,-.095)*dusk;
+     vec2 cell=floor(pos);
+     vec2 seed=fract(sin(vec2(dot(cell,vec2(83.4,27.1)),dot(cell,vec2(16.2,63.7))))*1538.);
+     float dust=exp(-1300.*dot(fract(pos)-seed,fract(pos)-seed))*smoothstep(.58,.91,seed.x);
+     pigment+=vec3(1.,.71,.33)*settleLight*(1.12*glass+.29*air+.68*dust*air);
+   }
    color=vec4(pigment,1.);
  }`)
  gl.linkProgram(program)
@@ -110,10 +136,17 @@ export async function vault(root,hall,velvet){
  }
  function frame(now){
    if(root.hidden||gl.isContextLost())return
-   if(last)clock+=(now-last)/1000
+   if(last)clock+=Math.max(0,now-last)/1000
+   if(!root.classList.contains("signed") && !root.classList.contains("dissolving"))clock=Math.min(clock,8.54)
+   if(clock>=8.54){
+     const t=clock-8.54
+     const fade=(a,b)=>{const k=Math.max(0,Math.min(1,(t-a)/(b-a)));return k*k*(3-2*k)}
+     root.style.setProperty('--litEdge',(-32+165*fade(1.04,2.08))+'%')
+     root.style.setProperty('--gild',fade(2.56,3.54))
+   }
    last=now
    draw()
-   if(clock<7)requestAnimationFrame(frame)
+   if(clock<12.8)requestAnimationFrame(frame)
  }
  size()
  canvas.className='vault'
@@ -121,5 +154,5 @@ export async function vault(root,hall,velvet){
  root.classList.add('spatial')
  canvas.addEventListener('webglcontextlost',()=>root.classList.remove('spatial'))
  addEventListener('resize',()=>{if(!root.hidden)size()})
- return ()=>requestAnimationFrame(frame)
+ return ()=>{last=performance.now();requestAnimationFrame(frame)}
 }

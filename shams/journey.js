@@ -90,9 +90,10 @@ const choices=document.createElement('div')
 choices.id='motifList'
 motif.setAttribute('aria-controls',choices.id)
 function expandMotifs(open){
+ if(open)toggleKinds(false)
  choices.hidden=!open
  motif.setAttribute('aria-expanded',open)
- motif.textContent=(motif.value||'All motifs')+(open?'  −':'  +')
+ motif.textContent=(motif.value||'All motifs')
 }
 motif.onclick=()=>expandMotifs(choices.hidden)
 function showObjects(group,filter=''){
@@ -109,7 +110,9 @@ function showObjects(group,filter=''){
   option.onclick=()=>{showObjects(group,key);motif.focus({preventScroll:true})}
   choices.append(option)
  }
- kinds.value=group
+ kinds.textContent=group==='All'?'All pieces':group
+ toggleKinds(false)
+ for(const b of kindsList.children)b.setAttribute('aria-pressed',b.dataset.group===group)
  shutAll(null)
  for(const c of grid.children){
   const name=P[c.dataset.i][0]
@@ -122,16 +125,36 @@ function browse(group,push=true){
  else scrollTo(0,0)
  kinds.focus({preventScroll:true})
 }
-const kinds=document.createElement('select')
-kinds.setAttribute('aria-label','Product category')
-for(const group of [...Object.keys(collections),'Boxes']){
- const empty=!P.some(p=>collections[group]?.(p[0]))
- const opt=new Option((group==='All'?'All pieces':group)+(empty?' · coming soon':''),group)
- opt.disabled=empty
- kinds.add(opt)
+const kinds=document.createElement('button')
+const kindsList=document.createElement('div')
+kindsList.id='kindList'
+kinds.setAttribute('aria-controls',kindsList.id)
+function toggleKinds(open){
+ if(open)expandMotifs(false)
+ kindsList.hidden=!open
+ kinds.setAttribute('aria-expanded',open)
 }
-kinds.onchange=()=>browse(kinds.value)
+kinds.onclick=()=>toggleKinds(kindsList.hidden)
+for(const group of [...Object.keys(collections),'Boxes']){
+ const item=document.createElement('button')
+ item.dataset.group=group
+ item.disabled=!P.some(p=>collections[group]?.(p[0]))
+ item.textContent=(group==='All'?'All pieces':group)+(item.disabled?' · coming soon':'')
+ item.onclick=()=>browse(group)
+ kindsList.append(item)
+}
 $('families').append(kinds)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&(!choices.hidden||!kindsList.hidden)){
+  const trigger=choices.hidden?kinds:motif
+  expandMotifs(false)
+  toggleKinds(false)
+  trigger.focus()
+ }
+})
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#families')){toggleKinds(false);expandMotifs(false)}
+})
 for(const [i,group] of ['Ornaments','Bags','Boxes'].entries()){
  const deck=document.createElement('button')
  const soon=group==='Boxes'
@@ -158,7 +181,8 @@ for(const [i,group] of ['Ornaments','Bags','Boxes'].entries()){
 }
 $('allPieces').onclick=()=>browse('All')
 motif.onchange=()=>showObjects(category,motif.value)
-$('families').append(motif,choices)
+$('families').append(motif,kindsList,choices)
+showObjects("All")
 for(const a of artistsOS){
  const el=document.createElement('article')
  el.innerHTML='<img src="'+a.image+'" alt=""><div><small>'+a.place+' · '+a.craft+'</small><h2>'+a.name+'</h2><a href="'+a.film+'">Experience →</a><a href="'+a.shop+'">Shop objects →</a></div>'

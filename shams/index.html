@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><link rel="preload" as="image" href="/shams/01-velvet.webp" fetchpriority="high">
+<html lang="en"><head><meta charset="utf-8"><link rel="expect" href="#entry-ready" blocking="render">
+<script>if(new URLSearchParams(location.search).get('intro')==='1')document.documentElement.classList.add('cloth-entry')</script>
+<style>html.cloth-entry:before{content:"";position:fixed;inset:0;z-index:99999;background:#44070b url(01-velvet.webp) center bottom/100% 275% no-repeat}</style>
+<link rel="preload" as="image" href="/shams/01-velvet.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>if(new URLSearchParams(location.search).has("shop"))document.documentElement.classList.add("from-dew","arriving-shop")</script>
 <link rel="preload" href="hall.webp" as="image" fetchpriority="high">
@@ -302,11 +305,11 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 #viewer .vbar{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:.6rem;font-family:'DM Sans',sans-serif}
 #viewer .vbar button{font:inherit;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:rgba(232,199,102,.08);border:1px solid rgba(232,199,102,.45);border-radius:999px;padding:.5rem 1rem;cursor:pointer}#viewer .vbar button.on{background:#e8c766;color:#2a1a10}
 #viewer .vname{position:absolute;top:22px;left:0;right:0;text-align:center;font:400 1.25rem Cardo,serif;color:#e8c766;pointer-events:none}
-</style><link rel="stylesheet" href="passage.css"><link rel="stylesheet" href="journey.css?v=2"><style>
+</style><link rel="stylesheet" href="passage.css"><link rel="stylesheet" href="journey.css?v=3"><style>
 .hall-view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity .38s ease}
 .hall-view.decoded{opacity:1}
 @media(prefers-reduced-motion:reduce){.hall-view{transition:none}}
-</style><link rel="stylesheet" href="velvet.css?v=13"></head><body class="lock">
+</style><link rel="stylesheet" href="velvet.css?v=22"></head><body class="lock">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <filter id="bullion" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
  <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 6 0 0 -0.51"/>
@@ -320,7 +323,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
  <div class="heritage">
   <p>Sixteen generations of hand embroidery in Agra, from the family of Padma Shri Sheikh Shams Uddin (1917–1999), of the line of Ustad Ahmad Lahori.</p>
   <p class="dedication">From the house of the chief architect of the Taj Mahal, to yours.</p>
-  <span class="signature">SHAMS ZARDOZI</span><span class="city">Agra</span>
+  <span class="signature" data-name="SHAMS ZARDOZI">SHAMS ZARDOZI</span><span class="city">Agra</span>
  </div>
  <div class="light"></div>
  <a class="studio-back" href="/studioos/">← Studio OS</a>
@@ -343,7 +346,7 @@ function prepareGold(photo){
  ctx.fillStyle='white'
  ctx.textBaseline='middle'
  const range=document.createRange()
- for(const line of bridge.querySelectorAll('.heritage > span,.heritage b')){
+ for(const line of bridge.querySelectorAll('.heritage b')){
    const style=getComputedStyle(line)
    ctx.font=style.fontStyle+" "+style.fontSize+' '+style.fontFamily
    for(let i=0;i<line.textContent.length;i++){
@@ -378,7 +381,7 @@ function prepareGold(photo){
  let start
  function paint(now){
   start??=now
-  const t=(now-start)/1120
+  const t=(now-start)/1480
   brush.clearRect(0,0,w,h)
   brush.fillStyle='#ffe7a4'
   for(const [x,y,u,v,delay] of gold){
@@ -386,7 +389,7 @@ function prepareGold(photo){
    brush.globalAlpha=Math.min(1,p*12,(1-p)*4)
    brush.fillRect(x+(u-x)*q+Math.sin(p*Math.PI)*(y-h*.5)*.12,y+(v-y)*q,1.45,1.6)
   }
-  if(t<1)requestAnimationFrame(paint)
+  if(t<1&&!bridge.classList.contains("dissolving"))requestAnimationFrame(paint)
   else display.remove()
  }
  requestAnimationFrame(paint)
@@ -406,11 +409,12 @@ if(location.hash==='#decks' && requestedIntro){
  sessionStorage.removeItem('velvetStart')
  if(phase>0 && phase<7000)bridge.style.setProperty('--phase',-phase+'ms')
  bridge.hidden=false
+ document.documentElement.classList.remove("cloth-entry")
  const backdrop=bridge.querySelector('.hall-view')
  const skip=bridge.querySelector('button')
  const relief=new Image()
  relief.src='03-relief.webp'
- let releaseGold
+ let releaseGold,storyTimer
  let done=false, leaving=false
  function finish(){
    if(done)return
@@ -429,7 +433,7 @@ if(location.hash==='#decks' && requestedIntro){
    if(leaving)return
    leaving=true
    if(calm){finish();return}
-   try{releaseGold?.()}catch{/* Continue with the fade. */}
+   clearTimeout(storyTimer)
    bridge.classList.add('dissolving')
    setTimeout(finish,770)
  }
@@ -450,7 +454,7 @@ if(location.hash==='#decks' && requestedIntro){
  // The room and deck scripts can load while the embroidery is forming.
  const textile=bridge.querySelector('.wire img')
  const spatial=(manual||!calm) && entryURL.searchParams.has('vault')
- const surface=(spatial?import('./vault.js?v=6').then(m=>m.vault(bridge,backdrop,textile)):textile.decode()).catch(console.warn)
+ const surface=(spatial?import('./vault.js?v=14').then(m=>m.vault(bridge,backdrop,textile)):textile.decode()).catch(console.warn)
  if(manual){
    skip.hidden=true
    const play=document.createElement('button')
@@ -479,6 +483,31 @@ if(location.hash==='#decks' && requestedIntro){
    visibility()
    backdrop.decode().then(()=>backdrop.classList.add('decoded')).catch(()=>{})
    bridge.classList.add('shown')
+   if(!calm)bridge.querySelector('.dedication b:last-child').addEventListener('animationend',()=>{
+    if(leaving)return
+    storyTimer=setTimeout(()=>{
+     if(leaving)return
+     bridge.classList.add('signed')
+     releaseGold?.()
+     const hit=document.createElement('button')
+     hit.className='recall'
+     hit.setAttribute('aria-label','Shams Zardozi · Read the story again')
+     let hover=false,keyboard=false,pinned=false
+     function update(){
+       const open=hover||keyboard||pinned
+       bridge.classList.toggle('reading',open)
+       hit.setAttribute('aria-expanded',String(open))
+     }
+     hit.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;update()}}
+     hit.onpointerleave=e=>{if(e.pointerType==='mouse'){hover=false;update()}}
+     hit.onfocus=()=>{keyboard=hit.matches(':focus-visible');update()}
+     hit.onblur=()=>{keyboard=pinned=false;update()}
+     hit.onclick=()=>{pinned=!(pinned||keyboard);keyboard=false;update()}
+     hit.onkeydown=e=>{if(e.key==='Escape'){hover=keyboard=pinned=false;update()}}
+     update()
+     setTimeout(()=>{if(!leaving)bridge.insertBefore(hit,skip)},3400)
+    },800)
+   },{once:true})
    if(!calm)setTimeout(()=>{
      if(leaving || !backdrop.naturalWidth)return
      try{releaseGold=prepareGold(backdrop)}catch{/* Retain the fade. */}
@@ -486,7 +515,7 @@ if(location.hash==='#decks' && requestedIntro){
  })
  }
 }
-</script>
+</script><span hidden id="entry-ready"></span>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <clipPath id="gateclip" clipPathUnits="objectBoundingBox"><path d="M0 1 L0 .33 Q0 .08 .5 0 Q1 .08 1 .33 L1 1Z"/></clipPath>
@@ -758,5 +787,5 @@ document.addEventListener('gesturestart',e=>{if(V.classList.contains('on'))e.pre
 <script>
 const ceilingPhoto=document.querySelector('#decks .hall-view')
 ceilingPhoto.decode().then(()=>ceilingPhoto.classList.add('decoded')).catch(()=>{})
-</script><script src="/studioos/artists.js"></script><script src="journey.js?v=2"></script>
+</script><script src="/studioos/artists.js"></script><script src="journey.js?v=3"></script>
 </body></html>

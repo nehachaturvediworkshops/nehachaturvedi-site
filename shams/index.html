@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8"><link rel="preload" as="image" href="/shams/01-velvet.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>if(new URLSearchParams(location.search).has("shop"))document.documentElement.classList.add("from-dew","arriving-shop")</script>
+<link rel="preload" href="hall.webp" as="image" fetchpriority="high">
 <title>Shams Zardozi · studio OS</title>
 <meta name="description" content="studio OS presents Shams Zardozi, Agra. Hand-embroidered zardozi ornaments.">
 <meta property="og:title" content="Shams Zardozi · studio OS">
 <meta property="og:description" content="Hand-embroidered zardozi ornaments, from the house of the chief architect of the Taj Mahal, to yours.">
 <meta property="og:image" content="https://nehachaturvedi.com/shams/img/p-main_0.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cardo:ital@0;1&family=DM+Sans:wght@400;500&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cardo:ital@0;1&family=DM+Sans:wght@400;500&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--red:#6e1418;--red2:#5a0f13;--green:#1d3a2b;--green2:#163024;--ink:#f3e9cf;--gold:#e8c766;--soft:#d6c79f;--muted:#cbbd98}
 *{box-sizing:border-box}
@@ -300,7 +302,190 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 #viewer .vbar{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:.6rem;font-family:'DM Sans',sans-serif}
 #viewer .vbar button{font:inherit;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:rgba(232,199,102,.08);border:1px solid rgba(232,199,102,.45);border-radius:999px;padding:.5rem 1rem;cursor:pointer}#viewer .vbar button.on{background:#e8c766;color:#2a1a10}
 #viewer .vname{position:absolute;top:22px;left:0;right:0;text-align:center;font:400 1.25rem Cardo,serif;color:#e8c766;pointer-events:none}
-</style><link rel="stylesheet" href="passage.css"></head><body class="lock">
+</style><link rel="stylesheet" href="passage.css"><link rel="stylesheet" href="journey.css"><style>
+.hall-view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity .38s ease}
+.hall-view.decoded{opacity:1}
+@media(prefers-reduced-motion:reduce){.hall-view{transition:none}}
+</style><link rel="stylesheet" href="velvet.css?v=12"></head><body class="lock">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<filter id="bullion" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+ <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 6 0 0 -0.51"/>
+</filter></defs></svg>
+<div id="bridge" hidden>
+ <img class="hall-view" src="hall.webp" alt="">
+ <div class="shade"></div>
+ <div class="cloth">
+  <div class="wire"><i><img alt="Zar is gold. Dozi is embroidery." src="01-velvet.webp"></i><i><img alt="" src="01-velvet.webp"></i></div>
+ </div>
+ <div class="heritage">
+  <p>Sixteen generations of hand embroidery in Agra, from the family of Padma Shri Sheikh Shams Uddin (1917–1999), of the line of Ustad Ahmad Lahori.</p>
+  <p class="dedication">From the house of the chief architect of the Taj Mahal, to yours.</p>
+  <span class="signature">SHAMS ZARDOZI</span><span class="city">Agra</span>
+ </div>
+ <div class="light"></div>
+ <button type="button" >View collection →</button>
+</div>
+<script>
+// Sample the bullion from the same crop as the two animated lines.
+function prepareGold(photo){
+ const w=innerWidth,h=innerHeight
+ const canvas=document.createElement('canvas')
+ canvas.width=w;canvas.height=h
+ const ctx=canvas.getContext('2d',{willReadFrequently:true})
+ const scale=Math.max(w/photo.naturalWidth,h/photo.naturalHeight)
+ ctx.drawImage(photo,(w-photo.naturalWidth*scale)/2,0,photo.naturalWidth*scale,photo.naturalHeight*scale)
+ const pixels=ctx.getImageData(0,0,w,h).data
+ ctx.clearRect(0,0,w,h)
+ const box=bridge.querySelector('.wire').getBoundingClientRect()
+ const velvet=bridge.querySelector('.wire img')
+ ctx.drawImage(velvet,0,velvet.naturalWidth*.65,velvet.naturalWidth,velvet.naturalWidth*.4,box.left,box.top,box.width,box.height)
+ ctx.fillStyle='white'
+ ctx.textBaseline='middle'
+ const range=document.createRange()
+ for(const line of bridge.querySelectorAll('.heritage > span,.heritage b')){
+   const style=getComputedStyle(line)
+   ctx.font=style.fontStyle+" "+style.fontSize+' '+style.fontFamily
+   for(let i=0;i<line.textContent.length;i++){
+    range.setStart(line.firstChild,i);range.setEnd(line.firstChild,i+1)
+    const glyph=range.getBoundingClientRect()
+    ctx.fillText(line.textContent[i],glyph.left,glyph.top+glyph.height*.53)
+   }
+ }
+ const ink=ctx.getImageData(0,0,w,h).data
+ const gold=[]
+ const step=w*h>700000?3:2
+ for(let y=Math.floor(h*.24);y<h*.94;y+=step)for(let x=0;x<w;x+=step){
+  if(ink[4*(y*w+x)+1]<90)continue
+  let best=-1,u=x,v=y
+  for(let j=0;j<8;j++){
+   const a=Math.floor(w*.5+(x-w*.5)*.92+(Math.random()-.5)*w*.22)
+   const b=Math.floor(h*.29+(y-h*.5)*.55+(Math.random()-.5)*h*.22)
+   if(a<1||b<1||a>=w-1||b>=h-1)continue
+   const k=4*(b*w+a), score=pixels[k]+2*pixels[k+1]-pixels[k-4]-.4*pixels[k+4]
+   if(score>best){best=score;u=a;v=b}
+  }
+  gold.push([x,y,u,v,Math.random()*.16+y/h*.1])
+ }
+ ctx.clearRect(0,0,w,h)
+ canvas.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none'
+ const display=document.createElement('canvas')
+ display.width=w;display.height=h
+ display.style.cssText=canvas.style.cssText
+ const brush=display.getContext('2d')
+ return ()=>{
+ bridge.append(display)
+ let start
+ function paint(now){
+  start??=now
+  const t=(now-start)/1120
+  brush.clearRect(0,0,w,h)
+  brush.fillStyle='#ffe7a4'
+  for(const [x,y,u,v,delay] of gold){
+   const p=Math.min(1,Math.max(0,(t-delay)/.74)),q=p*p*(3-2*p)
+   brush.globalAlpha=Math.min(1,p*12,(1-p)*4)
+   brush.fillRect(x+(u-x)*q+Math.sin(p*Math.PI)*(y-h*.5)*.12,y+(v-y)*q,1.45,1.6)
+  }
+  if(t<1)requestAnimationFrame(paint)
+  else display.remove()
+ }
+ requestAnimationFrame(paint)
+}
+ }
+const bridge=document.getElementById('bridge')
+const entryURL=new URL(location.href)
+const requestedIntro=entryURL.searchParams.get('intro')==='1'
+const manual=entryURL.searchParams.has('review')
+if(requestedIntro && !manual){
+ entryURL.searchParams.delete('intro')
+ history.replaceState(history.state,'',entryURL)
+}
+if(location.hash==='#decks' && requestedIntro){
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const phase=Date.now()-Number(sessionStorage.getItem('velvetStart'))
+ sessionStorage.removeItem('velvetStart')
+ if(phase>0 && phase<7000)bridge.style.setProperty('--phase',-phase+'ms')
+ bridge.hidden=false
+ const backdrop=bridge.querySelector('.hall-view')
+ const skip=bridge.querySelector('button')
+ const relief=new Image()
+ relief.src='03-relief.webp'
+ let releaseGold
+ let done=false, leaving=false
+ function finish(){
+   if(done)return
+   done=true
+   document.removeEventListener('visibilitychange',visibility)
+   if(bridge.contains(document.activeElement))document.querySelector('#stacks button')?.focus({preventScroll:true})
+   bridge.classList.add('inert')
+   bridge.inert=true
+   setTimeout(()=>bridge.hidden=true,720)
+ }
+ function visibility(){
+   bridge.classList.toggle('paused',document.hidden)
+ }
+ // The collection opens only on explicit activation.
+ skip.onclick=()=>{
+   if(leaving)return
+   leaving=true
+   if(calm){finish();return}
+   try{releaseGold?.()}catch{/* Continue with the fade. */}
+   bridge.classList.add('dissolving')
+   setTimeout(finish,770)
+ }
+ // Read the gold first, then bring the family in one phrase at a time.
+ let at=4140
+ for(const paragraph of bridge.querySelectorAll('.heritage p')){
+   const words=paragraph.textContent.trim().split(/\s+/)
+   paragraph.replaceChildren()
+   for(const word of words){
+     const ink=document.createElement('b')
+     ink.style.setProperty('--at',at+'ms')
+     ink.textContent=word
+     paragraph.append(ink,word==='chief'?'\u00a0':' ')
+     at+=word.endsWith(',')?135:69
+   }
+   at+=165
+ }
+ // The room and deck scripts can load while the embroidery is forming.
+ const textile=bridge.querySelector('.wire img')
+ const spatial=(manual||!calm) && entryURL.searchParams.has('vault')
+ const surface=(spatial?import('./vault.js?v=5').then(m=>m.vault(bridge,backdrop,textile)):textile.decode()).catch(console.warn)
+ if(manual){
+   skip.hidden=true
+   const play=document.createElement('button')
+   play.textContent='▶  Play'
+   play.style.cssText='top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);border:1px solid #ffdfaa99;border-radius:40px;padding:13px 30px;background:#31050888;font-size:21px'
+   surface.then(async start=>{
+     if(typeof start==='function'){
+       const field=bridge.querySelector('.vault')
+       await field.animate([{opacity:0},{opacity:1}],{duration:650,easing:'ease-in-out'}).finished
+     }
+     bridge.append(play)
+   })
+   play.onclick=()=>{
+     play.textContent='↻ Replay'
+     play.style.cssText='top:12px;bottom:auto;left:12px;transform:none;background:#24080488;border-radius:30px'
+     play.onclick=()=>location.reload()
+     skip.hidden=false
+     begin()
+   }
+ }else begin()
+ function begin(){
+ surface.then(start=>{
+   if(typeof start==='function')start()
+   if(leaving)return
+   document.addEventListener('visibilitychange',visibility)
+   visibility()
+   backdrop.decode().then(()=>backdrop.classList.add('decoded')).catch(()=>{})
+   bridge.classList.add('shown')
+   if(!calm)setTimeout(()=>{
+     if(leaving || !backdrop.naturalWidth)return
+     try{releaseGold=prepareGold(backdrop)}catch{/* Retain the fade. */}
+   },4300)
+ })
+ }
+}
+</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <clipPath id="gateclip" clipPathUnits="objectBoundingBox"><path d="M0 1 L0 .33 Q0 .08 .5 0 Q1 .08 1 .33 L1 1Z"/></clipPath>
@@ -317,6 +502,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 <button class="bagbtn" id="bagbtn">Bag · <span id="bagn">0</span></button>
 
 <section class="scr on" id="s1">
+<a class="studio-return" href="/studioos/">← studio OS</a>
  <div class="gate" id="gate">
   <div class="way"><div class="leaf l"></div><div class="leaf r"></div></div>
   <img class="vine" src="arch.png" alt="">
@@ -352,10 +538,11 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 
 <div id="wall" aria-hidden="true"><i class="ss"></i><i class="rd"></i><i class="lt"></i><i class="fd"></i><i class="dp"></i><i class="lw"></i></div>
 <section class="scr" id="s4">
+<a class="studio-return" href="/studioos/">studio OS</a>
  <div class="k coll-h">The collection</div>
  <div class="tapdeck" id="tapdeck">Tap the deck</div>
- <div class="grid" id="grid"></div>
- <div class="foot">Hand-embroidered in Agra · ships from Goa<br>Brought to you by studio OS</div>
+ <div id="families"></div><div class="grid" id="grid"></div>
+ <div class="foot">Hand-embroidered in Agra · ships from Goa<br>Brought to you by <a href="/studioos/" style="color:inherit">studio OS</a></div>
 </section>
 
 <div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -369,11 +556,8 @@ const P=PRODUCTS.map(x=>[x.name,x.about,x.price,x.photo||'',x.spot]);
 const ARCH={round:'M0 100 L0 36 C0 12 22 0 50 0 C78 0 100 12 100 36 L100 100',pointed:'M0 100 L0 38 Q0 12 50 0 Q100 12 100 38 L100 100',ogee:'M0 100 L0 40 C0 24 30 22 42 10 Q50 3 50 0 Q50 3 58 10 C70 22 100 24 100 40 L100 100',cusped:'M0 100 L0 38 Q0 29 10 27 Q12 17 25 15 Q30 6 42 7 Q50 0 58 7 Q70 6 75 15 Q88 17 90 27 Q100 29 100 38 L100 100',horseshoe:'M12 100 L12 46 C-4 30 14 0 50 0 C86 0 104 30 88 46 L88 100',lintel:'M0 100 L0 17 L13 17 L19 7 L81 7 L87 17 L100 17 L100 100'};
 const AK=Object.keys(ARCH);
 const VERSE=Object.fromEntries(PRODUCTS.map(x=>{const v=(x.poem||'').replace(/\n/g,'<br>');return [x.name,(x.tr?v+`<span class="tr">${x.tr}</span>`:v)+(x.by?`<span class="by">${x.by}</span>`:'')]}));
-const MODE=new Proxy({},{get:()=> 'A'});
+
 const DOOR=new Proxy({},{get:()=> 'sheer'});
-function stage2(p,i){const m=MODE[p[0]];
- if(m==='A')return `<span class="s2 A">${p[3]?`<span class="phw"><img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"></span>`:`<img class="ph cut" src="img/c-${slug(p[0])}.webp" alt="${p[0]}">`}<span class="info"><b class="n2">${p[0]}</b><span class="d2">${p[1]}</span>${(VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)||[])[1]?`<span class="tr2">“${VERSE[p[0]].match(/class="tr">(.*?)<\/span>/)[1]}”</span>`:''}<span class="p2">${rs(p[2])}</span><span class="note">Prices may change</span><span class="qty"><span class="qb" data-q="-1">−</span><span class="qn">1</span><span class="qb" data-q="1">+</span></span><span class="add2">Add to bag</span><span class="links"><span class="back2">Back</span><span class="close2">Close</span></span></span></span>`;
- return `<span class="s2 B"><img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"><span class="band"><span class="row"><b class="n2">${p[0]}</b><span class="p2">${rs(p[2])}</span></span><span class="d2">${p[1]}</span><span class="row"><span class="back2">Back</span><span class="add2">Add to bag</span></span></span></span>`}
 const OPEN=['op-double','op-single','op-lift','op-slide','op-fold','op-veil'];
 const slug=n=>n.toLowerCase().replace(/’|'/g,'').replace(/ /g,'-');
 const rs=n=>'₹'+n.toLocaleString('en-IN');
@@ -382,31 +566,39 @@ const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle(
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
 
 const room=$('room');
+const arrival=document.documentElement.classList.contains('from-dew') && (!location.hash||location.hash==='#door')?'decks':location.hash.slice(1);
+const directShop=new URLSearchParams(location.search).has('shop');
 function go(st,push=true){
- if(cur==='coll'&&st!=='coll')resetDeck();
+ if(st==='objects'){browse('All',push);return}
+
+ if(window.changeJourney)changeJourney(st);
+ if(cur==='coll'&&st!=='coll'){resetDeck();for(const card of grid.children){card.hidden=false;card.style.transform='';card.style.zIndex='';card.style.transition=''}}
+ $('backb').textContent='‹ Back';if(st==='coll'){PARENT.coll=cur==='roads'?'roads':'decks';$('backb').textContent=PARENT.coll==='decks'?'‹ Decks':'‹ Back'}
  document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on','arrive'));room.classList.remove('on','leave');
  $('gate').classList.remove('open');$('s1').classList.remove('travel');
  document.body.classList.toggle('lock',st==='door'||(st==='coll'&&!dealt));document.body.classList.toggle('coll',st==='coll');document.body.classList.toggle('atroads',st==='roads');
+ if(st==='story')$('s5').classList.add('on','arrive');
  if(st==='door')$('s1').classList.add('on');
+ if(st==='room'||st==='roads')startWalkAssets()
  if(st==='room'){room.classList.add('on');warp();requestAnimationFrame(drawWalk);document.querySelectorAll('.ln').forEach(l=>{if(!push){l.classList.add('in');l.parentNode.classList.add('seen')}})}
  if(st==='roads'){room.classList.add('on');warp();requestAnimationFrame(()=>{scrollTo(0,walk.offsetHeight-innerHeight);drawWalk()})}
- if(st==='coll')$('s4').classList.add('on');
- if(st==='story')$('s5').classList.add('on','arrive');
- $('home').classList.toggle('on',st!=='door');$('backb').classList.toggle('on',st!=='door');cur=st;
+ if(st==='coll'){$('s4').classList.add('on');if(PARENT.coll==='decks'){showObjects(category,motif.value);stack();deal()}}
+
+ $('home').classList.toggle('on',!['artists','objects','decks','door'].includes(st));$('backb').classList.toggle('on',!['artists','objects','decks','door'].includes(st));cur=st;document.documentElement.classList.remove('arriving-shop');
  if(st!=='roads')window.scrollTo(0,0);
  if(push)history.pushState({st},'','#'+st)}
 let cur='door';const PARENT={room:'door',roads:'room',coll:'roads',story:'roads'};
-history.replaceState({st:'door'},'','#door');
-$('backb').onclick=()=>go(PARENT[cur]||'door');
+if(!directShop)history.replaceState({st:'door'},'','#door');
+$('backb').onclick=()=>go(cur==='coll'&&PARENT.coll==='decks'?'decks':PARENT[cur]||'door');
 addEventListener('popstate',e=>go((e.state&&e.state.st)||'door',false));
 $('home').onclick=()=>go('roads');
-$('knob').onclick=()=>{$('gate').classList.add('open');
+$('knob').onclick=()=>{if($('gate').classList.contains('open'))return;$('gate').classList.add('open');
  setTimeout(()=>$('s1').classList.add('travel'),900);
- setTimeout(()=>go('room'),1900)};
+ setTimeout(()=>{if(cur==='door')go(directShop?'decks':'room')},directShop?2200:1900)};
 const walk=$('walk'),wrows=[...document.querySelectorAll('.wrow')];
 
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(v,a,b)=>clamp((v-a)/(b-a));
-</script><script src="passage.js"></script><script>
+</script><script src="passage.js?v=2"></script><script>
 function warp(){const W=innerWidth,H=innerHeight,n=Math.max(9,Math.round(W/34));let g='';
  for(let k=0;k<n;k++){const x=(k+.5)*W/n;g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(232,199,102,${k%2?.22:.34})" stroke-width="1"/>`}
  $('warp').setAttribute('viewBox',`0 0 ${W} ${H}`);$('warp').innerHTML=g}
@@ -430,7 +622,8 @@ const PAL=["#8e3e2c", "#924230", "#873a29", "#963f2d", "#8a3b2a", "#90412f"];
 const grid=$('grid');
 P.forEach((p,i)=>{const a=AK[i%AK.length],col=i%2?'r':'g';
  const b=document.createElement('button');b.className='card '+col+(DOOR[p[0]]?' dr inplace '+DOOR[p[0]]:'');b.dataset.i=i;b.dataset.a=a;b.dataset.c='gbrybgyrgbrybgyrgbryb'[i%21];b.classList.add('w2');b.style.setProperty('--k',i%5);
- b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><span class="hang"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy"></span>${VERSE[p[0]]?`<span class="verse">${VERSE[p[0]]}</span>`:''}${DOOR[p[0]]?'<span class="links1"><span class="more">More ›</span><span class="shut">Close</span></span>':''}</span>${MODE[p[0]]?stage2(p,i):''}${DOOR[p[0]]?'<span class="jl"></span>':''}<span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
+ b.setAttribute('aria-label',p[0]+', '+rs(p[2])+', view piece')
+ b.innerHTML=`<span class="frame"><span class="face" style="clip-path:url(#a-${a})"><span class="inside"><span class="hang"><img src="img/c-${slug(p[0])}.webp" alt="${p[0]}" loading="lazy"></span></span><span class="jl"></span><span class="d l"></span><span class="d r"></span></span><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH[a]}" fill="none" stroke="#e8c766" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span><span class="nm">${p[0]}</span><span class="pr">${rs(p[2])}</span>`;
  grid.appendChild(b)});
 
 let dealt=false,dealRun=0;
@@ -445,13 +638,13 @@ function resetDeck(){
  for(const c of grid.children)c.classList.remove('lit','kin','swing','opened','seen');
 }
 function stack(){const cx=innerWidth/2,cy=innerHeight*.59;
- [...grid.querySelectorAll('.card')].forEach((c,i)=>{c.style.transition='none';c.style.transformOrigin='';c.style.transform='none';const r=c.getBoundingClientRect();
+ [...grid.querySelectorAll('.card:not([hidden])')].forEach((c,i)=>{c.style.transition='none';c.style.transformOrigin='';c.style.transform='none';const r=c.getBoundingClientRect();
   const scale=Math.min(1,innerHeight*.42/r.height);
   const dx=cx-(r.left+r.width/2)+(i-10)*1.25*scale,dy=cy-(r.top+r.height/2)+scale*(r.height-c.querySelector(".frame").offsetHeight)/2+(i-10)*1.6*scale;const rot=(i-10)*.86;
   c.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${scale})`;c.style.zIndex=50-i})}
 function deal(origin){if(dealt)return;dealt=true;const run=++dealRun;document.body.classList.add('spread');$('tapdeck').style.opacity=0;document.body.classList.remove('lock');
  if(origin){
-  const cards=[...grid.querySelectorAll('.card')];
+  const cards=[...grid.querySelectorAll('.card:not([hidden])')];
   for(const c of cards)c.style.transform='none';
   const frames=cards.map(c=>c.querySelector('.frame').getBoundingClientRect());
   cards.forEach((c,i)=>{
@@ -464,7 +657,7 @@ function deal(origin){if(dealt)return;dealt=true;const run=++dealRun;document.bo
   });
   void grid.offsetWidth;
  }
- [...grid.querySelectorAll('.card')].forEach((c,i)=>{setTimeout(()=>{if(run!==dealRun)return;c.style.transition='';c.style.transform='';
+ [...grid.querySelectorAll('.card:not([hidden])')].forEach((c,i)=>{setTimeout(()=>{if(run!==dealRun)return;c.style.transition='';c.style.transform='';
 
  setTimeout(()=>{if(run===dealRun)c.style.zIndex=''},900)},i*(origin?42:55))});
  setTimeout(()=>{if(run===dealRun)grid.classList.add('dealt')},300)}
@@ -472,46 +665,24 @@ const obs=new MutationObserver(()=>{if($('s4').classList.contains('on')&&!dealt)
 obs.observe($('s4'),{attributes:true});
 
 const bag={};
-function bagCount(){const n=Object.values(bag).reduce((a,b)=>a+b,0);$('bagn').textContent=n;$('bagbtn').classList.toggle('on',n>0)}
-function closeSheet(){$('sheet').classList.remove('on');document.querySelectorAll('.card').forEach(c=>c.classList.remove(...OPEN))}
-$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
-grid.onclick=e=>{const vi=e.target.closest('.card.st2 .s2 .ph');if(vi){openViewer(+vi.closest('.card').dataset.i);return}const c=e.target.closest('.card');if(!c)return;if(!dealt){deal();return}
- const i=+c.dataset.i,p=P[i];
- if(MODE[p[0]]){
-  const t=e.target;
-  if(t.closest('.qb')){const n=c.querySelector('.qn');n.textContent=Math.max(1,+n.textContent+(+t.closest('.qb').dataset.q));return}
-  if(t.closest('.add2')){const n=c.querySelector('.qn');const q=n?+n.textContent:1;bag[i]=(bag[i]||0)+q;bagCount();toast(`${q} × ${p[0]} added`);return}
-  if(t.closest('.back2')){c.classList.remove('st2');shrink(c);return}
-  if(t.closest('.close2')||t.closest('.shut')){shutCard(c);return}
-  if(!c.classList.contains('opened')){shutAll(c);c.classList.add('opened','peek');stitchTo(c);c.classList.remove('swing');void c.offsetWidth;c.classList.add('swing');return}
-  if(!c.classList.contains('st2')){grow(c);c.classList.add('st2','seen')}else if(!t.closest('.qty,.add2,.links')){c.classList.remove('st2');shrink(c)}
-  return}
- c.classList.add(OPEN[Math.floor(Math.random()*OPEN.length)]);
- setTimeout(()=>{if(cur==='coll'&&dealt)openPiece(i)},750)};
+try{for(const [name,n] of Object.entries(JSON.parse(sessionStorage.getItem('os.shams')||'{}'))){
+ const i=P.findIndex(p=>p[0]===name);if(i>=0&&Number.isSafeInteger(n)&&n>0)bag[i]=n
+}}catch{}
 
-// Centre the piece in the arch: shift the photo, and zoom in (up to 2.2×) when the piece is too near the photo's edge.
-// ponytail: assumes the tall-arch box shape (1:1.12); other views just show the photo uncropped or centred
-function fit(im){const sp=im.dataset.spot;if(!sp||!im.naturalWidth||!im.closest('.phw'))return;const [x,y]=sp.split(' ').map(v=>parseFloat(v)/100);
- const B=1/1.12,A=im.naturalWidth/im.naturalHeight,W=Math.max(1,A/B),H=Math.max(1,B/A);
- const s=Math.min(2.2,Math.max(1,.5/(x*W),.5/((1-x)*W),.5/(y*H),.5/((1-y)*H)));
- const o=(u,D)=>Math.min(0,Math.max(1-D*s,.5-u*D*s));   // photo edge, in frame widths/heights
- Object.assign(im.style,{position:'absolute',left:o(x,W)*100+'%',top:o(y,H)*100+'%',width:W*s*100+'%',height:H*s*100+'%',objectFit:'fill',maxWidth:'none'})}
-function expand(c,i){const p=P[i];let q=1;
- let xb=c.querySelector('.xb');if(!xb){xb=document.createElement('span');xb.className='xb';c.appendChild(xb)}
- xb.innerHTML=`<span><img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use"><img class="cutsm" src="img/c-${slug(p[0])}.webp" alt=""></span><span><h3>${p[0]}</h3><div class="ds">${p[1]}</div><div class="vs">${VERSE[p[0]]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span class="qn">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill add">Add to bag</button></span><button class="close" aria-label="Close">×</button>`;
- xb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,q+(+b.dataset.q));xb.querySelector('.qn').textContent=q});
- xb.querySelector('.add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();toast(`${q} × ${p[0]} added`)};
- xb.querySelector('.close').onclick=ev=>{ev.stopPropagation();c.classList.remove('exp');c.scrollIntoView({block:'center',behavior:'smooth'})};
- c.classList.add('exp');setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),50)}
-function archPx(d,w,h,h0){return d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(m,x,y)=>{x=+x;y=+y;const yy=y<=46?y*h0/100:46*h0/100+(y-46)/54*(h-46*h0/100);return (x*w/100).toFixed(1)+' '+yy.toFixed(1)})}
-function grow(c){clearTimeout(c._t);const f=c.querySelector('.frame');f.style.height='';c.classList.remove('tall');const w=f.offsetWidth,h0=f.offsetHeight,a=c.dataset.a;
- const s2=c.querySelector('.s2');s2.style.paddingTop='0px';const side=a==='horseshoe'?.15:.08,sp=Math.round(w*side);s2.style.paddingLeft=s2.style.paddingRight=sp+'px';s2.style.setProperty('--side',sp+'px');s2.style.bottom='auto';const need=s2.scrollHeight;s2.style.bottom='';
- const h=Math.max(Math.round(h0*1.3),need+6);
- c.classList.add('tall');f.style.height=h0+'px';requestAnimationFrame(()=>{f.style.height=h+'px'});
- const face=c.querySelector('.face'),ol=c.querySelector('.ol');
- face.style.clipPath=`path('${archPx(ARCH[a],w,h,h0)}')`;ol.setAttribute('viewBox',`0 0 ${w} ${h}`);ol.querySelector('path').setAttribute('d',archPx(ARCH[a],w,h,h0))}
-function shrink(c){const f=c.querySelector('.frame'),a=c.dataset.a;f.style.height=f.offsetWidth*1.4+'px';
- clearTimeout(c._t);c._t=setTimeout(()=>{f.style.height='';c.classList.remove('tall');c.querySelector('.face').style.clipPath=`url(#a-${a})`;const ol=c.querySelector('.ol');ol.setAttribute('viewBox','0 0 100 100');ol.querySelector('path').setAttribute('d',ARCH[a])},700)}
+function bagCount(){
+ try{sessionStorage.setItem('os.shams',JSON.stringify(Object.fromEntries(Object.entries(bag).map(([i,n])=>[P[i][0],n]))))}catch{}
+ const n=Object.values(bag).reduce((a,b)=>a+b,0);$('bagn').textContent=n;$('bagbtn').classList.toggle('on',n>0)}
+function closeSheet(){shutAll(null);if(window.sheetClosed)sheetClosed();$('sheet').classList.remove('on');document.querySelectorAll('.card').forEach(c=>c.classList.remove(...OPEN))}
+$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+grid.onclick=e=>{
+ const card=e.target.closest('.card')
+ if(!card)return
+ if(!dealt){deal();return}
+ shutAll(card)
+ card.classList.add('opened','swing')
+ stitchTo(card)
+ piece(+card.dataset.i,card)
+}
 
 const FAM={leaves:['Chinar','Sabz','Varq'],horses:['Panna','Rakhsh','Phulwari'],dogs:['Kaalu','Lambu','Theo'],
  festive:['Mithai Jodi','Santa’s Jooti','Bubbly','Sitara'],travellers:['Taxi Tara','Musafir','Little Captain'],
@@ -520,13 +691,12 @@ const famOf=n=>Object.values(FAM).find(f=>f.includes(n))||[];
 function warm(){const n=document.querySelectorAll('.card.lit').length,t=P.length,p=n>=t?1:Math.min(.9,n/t*.92);document.body.style.setProperty('--p',p.toFixed(3));document.body.classList.toggle('wallish',p>.66)}
 function stitchTo(c){const n=P[+c.dataset.i][0];if(!c.classList.contains('lit')){c.classList.add('lit');setTimeout(warm,300);const bu=document.createElement('span');bu.className='burst';c.querySelector('.frame').appendChild(bu);setTimeout(()=>bu.remove(),1600)}
  document.querySelectorAll('.card.kin').forEach(k=>k.classList.remove('kin'));
- famOf(n).filter(x=>x!==n).forEach(x=>{const k=[...grid.querySelectorAll('.card')].find(e=>e.dataset&&e.dataset.i&&P[+e.dataset.i][0]===x);if(k&&!k.classList.contains('lit'))k.classList.add('kin')});}
-function shutCard(c){if(c.classList.contains('st2')){c.classList.remove('st2');shrink(c);setTimeout(()=>shutCard(c),720);return}
- c.classList.remove('opened')}
+ famOf(n).filter(x=>x!==n).forEach(x=>{const k=[...grid.querySelectorAll('.card:not([hidden])')].find(e=>e.dataset&&e.dataset.i&&P[+e.dataset.i][0]===x);if(k&&!k.classList.contains('lit'))k.classList.add('kin')});}
+function shutCard(c){c.classList.remove('opened','swing')}
 function shutAll(except){document.querySelectorAll('.card.dr.opened').forEach(c=>{if(c!==except)shutCard(c)})}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.card.dr')&&!e.target.closest('#sheet')&&!e.target.closest('#viewer'))shutAll(null)});
 function openPiece(i){const p=P[i];let q=1;
- $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}" data-spot="${p[4]||''}" onload="fit(this)" alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">Its poem will sit here.</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
+ $('panel').innerHTML=`<button class="x" aria-label="Close">×</button>${p[3]?`<img class="ph" src="img/${p[3]}"  alt="${p[0]} in use">`:''}<img class="cut" src="img/c-${slug(p[0])}.webp" alt=""><h2>${p[0]}</h2><div class="ds">${p[1]}</div><div class="pp">${rs(p[2])}</div><div class="note">Prices may change</div><div class="vs">${VERSE[p[0]]||""}</div><div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span id="q">1</span><button data-q="1" aria-label="More">+</button></div><br><button class="btn fill" id="add">Add to bag</button>`;
  $('panel').querySelector('.x').onclick=closeSheet;
  $('panel').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,q+(+b.dataset.q));$('q').textContent=q});
  $('add').onclick=()=>{bag[i]=(bag[i]||0)+q;bagCount();closeSheet();toast(`${q} × ${p[0]} added`)};
@@ -534,7 +704,7 @@ function openPiece(i){const p=P[i];let q=1;
 let zone=-1;   // chosen delivery area, kept while the bag is reopened
 function fee(t,z){const D=SHOP.delivery,a=D.areas[z];if(!a)return null;return t>=D.free?0:Math.max(0,a[2]-(t>=D.offAt?D.off:0))}
 $('bagbtn').onclick=()=>{let t=0,lines=[];
- const rows=Object.entries(bag).map(([i,n])=>{const p=P[i];t+=p[2]*n;lines.push(`${n} × ${p[0]} (${rs(p[2]*n)})`);return `<div class="bagrow"><span>${n} × ${p[0]}</span><span>${rs(p[2]*n)}</span></div>`}).join('');
+ const rows=Object.entries(bag).map(([i,n])=>{const p=P[i];t+=p[2]*n;lines.push(`${n} × ${p[0]} (${rs(p[2]*n)})`);return `<div class="bagrow"><span>${n} × ${p[0]} <button data-remove="${i}" aria-label="Remove ${p[0]}">−</button></span><span>${rs(p[2]*n)}</span></div>`}).join('');
  const D=SHOP.delivery,f=fee(t,zone),a=D.areas[zone],g=t+(f||0);
  const where=a?`Deliver to: ${a[0]}. Delivery ${f?rs(f):'free'}`:'';
  const msg=encodeURIComponent('Hi, I would like to order from the Shams Zardozi collection:\n'+lines.join('\n')+(a?'\n'+where:'')+'\nTotal: '+rs(g));
@@ -547,6 +717,7 @@ $('bagbtn').onclick=()=>{let t=0,lines=[];
  <div class="bagrow"><b>Total</b><b>${rs(g)}</b></div>
  <div class="note" style="margin-top:.5rem">${offer} · Goa only, 2 to 3 days · prices may change</div>
  ${SHOP.razorpay?(pay?`<a class="btn fill" href="${pay}" target="_blank" rel="noopener">Pay with Razorpay</a>`:`<span class="btn fill" aria-disabled="true" style="opacity:.45">Choose a delivery area to pay</span>`)+`<div class="note" style="margin-top:.9rem">For orders outside Goa or for queries, <a href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener" style="color:inherit">message us on WhatsApp</a></div>`:`<a class="btn fill" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>`}`;
+ $('panel').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const i=b.dataset.remove;if(--bag[i]===0)delete bag[i];bagCount();if(Object.keys(bag).length)$('bagbtn').click();else closeSheet()});
  $('zone').onchange=e=>{zone=+e.target.value;$('bagbtn').onclick()};
  $('panel').querySelector('.x').onclick=closeSheet;$('sheet').classList.add('on')};
 
@@ -557,8 +728,8 @@ function vset(k,x,y){const r=VI.getBoundingClientRect(),w=r.width/vs.k,h=r.heigh
  VI.style.transform=`translate(${vs.x}px,${vs.y}px) scale(${vs.k})`}
 function vshow(which){const p=P[vcur];const use=which==='use'&&p[3];VI.src=use?`img/${p[3]}`:`img/c-${slug(p[0])}.webp`;VI.alt=p[0];
  V.querySelectorAll('.vbar button').forEach(b=>b.classList.toggle('on',b.dataset.v===(use?'use':'cut')));V.querySelector('.vbar').style.display=p[3]?'':'none';vs={k:1,x:0,y:0};VI.style.transform=''}
-function openViewer(i){vcur=i;V.querySelector('.vname').textContent=P[i][0];vshow('cut');V.classList.add('on')}
-const vclose=()=>{V.classList.remove('on');vt=null};
+function openViewer(i,which='cut'){vcur=i;V.querySelector('.vname').textContent=P[i][0];vshow(which);V.classList.add('on');$('sheet').inert=true;V.querySelector('.vx').focus()}
+const vclose=()=>{V.classList.remove('on');vt=null;$('sheet').inert=false;$('panel').querySelector('.zoom-piece:not([hidden])')?.focus()};
 V.querySelector('.vx').onclick=vclose;
 V.querySelectorAll('.vbar button').forEach(b=>b.onclick=()=>vshow(b.dataset.v));
 V.addEventListener('click',e=>{if(e.target===V)vclose()});
@@ -577,4 +748,14 @@ let vdrag=null;VI.addEventListener('mousedown',e=>{if(vs.k>1){vdrag={x:e.clientX
 addEventListener('mousemove',e=>{if(vdrag)vset(vs.k,vdrag.sx+e.clientX-vdrag.x,vdrag.sy+e.clientY-vdrag.y)});addEventListener('mouseup',()=>vdrag=null);
 document.addEventListener('gesturestart',e=>{if(V.classList.contains('on'))e.preventDefault()});
 </script>
+<section id="journey" hidden>
+<header><a href="/studioos/">studio OS</a><button data-route="artists">Artists</button><a href="/shams/">Experience</a><button data-route="objects">Objects</button></header>
+<div id="artists" hidden><h1>Artists &amp; makers</h1><div id="directory"></div></div>
+<section id="decks" hidden><img class="hall-view" src="hall.webp" alt="" fetchpriority="high"><a class="exit" href="/studioos/">← studio OS</a><div class="suspended" aria-label="Shams Zardozi collections"><div id="stacks"></div><button id="allPieces">View all pieces　→</button></div></section>
+<div id="objects" hidden><p class="k">Agra · Hand embroidery</p><h1>Shams Zardozi</h1><div id="shelf"></div></div>
+</section>
+<script>
+const ceilingPhoto=document.querySelector('#decks .hall-view')
+ceilingPhoto.decode().then(()=>ceilingPhoto.classList.add('decoded')).catch(()=>{})
+</script><script src="/studioos/artists.js"></script><script src="journey.js"></script>
 </body></html>

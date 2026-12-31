@@ -14,7 +14,7 @@ field.onload=()=>{
  material=t.getImageData(0,0,1024,1024).data;
  if(typeof drawWalk==="function")drawWalk();
 };
-field.src='lichen.webp';
+const pendingWalk=[()=>{field.src='lichen.webp'}];
 function project(){
  const ratio=passage.clientWidth/passage.clientHeight;
  const w=Math.round(Math.min(1050,850*ratio)),h=Math.round(w/ratio);
@@ -440,7 +440,7 @@ function texture(url){
   else g.drawImage(im,467,297,340,258,0,0,512,512);
   if(typeof drawWalk==='function')drawWalk();
  };
- im.src=url;
+ pendingWalk.push(()=>{im.src=url});
  return c;
 }
 const arches=texture('courtyard.webp');
@@ -604,18 +604,20 @@ const spatialCanvas=document.createElement('canvas');
 if(walkOptions.has('hybrid')&&!still.matches){
  spatialCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
  passage.before(spatialCanvas);
- import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid,falling,hinged,gravity)).then(render=>{
+ pendingWalk.push(()=>import('./spatial/scene.js').then(m=>m.build(spatialCanvas,true,stitched,soft,petals,drifting,inlay,river,vault,living?drop:null,liquid,falling,hinged,gravity)).then(render=>{
   spatialRender=render;
   walk.style.height='1020svh';
   spatialCanvas.addEventListener('webglcontextlost',()=>{spatialRender=null;spatialCanvas.style.opacity=0;drawWalk()});
   drawWalk();
- }).catch(err=>console.warn('Using the original passage',err));
+ }).catch(err=>console.warn('Using the original passage',err)));
 }
 // Each filament spirals in from its own half of the lens. The paving
 // and the miniature both sample the same carved rosette.
 if(turning)mark.classList.add('turning');
 const carving=new Image();
-if(river)carving.src='courtyard.webp';
+if(river)pendingWalk.push(()=>{carving.src='courtyard.webp'});
+function startWalkAssets(){for(const load of pendingWalk.splice(0))load()}
+if(!directShop)startWalkAssets();
 // Positions traced on the 540-square rectification of the paving crop
 // (575,740,384,108). Keep the slight foreshortening of the upper petals.
 const petalPaths=[

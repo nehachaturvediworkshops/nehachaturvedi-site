@@ -1,0 +1,114 @@
+#bridge{
+ position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;
+ background-color:#44070b;
+ transition:opacity .68s ease-in-out
+}
+#bridge::before{
+ content:"";position:absolute;inset:0;
+ background-image:url(/shams/01-velvet.webp),var(--fabric-preview);
+ background-size:100% 275%;background-position:center bottom;background-repeat:no-repeat;
+}
+#bridge .light{
+ position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(110deg,transparent 8%,#ffbd7733 38%,transparent 72%);
+ animation:nap 7s linear var(--phase,0ms) both
+}
+@keyframes nap{
+ from{transform:translateX(-30%);opacity:.86}
+ 32%{opacity:1}
+ to{transform:translateX(30%);opacity:0}
+}
+#bridge[hidden]{display:none}
+#bridge.inert{opacity:0;pointer-events:none}
+#bridge .cloth{
+ position:absolute;left:50%;top:0;transform:translateX(-50%);
+ width:min(104vw,64svh);height:100%;container-type:inline-size;
+ mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)
+}
+#bridge .cloth:before,#bridge .cloth:after{
+ opacity:0;content:"";position:absolute;inset:0 0 auto;height:min(62cqw,45svh);
+ background:url(/shams/01-velvet.webp) center top/100% 290% no-repeat;
+ mask-image:linear-gradient(#000 55%,transparent)
+}
+#bridge .cloth:after{background-image:url(/shams/03-relief.webp);opacity:0}
+#bridge.shown .cloth:after{animation:bloom 4s ease both}
+
+#bridge .shade{position:absolute;inset:0;background:linear-gradient(#26040400,#240402c9 48%,#200d09e5);opacity:0}
+#bridge.shown .shade{animation:unfold 2.7s 1.05s both}
+#bridge .wire{position:absolute;top:39%;width:100%;height:40cqw;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+#bridge .wire img{position:absolute;top:-65cqw;left:0;width:100%;height:auto;max-width:none;filter:url(#bullion)}
+#bridge .wire i{position:absolute;inset:0;overflow:hidden;mask-image:linear-gradient(90deg,#000 38%,transparent 55%);mask-size:300% 100%;animation:sew 1.72s linear 1.5s both}
+#bridge .wire i:first-child{clip-path:inset(0 0 50% 0)}
+#bridge .wire i+i{clip-path:inset(50% 0 0);animation-delay:2.67s}
+#bridge button{position:absolute;bottom:3svh;left:50%;transform:translateX(-50%);padding:12px 18px;color:#ffe8bd;font:16px Georgia,serif;border:none;background:transparent;cursor:pointer;text-shadow:0 1px 5px #210500}
+#bridge.dissolving .cloth,#bridge.dissolving .heritage{opacity:0;transition:opacity .65s}
+@keyframes unfold{from{opacity:0}to{opacity:1}}
+@keyframes sew{from{mask-position:100% 0}to{mask-position:0 0}}
+#bridge.shown .cloth:before{animation:recede 4s both}
+@keyframes recede{0%{opacity:0}19%,32%{opacity:1}60%,100%{opacity:0}}
+@keyframes bloom{0%,16%{opacity:0}46%{opacity:.85}100%{opacity:0}}
+#bridge .heritage{
+ position:absolute;top:51%;width:min(87vw,580px);left:50%;transform:translateX(-50%);
+ color:#fff1d9;text-align:center;font:clamp(14px,min(4.35vw,2.35svh),21px)/1.32 Georgia,serif;
+ text-shadow:0 1px 5px #1a0301,0 0 18px #1a0301;text-wrap:balance
+}
+#bridge .heritage span{display:block;color:#ffdaa1;font-size:1.16em;animation:unfold .95s 3.6s both}
+#bridge .heritage p{margin:.65em auto;font:inherit;color:inherit;letter-spacing:normal;text-transform:none}
+#bridge .heritage b{font:inherit;animation:threadWord .74s var(--at) both}
+@keyframes threadWord{
+ from{opacity:0;color:#ffce76}
+ 55%{color:#ffdf9d}
+ to{opacity:1;color:inherit}
+}
+@media(max-height:570px){
+ #bridge .heritage{font-size:clamp(12px,3.8svh,16px);top:53%}
+ #bridge .heritage p{margin:.3em auto}
+}
+/* Keep the metal bright over the emerging carving. */
+#bridge .hall-view.decoded{transform-origin:center bottom;animation:riseHall 6.8s .95s linear both}
+@keyframes riseHall{
+ from{opacity:0;transform:scale(1.29)}
+ 22%{opacity:.5;transform:scale(1.14)}
+ 48%{opacity:1;transform:scale(1.046)}
+ 85%{transform:scale(1.004)}
+ to{opacity:1;transform:none}
+}
+#bridge .cloth:before,#bridge .cloth:after{
+ mask-image:radial-gradient(ellipse 49% 88% at 50% 16%,black 22%,transparent 100%);
+ mask-composite:intersect
+}
+#bridge:not(.shown) :is(.wire,.heritage){visibility:hidden}
+#bridge:not(.shown) > :not(.light),#bridge:not(.shown) .wire *,#bridge:not(.shown) .heritage *,#bridge.paused *,#bridge.paused .cloth:before,#bridge.paused .cloth:after{animation-play-state:paused}
+#bridge.dissolving button{opacity:0;transition:opacity .35s}
+@media(max-height:570px){#bridge button{bottom:auto;top:0;left:auto;right:0;transform:none;font-size:14px}}
+
+#bridge.shown:not(.inert) ~ #journey #stacks .pile{animation-play-state:paused}
+#bridge.inert{transition-duration:.68s}
+/* Low resolution textile for the first paint on a cold connection. */
+#bridge{--fabric-preview:url(data:image/webp;base64,UklGRhAKAABXRUJQVlA4IAQKAADwMwCdASqAAOMAPp1Mn0ylpCarI1K6mWATiWMDsB2G49lIq1dd4EmED0u4Wu+C+KqlQ7V+XQ/75pXGBUAPFm0F/XnsH9Kf0MwcTa3YdGh2pEfM8UfIGD9JU1L/SVsxLTHxyq81AjQsQIq157JCX7YMDd/oldh9yJSiPboRhHKTVnGWKk40S7zM6ukDK3p7vrql8YYs1jsGGGpjQ0qTfA1x7YqhvFlxhoc0/RjHQIzAFNEd6jn+rX3pRUdrISspj6yaYMHyNQtrOLNqRffqc5196XzlHqHeNMzJz9dM7pAx6d0GkiDFp1vtVTfu+TvZBBHL+Z7bSc5PpJuZ24FmCP0agFH3q15H8rj8Yn6hkv1vT1b2+q4RKN7VxHr1utI06EPGj5vD4/KkevwebRVctkPRS5mHZi5T4nagz6PQEv3dbfBQFbuEbyMl70HgC55MyDwaCURIwsDNt7wbsTibhkzXFDE4HtYIptG7Eyq26/b/It257bQmofxJj7uPGrr4cE2/+PgEUWMmfsHg9ThFum5Px7B14sbMgbt8O+wyESjkXD0WJ2vmrNTQAP7pZZ30u0Ws/qPvY8VxV4T9vaZO84c7EncUPxWpV15Rd87KSv9N+gT2AFL/4S2vZn47bxgInsgHOVrbS+g9ownjF14nAwDiH7QL9zyPxZ6WPRdlzbsSfbq2qPurfS2FxvlYXjC+pDGkw/Wem91Hai8dfPyxUpI8n0SfEJiTCv7eP2oaY9w9ibbQdsZIGOagkFEghr7gTgEC5tHUEXULqXiKz4P5yLAF8QVTvEwi0V+C1oUTiD/kpbHnwhAViH3x2TaISKa4ch8/K64rzWHIkfXO9ot+kSHhSnvnzfWv0ODnua9IxCZcF0ajB7aqWvW66iNAfxmANpwPCqzHKil15H2wtTuxxM5G55z2EaOI3kRzmlbbrFRTHwp7AgQ/uhUgCBjtSmgttUAezzxKvB5JQ9VygCcYHJ8YmP5DQGvq7CLqxxEZWYXavrkUCpoBEjFSzR5hD6fORC+gLyPJeXra9/n6/mEQhKAScEi9zKXJKySsk0V3wMpmtH8YtYop78rOnnGx3LXoyMvhrwD/up7JqYDOTtM/ec6LkGnNZET5fYhkVwCnODzT8Xi0rpzVFHg2Ih3KHF2s05KcDJLn08k3/rvRBYPgcPFw0vWP1RWLDVyXLQF8wR2VJeq4uWYp/O/CYDxBjJ1GdyGlzwZAcoa/VESv0gdYKp6J6CCVTZgGGzR2mOfEtBMFN/nWPtqmIOUdRx/ekfuVzNwLdym/sBhzuwvPqn7wwKl/PNpx5GcOsp1E8xt9zCVgredqnO23PMBdKJtelguHaHMfmM4IDfH9OufxfqiKBnQr0k/Pe6aqmGiLtcetH5W80OThYNgMSZOeUtDgHXkK1Yv+BxIBKF9o/hWk7T9Jfooz8eR0NUBduM9i/F5uhg5h6mUKhjTUySX2yv68Vij2gKBxk7JuVFy2MVgBdG0nhEtFt3KRA85gFcpuOl8bd2d8flRYNBwdoDgaVbk7mAzs++pAx+vbNlCUWagdR5cksM1ODMfbfb1sDFnLM0jPQ7QIg+eF+r7wIaA0x0jEyfqE83x6iilmaVFXfQFULiiNBMxv/f+btVMYWjCwdFAX8My3ADDpcY3i8ULLdfjDUf+Jj1w0t9BWerBn1D3lbHoxqsJeav6ZuXezRcFQARQYW2oBWIBUv48hbG9jx49tGP0tyf6bzlWD3SVaNAYjmvXkYwEp24xpGb67QzIFXLByvIdpmaMVhrvZENdiqVyOEQxeYc/Y8CHnH65LAKgppCczHLICTvT5BnT1tDRRncKSH4YkzVyL5u4qYnhJ5eSBuW3LwxWfPXbNHpLL7p2aihl4Ip16fQgjGW8IgwdlzDQZIDLSHoAgZmPHRxSdvHHyx210NZAj4PPY75Y1llHhBCbFdeJdr6VNWTPxTp60ugLgKPCNbdgoB4RDrJo2OSeClQJGgIRgPVtiB79LL+42QQY/aYXWTiWfZy0cxTtqXI1Lc5NqK45B229SR8jxnwY74w84dNUtvONqsn+GAJ6JWfe6ZFPFw2uAdWzQ7fETGliXE7ZsXtnZDyEJw2PBhwNrHd2szaTNZeMPOxjnmUs1X4Zcx1tML61AJ/4RFtb9uxG81ui3tQuHaD9AoC+H+e2k4Mpoam/3zTg6swjYF/3ldaqB+G8bwjCo1f4LEKUBjnJVL3/gUt4wZXMvbFGeatX87B+5exSX68DPE8h9fvuOdrNqmIS9s5/hgg8YhLcnAtZX5okfO8BRuJkIG8eSEPDWMLXQ+A1rJ0AIaRMSXwtqQEvVD/Fna+NqGBhcxP164Zhc5tp5L2V28g3Zqww2kBnsqJXYvCdEn77Dnpcsdu3dkHQAQog2vQOirlQdVsO6bei4IWGswr7rDa2qah5fVw0H0aVd9wp+nA3nSWTw8VIjdmh9MDoVYSFdFX3266Kz0W4HwgKsjlqVDUUmF7/JipIGVa5pNRHFvdZsv24z6YifIDvWOtgOCn1haZkAtYX9SI14ek36f2X+0zxPufSMNUSJHCp6uKyzxDglK8j6m/IXKTVnkAtfz0T4yC2GVi4AezuRI+fFmcNAbHSmyxp7rOWnZquuj4pu1FDbqPhDZeNOn9ZjlANbhIbo2yAKpAYRB1ywyIsT5niX7aoiIaBKF01A3vV+TCwrNiJuNAH+Xjbypf5Z3ZJf66nMzaizI2y4jnu7rFaqpLwxGAyHixw5SxspK21LQPm1nPvwBniY7Q569kjhke8e2HD0Gdx0/Wnv0+c3ERDuu8amwfktCISNmTw6HjGFeZ3YmObsXHlelx5i44WUB+NDXHAH5Q3qQLwYdNhP2ZR746sFgILWa1lYSFQnUC5CavEFeRbecm/9fNcbvW2ne4k0l6QyvmwtHhV5cZ0hr/hr37YTkjhaYJKBmbuVgFqkvAq/F4kB397D9t7iZ2021hHsPbdO/YRN8TVZobPJVUQv2gFbhDlWBwTg8qMAArHppg1hrCzoiMZKZ6Qu4sU/j7JGxoqkXhMBRFZE0ySg+xCCzEp6ppPYkelNIKPZkmBXlT3zfSAafbGtzEwH6uIEoSl5EZBjhhdXpT6pUTwmqIM9g066I8vPp/qmkH6njkJiM1Q/odM8y35D/CnYJBrvxcXxoZR3MvapnD0fJ+GDxhC9dYZ/haLvjX3I7GWMg7RH4pMsBNsnvhnnrE28NGeoooFy9elEjrjMjlaKZD3rrJjQUK4j4WCwgKMLQiVSVXNECzILyATcQhFBddglc4N8+iG8vJiwXr418hHr3BkFMcr2e46tECwO5OV60L+mRHHnV2b0oX9JvqU+YF0NAhyH13jWHi9W0PJZCATVO8heICZCByXzNKGDrvxbUYhsL/ThT5lCirUIKXtvt4L2gc/Q374Ym8QAAA==)}
+
+@media(prefers-reduced-motion:reduce){
+ #bridge *,#bridge .cloth:before,#bridge .cloth:after{animation:none!important;transition:none!important}
+ #bridge .wire i{mask:none}
+ #bridge .shade{opacity:1}
+ #bridge .light{display:none}
+}
+#bridge .vault{position:absolute;inset:0;width:100%;height:100%;display:none}
+#bridge.spatial .vault{display:block}
+#bridge.spatial :is(.hall-view,.light),#bridge.spatial .cloth:before,#bridge.spatial .cloth:after{display:none}
+#bridge .heritage .dedication{font-style:italic;color:#ffe1ab;margin:1em auto 0;max-width:24em}
+@media(max-height:690px){#bridge .wire{top:31%}#bridge .heritage{top:46%;line-height:1.22}#bridge button{bottom:1svh}}
+@media(max-height:500px){#bridge .heritage{font-size:clamp(11px,3.6svh,15px);width:94vw;top:47%}#bridge .heritage .dedication{margin-top:.4em;max-width:38em}}
+#bridge .heritage .signature{margin-top:7svh;white-space:nowrap;letter-spacing:.21em;padding-left:.21em;font-size:1.04em}
+#bridge .heritage .city{font-size:.92em;font-style:italic;margin-top:.3em}
+@media(max-height:740px){#bridge .heritage{top:46%;line-height:1.19}#bridge .heritage .signature{margin-top:5svh}#bridge .heritage .dedication{margin-top:.6em}#bridge .wire{top:32%}}
+@media(max-height:500px){#bridge .heritage{top:43%;font-size:clamp(10px,3.3svh,15px)}}
+@media(max-height:570px) and (orientation:portrait){#bridge button{top:auto;bottom:0;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}#bridge .heritage{top:42%;font-size:13px}}
+@keyframes seal{
+ from{opacity:0;transform:translateY(5px) scale(.97)}
+ to{opacity:1;transform:none}
+}
+@media(max-height:500px) and (orientation:landscape){#bridge .heritage .signature{margin-top:2svh}}
+#bridge:not(.shown) .heritage :is(.signature,.city){animation:none;opacity:0}
+#bridge.shown .heritage .signature{animation:seal .65s 8s cubic-bezier(.22,.7,.26,1) both}
+#bridge.shown .heritage .city{animation:unfold .95s 8.85s both}

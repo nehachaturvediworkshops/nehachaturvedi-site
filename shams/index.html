@@ -302,11 +302,11 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
 #viewer .vbar{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:.6rem;font-family:'DM Sans',sans-serif}
 #viewer .vbar button{font:inherit;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:rgba(232,199,102,.08);border:1px solid rgba(232,199,102,.45);border-radius:999px;padding:.5rem 1rem;cursor:pointer}#viewer .vbar button.on{background:#e8c766;color:#2a1a10}
 #viewer .vname{position:absolute;top:22px;left:0;right:0;text-align:center;font:400 1.25rem Cardo,serif;color:#e8c766;pointer-events:none}
-</style><link rel="stylesheet" href="passage.css"><link rel="stylesheet" href="journey.css"><style>
+</style><link rel="stylesheet" href="passage.css"><link rel="stylesheet" href="journey.css?v=2"><style>
 .hall-view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity .38s ease}
 .hall-view.decoded{opacity:1}
 @media(prefers-reduced-motion:reduce){.hall-view{transition:none}}
-</style><link rel="stylesheet" href="velvet.css?v=12"></head><body class="lock">
+</style><link rel="stylesheet" href="velvet.css?v=13"></head><body class="lock">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <filter id="bullion" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
  <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 6 0 0 -0.51"/>
@@ -323,6 +323,7 @@ body.wallish .card .nm,body.wallish .card .pr{opacity:1!important}
   <span class="signature">SHAMS ZARDOZI</span><span class="city">Agra</span>
  </div>
  <div class="light"></div>
+ <a class="studio-back" href="/studioos/">← Studio OS</a>
  <button type="button" >View collection →</button>
 </div>
 <script>
@@ -449,7 +450,7 @@ if(location.hash==='#decks' && requestedIntro){
  // The room and deck scripts can load while the embroidery is forming.
  const textile=bridge.querySelector('.wire img')
  const spatial=(manual||!calm) && entryURL.searchParams.has('vault')
- const surface=(spatial?import('./vault.js?v=5').then(m=>m.vault(bridge,backdrop,textile)):textile.decode()).catch(console.warn)
+ const surface=(spatial?import('./vault.js?v=6').then(m=>m.vault(bridge,backdrop,textile)):textile.decode()).catch(console.warn)
  if(manual){
    skip.hidden=true
    const play=document.createElement('button')
@@ -729,14 +730,14 @@ function vset(k,x,y){const r=VI.getBoundingClientRect(),w=r.width/vs.k,h=r.heigh
 function vshow(which){const p=P[vcur];const use=which==='use'&&p[3];VI.src=use?`img/${p[3]}`:`img/c-${slug(p[0])}.webp`;VI.alt=p[0];
  V.querySelectorAll('.vbar button').forEach(b=>b.classList.toggle('on',b.dataset.v===(use?'use':'cut')));V.querySelector('.vbar').style.display=p[3]?'':'none';vs={k:1,x:0,y:0};VI.style.transform=''}
 function openViewer(i,which='cut'){vcur=i;V.querySelector('.vname').textContent=P[i][0];vshow(which);V.classList.add('on');$('sheet').inert=true;V.querySelector('.vx').focus()}
-const vclose=()=>{V.classList.remove('on');vt=null;$('sheet').inert=false;$('panel').querySelector('.zoom-piece:not([hidden])')?.focus()};
+const vclose=()=>{V.classList.remove('on');vt=null;$('sheet').inert=false;galleryOpener?.focus({preventScroll:true})};
 V.querySelector('.vx').onclick=vclose;
 V.querySelectorAll('.vbar button').forEach(b=>b.onclick=()=>vshow(b.dataset.v));
 V.addEventListener('click',e=>{if(e.target===V)vclose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&V.classList.contains('on'))vclose()});
 function vzoomAt(k,cx,cy){const b=VI.getBoundingClientRect(),ox=b.left-vs.x,oy=b.top-vs.y,px=(cx-ox-vs.x)/vs.k,py=(cy-oy-vs.y)/vs.k;vset(k,cx-ox-px*k,cy-oy-py*k)}
 VI.addEventListener('touchstart',e=>{const t=e.touches;
- if(t.length===2){vt={d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),k:vs.k}}
+ if(t.length===2){vlast=0;vt={d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),k:vs.k}}
  else if(t.length===1){const now=Date.now();if(now-vlast<300){vzoomAt(vs.k>1?1:2.5,t[0].clientX,t[0].clientY);vlast=0;vt=null;return}vlast=now;vt={x:t[0].clientX,y:t[0].clientY,sx:vs.x,sy:vs.y}}},{passive:true});
 VI.addEventListener('touchmove',e=>{if(!vt)return;e.preventDefault();const t=e.touches;
  if(t.length===2&&vt.d){const mx=(t[0].clientX+t[1].clientX)/2,my=(t[0].clientY+t[1].clientY)/2;vzoomAt(vt.k*Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)/vt.d,mx,my)}
@@ -757,5 +758,5 @@ document.addEventListener('gesturestart',e=>{if(V.classList.contains('on'))e.pre
 <script>
 const ceilingPhoto=document.querySelector('#decks .hall-view')
 ceilingPhoto.decode().then(()=>ceilingPhoto.classList.add('decoded')).catch(()=>{})
-</script><script src="/studioos/artists.js"></script><script src="journey.js"></script>
+</script><script src="/studioos/artists.js"></script><script src="journey.js?v=2"></script>
 </body></html>

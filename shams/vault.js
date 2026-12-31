@@ -29,15 +29,16 @@ export async function vault(root,hall,velvet){
    float flutes=(pow(petal,4.)*.042+.024*petal)*rim*bud;
    float crest=.048*exp(-r*r*64.)+.017*exp(-pow(abs(r-.16)*65.,2.));
    float weave=sin(uv.x*13.+uv.y*4.+t*.56)+.54*sin(23.*uv.x-7.*uv.y-t*.42);
-   float z=.043*weave*(1.-open)+smoothstep(3.5,5.3,t)*(crest+flutes)-.29*open*rim*(1.-r*r);
+   float settle=smoothstep(0.,1.65,t);
+   float z=settle*.043*weave*(1.-open)+smoothstep(3.5,5.3,t)*(crest+flutes)-.29*open*rim*(1.-r*r);
    world=vec3((uv-.5)*vec2(aspect,-1.),z);
    flower=vec3(r,petal,p.y);
    // Perspective dolly. At rest the projection matches the room photograph.
    float eye=1.25+.72*open;
    float w=eye-z;
    vec2 centre=vec2(.5,.29/cover.y);
-   vec2 xy=(uv-centre)*(1.+.12*(1.-open))*mix(eye,w,open)+centre*w;
-   xy.y-=.105*(1.-open)*w;
+   vec2 xy=(uv-centre)*(1.+.12*settle*(1.-open))*mix(eye,w,open)+centre*w;
+   xy.y-=.105*settle*(1.-open)*w;
    gl_Position=vec4((xy*2.-w)*vec2(1,-1),-z,w);
  }`)
  shader(gl.FRAGMENT_SHADER,`
@@ -50,7 +51,8 @@ export async function vault(root,hall,velvet){
    vec2 cover=min(vec2(aspect/1.5,1.5/aspect),vec2(1));
    vec2 q=(uv-vec2(.5,0))*cover+vec2(.5,0);
    vec3 carving=texture(room,q).rgb;
-   vec3 nap=texture(fabric,vec2(uv.x,.642+uv.y*.345)).rgb;
+   float settle=smoothstep(0.,1.65,t);
+   vec3 nap=texture(fabric,vec2(uv.x,mix(1.-(1.-uv.y)/2.75,.642+uv.y*.345,settle))).rgb;
    vec3 n=normalize(cross(dFdx(world),dFdy(world)));
    vec3 light=normalize(vec3(-.85+.19*t,.48,.62));
    float diffuse=max(dot(n,light),0.);
@@ -61,6 +63,7 @@ export async function vault(root,hall,velvet){
    float relief=smoothstep(3.5,5.3,t);
    float gleam=exp(-pow(abs(uv.x+.32*uv.y-.08-.21*t)*4.,2.));
    vec3 silk=nap*(1.+.64*gleam)*(.69+.56*diffuse)+vec3(.16,.035,.023)*shine;
+   silk=mix(nap,silk,settle);
    float luma=dot(carving,vec3(.32,.55,.13));
    silk+=mask*relief*vec3(.65,.092,.045)*luma*(.5+diffuse);
    silk+=vec3(1.,.61,.23)*edge*(.08+.42*shine)*relief;

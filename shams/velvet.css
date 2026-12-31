@@ -95,7 +95,7 @@
 }
 #bridge .vault{position:absolute;inset:0;width:100%;height:100%;display:none}
 #bridge.spatial .vault{display:block}
-#bridge.spatial :is(.hall-view,.light),#bridge.spatial .cloth:before,#bridge.spatial .cloth:after{display:none}
+#bridge.spatial .hall-view,#bridge.spatial .cloth:before,#bridge.spatial .cloth:after{display:none}
 #bridge .heritage .dedication{font-style:italic;color:#ffe1ab;margin:1em auto 0;max-width:24em}
 @media(max-height:690px){#bridge .wire{top:31%}#bridge .heritage{top:46%;line-height:1.22}#bridge button{bottom:1svh}}
 @media(max-height:500px){#bridge .heritage{font-size:clamp(11px,3.6svh,15px);width:94vw;top:47%}#bridge .heritage .dedication{margin-top:.4em;max-width:38em}}

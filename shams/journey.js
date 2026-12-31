@@ -1,6 +1,6 @@
 const maker=artistsOS.find(a=>a.id==='shams')
 const routes=['artists','objects','decks']
-let returnFocus
+let returnFocus,galleryOpener
 function sheetClosed(){
   $('sheet').inert=true
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true})
@@ -42,22 +42,27 @@ function piece(i,b){
    btn.setAttribute('aria-label',mode==='use'?'Enlarge in-use photo':'Enlarge piece')
    img.replaceWith(btn)
    btn.append(img)
-   btn.onclick=()=>openViewer(i,mode)
+   btn.onclick=()=>{galleryOpener=btn;openViewer(i,mode)}
    return btn
  }
  const cut=zoomable(preview,'cut')
  if(photo){
    const use=zoomable(photo,'use')
-   use.hidden=true
-   const toggle=document.createElement('button')
-   toggle.className='alt-photo'
-   toggle.textContent='See it in use'
-   toggle.onclick=()=>{
-     use.hidden=!use.hidden
-     cut.hidden=!use.hidden
-     toggle.textContent=use.hidden?'See it in use':'See the piece'
+   const strip=document.createElement('div')
+   strip.className='photos'
+   cut.before(strip)
+   strip.append(cut,use)
+   const dots=document.createElement('div')
+   dots.className='photo-dots'
+   strip.after(dots)
+   for(const [index,label] of ['Piece','In use'].entries()){
+     const dot=document.createElement('button')
+     dot.setAttribute('aria-label',label)
+     dot.onclick=()=>strip.scrollTo({left:index*strip.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+     dots.append(dot)
    }
-   cut.after(toggle)
+   strip.onscroll=()=>Array.from(dots.children).forEach((dot,j)=>dot.setAttribute('aria-pressed',j===Math.round(strip.scrollLeft/strip.clientWidth)))
+   strip.onscroll()
  }
 }
 function changeJourney(st){
@@ -104,7 +109,7 @@ function showObjects(group,filter=''){
   option.onclick=()=>{showObjects(group,key);motif.focus({preventScroll:true})}
   choices.append(option)
  }
- for(const b of $('families').querySelectorAll(':scope > button'))if(b!==motif)b.setAttribute('aria-pressed',b.textContent===group)
+ kinds.value=group
  shutAll(null)
  for(const c of grid.children){
   const name=P[c.dataset.i][0]
@@ -115,15 +120,18 @@ function browse(group,push=true){
  showObjects(group)
  if(cur!=='coll')go('coll',push)
  else scrollTo(0,0)
- $('families').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ kinds.focus({preventScroll:true})
 }
-for(const group of Object.keys(collections)){
- if(!P.some(p=>collections[group](p[0])))continue
- const tab=document.createElement('button')
- tab.textContent=group
- tab.onclick=()=>browse(group)
- $('families').append(tab)
+const kinds=document.createElement('select')
+kinds.setAttribute('aria-label','Product category')
+for(const group of [...Object.keys(collections),'Boxes']){
+ const empty=!P.some(p=>collections[group]?.(p[0]))
+ const opt=new Option((group==='All'?'All pieces':group)+(empty?' · coming soon':''),group)
+ opt.disabled=empty
+ kinds.add(opt)
 }
+kinds.onchange=()=>browse(kinds.value)
+$('families').append(kinds)
 for(const [i,group] of ['Ornaments','Bags','Boxes'].entries()){
  const deck=document.createElement('button')
  const soon=group==='Boxes'
